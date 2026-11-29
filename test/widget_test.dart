@@ -282,7 +282,7 @@ void main() {
     final context = tester.element(find.byType(Scrollable).first);
     final behavior = ScrollConfiguration.of(context);
     expect(behavior.getScrollPhysics(context), isA<ClampingScrollPhysics>());
-    expect(find.byType(StretchedOverscrollIndicator), findsNothing);
+    expect(find.byType(StretchingOverscrollIndicator), findsNothing);
     expect(find.byType(GlowingOverscrollIndicator), findsNothing);
   });
 
