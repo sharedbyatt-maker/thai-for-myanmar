@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'data/phrase_repository.dart';
@@ -36,6 +37,10 @@ class ThaiForMyanmarApp extends StatelessWidget {
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
           themeMode: mode,
+          scrollBehavior:
+              !kIsWeb && defaultTargetPlatform == TargetPlatform.android
+              ? const MaterialScrollBehavior().copyWith(overscroll: false)
+              : null,
           home: showSpeechDiagnostics
               ? SpeechDiagnosticsScreen(
                   speechService: playbackService.speechService,

@@ -265,6 +265,27 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('Android keeps scroll physics without overscroll decoration', (
+    tester,
+  ) async {
+    final state = AppState();
+    await state.load();
+    await tester.pumpWidget(
+      ThaiForMyanmarApp(
+        repository: repository,
+        appState: state,
+        playbackService: _playbackService(),
+      ),
+    );
+    await _pumpUi(tester);
+
+    final context = tester.element(find.byType(Scrollable).first);
+    final behavior = ScrollConfiguration.of(context);
+    expect(behavior.getScrollPhysics(context), isA<ClampingScrollPhysics>());
+    expect(find.byType(StretchedOverscrollIndicator), findsNothing);
+    expect(find.byType(GlowingOverscrollIndicator), findsNothing);
+  });
+
   testWidgets('home and Quick Speak render at a small, larger-text viewport', (
     tester,
   ) async {
