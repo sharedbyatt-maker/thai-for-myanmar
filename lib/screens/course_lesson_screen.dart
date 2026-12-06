@@ -692,6 +692,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                 ? _summary()
                 : Column(
                     children: [
+                      if (interactive) LessonBannerAdSlot(answered: _answered),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(20, 14, 20, 4),
                         child: LinearProgressIndicator(

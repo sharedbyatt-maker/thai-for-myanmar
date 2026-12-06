@@ -37,6 +37,16 @@ class AndroidAdsConfig {
     return format is Map && format['enabled'] == true;
   }
 
+  bool get hasLessonBanner =>
+      lessonBannerEnabled(answered: false) || lessonBannerEnabled(answered: true);
+
+  bool lessonBannerEnabled({required bool answered}) {
+    final placements = values['lessonBanners'];
+    return enabled &&
+        placements is Map &&
+        placements[answered ? 'afterAnswer' : 'beforeAnswer'] == true;
+  }
+
   static final adUnitPattern = RegExp(r'^ca-app-pub-[0-9]{16}/[0-9]{10}$');
 
   int get cooldownMinutes => _number('cooldownMinutes', 8, 8, 120);
@@ -48,13 +58,17 @@ class AndroidAdsConfig {
     return value is int ? value.clamp(min, max) : fallback;
   }
 
-  String? unit(AdPlacement placement) {
+  String? unit(AdPlacement placement) =>
+      formatEnabled(placement) ? _liveUnit(placement) : null;
+
+  String? get lessonBannerUnit =>
+      hasLessonBanner ? _liveUnit(AdPlacement.banner) : null;
+
+  String? _liveUnit(AdPlacement placement) {
     final formats = values['formats'];
-    if (!deliversLive || formats is! Map || !formatEnabled(placement)) {
-      return null;
-    }
-    final format = formats[placement.name] as Map;
-    final id = format['unitId'];
+    if (!deliversLive || formats is! Map) return null;
+    final format = formats[placement.name];
+    final id = format is Map ? format['unitId'] : null;
     return id is String && adUnitPattern.hasMatch(id) ? id : null;
   }
 }

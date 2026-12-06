@@ -41,7 +41,13 @@ class _MobileAdsController extends ChangeNotifier {
   AndroidAdsConfig get config => RemoteControls.instance.androidAds;
   bool get _testTools => !kReleaseMode || config.deliversTest;
   bool get _hasUnits =>
+      _lessonBannerUnit != null ||
       AdPlacement.values.any((placement) => _configuredUnit(placement) != null);
+
+  String? get _lessonBannerUnit {
+    if (!config.hasLessonBanner) return null;
+    return _testTools ? _testIds[AdPlacement.banner] : config.lessonBannerUnit;
+  }
 
   String? _configuredUnit(AdPlacement placement) {
     if (!kReleaseMode || (_testTools && config.formatEnabled(placement))) {
@@ -413,6 +419,69 @@ class InlineAdSlot extends StatelessWidget {
             : _InlineAd(key: ValueKey((id, native)), id: id, native: native),
       );
     },
+  );
+}
+
+class LessonBannerAdSlot extends StatelessWidget {
+  const LessonBannerAdSlot({super.key, required this.answered});
+  final bool answered;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_supported) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: _ads,
+      builder: (context, _) {
+        final id = _ads._lessonBannerUnit;
+        if (id == null) return const SizedBox.shrink();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < AdSize.banner.width) {
+              return const SizedBox.shrink();
+            }
+            return _LessonBanner(
+              key: ValueKey(id),
+              id: id,
+              show:
+                  _ads._ready &&
+                  _ads.config.lessonBannerEnabled(answered: answered),
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+class _LessonBanner extends StatefulWidget {
+  const _LessonBanner({super.key, required this.id, required this.show});
+  final String id;
+  final bool show;
+
+  @override
+  State<_LessonBanner> createState() => _LessonBannerState();
+}
+
+class _LessonBannerState extends State<_LessonBanner> {
+  late bool _requested = widget.show;
+
+  @override
+  void didUpdateWidget(covariant _LessonBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _requested = _requested || widget.show;
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    // Keep the question and its controls in place as the ad loads or hides.
+    height: 82,
+    child: _requested
+        ? Visibility(
+            visible: widget.show,
+            maintainState: true,
+            child: _InlineAd(id: widget.id, native: false),
+          )
+        : null,
   );
 }
 

@@ -7,6 +7,11 @@ const formats = [
   ["appOpen", "App open", "နောက်ခံကနေ ပြန်ဖွင့်ပြီး သင်ယူ သို့မဟုတ် စိန်ခေါ်မှု tab ပြန်ဝင်ချိန်", "4897212146"],
 ];
 
+const lessonBanners = [
+  ["beforeAnswer", "သင်ခန်းစာ Banner · မဖြေခင်"],
+  ["afterAnswer", "သင်ခန်းစာ Banner · ဖြေပြီး"],
+];
+
 const numericFields = [
   ["ads-cooldown", "cooldownMinutes", 8, 8, 120],
   ["ads-daily-limit", "dailyLimit", 3, 1, 3],
@@ -20,6 +25,7 @@ export const adsFields = [
   "ads-master", "ads-delivery",
   ...numericFields.map(([id]) => id),
   ...formats.flatMap(([key]) => [toggleId(key), unitId(key)]),
+  ...lessonBanners.map(([key]) => toggleId(key)),
 ];
 
 export function setupAdFields() {
@@ -51,6 +57,16 @@ export function setupAdFields() {
     unit.placeholder = "ca-app-pub-…/…";
     label.append(unit);
     card.append(toggle, label);
+    if (key === "banner") {
+      for (const [lessonKey, title] of lessonBanners) {
+        const lessonToggle = toggle.cloneNode(true);
+        lessonToggle.querySelector("strong").textContent = title;
+        lessonToggle.querySelector("small").textContent =
+          "သင်ခန်းစာခေါင်းစဉ်အောက် · အပေါ်က Banner Ad Unit ID ကို သုံးမယ်";
+        lessonToggle.querySelector("input").id = toggleId(lessonKey);
+        card.append(lessonToggle);
+      }
+    }
     return card;
   }));
 }
@@ -75,6 +91,9 @@ export function loadAdFields(settings) {
     const entry = config.formats?.[key];
     $(toggleId(key)).checked = entry?.enabled === true;
     $(unitId(key)).value = entry?.unitId ?? `ca-app-pub-7351657203026829/${suffix}`;
+  }
+  for (const [key] of lessonBanners) {
+    $(toggleId(key)).checked = config.lessonBanners?.[key] === true;
   }
 }
 
@@ -118,10 +137,16 @@ export function collectAdFields() {
     }
     config[key] = value;
   }
+  const selectedLessonBanners = Object.fromEntries(
+    lessonBanners.map(([key]) => [key, $(toggleId(key)).checked]),
+  );
+  const hasLessonBanner = Object.values(selectedLessonBanners).some(Boolean);
+  if (hasLessonBanner) config.lessonBanners = selectedLessonBanners;
   for (const [key, name] of formats) {
     const id = $(unitId(key)).value.trim();
     const enabled = $(toggleId(key)).checked;
-    if ((id || (delivery === "live" && enabled)) && !unitIdPattern.test(id)) {
+    const needsLiveId = delivery === "live" && (enabled || (key === "banner" && hasLessonBanner));
+    if ((id || needsLiveId) && !unitIdPattern.test(id)) {
       throw new Error(`${name} အတွက် မှန်ကန်တဲ့ Ad Unit ID ထည့်ပါ။`);
     }
     config.formats[key] = { enabled, unitId: id };
@@ -143,6 +168,12 @@ export function adChangeLabels(before, after) {
       labels.push(`${name} — ${second.enabled ? "ဖွင့်မယ်" : "ပိတ်မယ်"}`);
     }
     if ((first?.unitId ?? "") !== (second?.unitId ?? "")) labels.push(`${name} — Ad Unit ID ပြောင်းမယ်`);
+  }
+  for (const [key, title] of lessonBanners) {
+    const enabled = next.lessonBanners?.[key] === true;
+    if ((old.lessonBanners?.[key] === true) !== enabled) {
+      labels.push(`${title} — ${enabled ? "ဖွင့်မယ်" : "ပိတ်မယ်"}`);
+    }
   }
   if (numericFields.some(([, key, fallback]) => (old[key] ?? fallback) !== (next[key] ?? fallback))) {
     labels.push("Full-screen ကြော်ငြာ ကန့်သတ်ချက် ပြောင်းမယ်");
