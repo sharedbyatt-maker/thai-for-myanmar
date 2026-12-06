@@ -7,6 +7,11 @@ const formats = [
   ["appOpen", "App open", "နောက်ခံကနေ ပြန်ဖွင့်ပြီး သင်ယူ သို့မဟုတ် စိန်ခေါ်မှု tab ပြန်ဝင်ချိန်", "4897212146"],
 ];
 
+const categoryNativeKey = "categoryNative";
+const placements = [
+  ...formats,
+  [categoryNativeKey, "အမြန်သုံး အုပ်စု ၆ ခု · Native", "စကားစု ၈ ခုပြီးနောက် · သီးခြား Native Ad Unit ID"],
+];
 const lessonBanners = [
   ["beforeAnswer", "သင်ခန်းစာ Banner · မဖြေခင်"],
   ["afterAnswer", "သင်ခန်းစာ Banner · ဖြေပြီး"],
@@ -24,12 +29,12 @@ const unitId = key => `ads-${key}-id`;
 export const adsFields = [
   "ads-master", "ads-delivery",
   ...numericFields.map(([id]) => id),
-  ...formats.flatMap(([key]) => [toggleId(key), unitId(key)]),
+  ...placements.flatMap(([key]) => [toggleId(key), unitId(key)]),
   ...lessonBanners.map(([key]) => toggleId(key)),
 ];
 
 export function setupAdFields() {
-  $("ads-formats").replaceChildren(...formats.map(([key, title, placement]) => {
+  $("ads-formats").replaceChildren(...placements.map(([key, title, placement]) => {
     const card = document.createElement("div");
     card.className = "ad-format";
     const toggle = document.createElement("label");
@@ -87,10 +92,10 @@ export function loadAdFields(settings) {
     const value = config[name];
     $(id).value = Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : fallback;
   }
-  for (const [key, , , suffix] of formats) {
+  for (const [key, , , suffix] of placements) {
     const entry = config.formats?.[key];
     $(toggleId(key)).checked = entry?.enabled === true;
-    $(unitId(key)).value = entry?.unitId ?? `ca-app-pub-7351657203026829/${suffix}`;
+    $(unitId(key)).value = entry?.unitId ?? (suffix ? `ca-app-pub-7351657203026829/${suffix}` : "");
   }
   for (const [key] of lessonBanners) {
     $(toggleId(key)).checked = config.lessonBanners?.[key] === true;
@@ -142,12 +147,18 @@ export function collectAdFields() {
   );
   const hasLessonBanner = Object.values(selectedLessonBanners).some(Boolean);
   if (hasLessonBanner) config.lessonBanners = selectedLessonBanners;
-  for (const [key, name] of formats) {
+  for (const [key, name] of placements) {
     const id = $(unitId(key)).value.trim();
     const enabled = $(toggleId(key)).checked;
     const needsLiveId = delivery === "live" && (enabled || (key === "banner" && hasLessonBanner));
     if ((id || needsLiveId) && !unitIdPattern.test(id)) {
       throw new Error(`${name} အတွက် မှန်ကန်တဲ့ Ad Unit ID ထည့်ပါ။`);
+    }
+    if (key === categoryNativeKey) {
+      if (id && id === config.formats.native.unitId) {
+        throw new Error("အမြန်သုံး အုပ်စု ၆ ခုအတွက် သီးခြား Native Ad Unit ID ထည့်ပါ။");
+      }
+      if (!id && !enabled) continue;
     }
     config.formats[key] = { enabled, unitId: id };
   }
@@ -161,11 +172,11 @@ export function adChangeLabels(before, after) {
     labels.push(next.delivery === "live" ? "Production Live ads mode သို့ပြောင်းမယ်" : "Google Test ads mode သို့ပြောင်းမယ်");
   }
   if (old.enabled !== next.enabled) labels.push(next.enabled ? "Android ကြော်ငြာအားလုံး ဖွင့်မယ်" : "Android ကြော်ငြာအားလုံး ပိတ်မယ်");
-  for (const [key, name] of formats) {
+  for (const [key, name] of placements) {
     const first = old.formats?.[key];
     const second = next.formats?.[key];
     if (Boolean(first?.enabled) !== Boolean(second?.enabled)) {
-      labels.push(`${name} — ${second.enabled ? "ဖွင့်မယ်" : "ပိတ်မယ်"}`);
+      labels.push(`${name} — ${second?.enabled ? "ဖွင့်မယ်" : "ပိတ်မယ်"}`);
     }
     if ((first?.unitId ?? "") !== (second?.unitId ?? "")) labels.push(`${name} — Ad Unit ID ပြောင်းမယ်`);
   }

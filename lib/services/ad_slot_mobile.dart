@@ -42,11 +42,19 @@ class _MobileAdsController extends ChangeNotifier {
   bool get _testTools => !kReleaseMode || config.deliversTest;
   bool get _hasUnits =>
       _lessonBannerUnit != null ||
+      _categoryNativeUnit != null ||
       AdPlacement.values.any((placement) => _configuredUnit(placement) != null);
 
   String? get _lessonBannerUnit {
     if (!config.hasLessonBanner) return null;
     return _testTools ? _testIds[AdPlacement.banner] : config.lessonBannerUnit;
+  }
+
+  String? get _categoryNativeUnit {
+    if (!config.categoryNativeEnabled) return null;
+    return _testTools
+        ? _testIds[AdPlacement.native]
+        : config.categoryNativeUnit;
   }
 
   String? _configuredUnit(AdPlacement placement) {
@@ -422,6 +430,39 @@ class InlineAdSlot extends StatelessWidget {
   );
 }
 
+class CategoryNativeAdSlot extends StatelessWidget {
+  const CategoryNativeAdSlot({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_supported) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: _ads,
+      builder: (context, _) {
+        final id = _ads._categoryNativeUnit;
+        if (id == null) return const SizedBox.shrink();
+        return LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 320) return const SizedBox.shrink();
+            // Reserve space so a late ad cannot replace a phrase mid-tap.
+            return SizedBox(
+              height: 132,
+              child: _ads._ready
+                  ? _InlineAd(
+                      key: ValueKey(id),
+                      id: id,
+                      native: true,
+                      keepAlive: true,
+                    )
+                  : null,
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
 class LessonBannerAdSlot extends StatelessWidget {
   const LessonBannerAdSlot({super.key, required this.answered});
   final bool answered;
@@ -491,16 +532,22 @@ class _InlineAd extends StatefulWidget {
     required this.id,
     required this.native,
     this.showTestStatus = false,
+    this.keepAlive = false,
   });
   final String id;
   final bool native;
   final bool showTestStatus;
+  final bool keepAlive;
 
   @override
   State<_InlineAd> createState() => _InlineAdState();
 }
 
-class _InlineAdState extends State<_InlineAd> {
+class _InlineAdState extends State<_InlineAd>
+    with AutomaticKeepAliveClientMixin<_InlineAd> {
+  @override
+  bool get wantKeepAlive => widget.keepAlive;
+
   AdWithView? _ad;
   bool _loaded = false;
   bool _failed = false;
@@ -560,6 +607,7 @@ class _InlineAdState extends State<_InlineAd> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final ad = _ad;
     if (!_loaded || ad == null) {
       return widget.showTestStatus
