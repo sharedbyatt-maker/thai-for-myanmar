@@ -18,6 +18,14 @@ class InlineAdSlot extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
+class LessonBannerAdSlot extends StatelessWidget {
+  const LessonBannerAdSlot({super.key, required this.answered});
+  final bool answered;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
 class AdBonusButton extends StatelessWidget {
   const AdBonusButton({super.key, required this.onReward});
   final Future<void> Function() onReward;
