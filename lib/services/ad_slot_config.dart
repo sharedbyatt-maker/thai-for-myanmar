@@ -30,11 +30,16 @@ class AndroidAdsConfig {
   bool get deliversLive => enabled && values['delivery'] == 'live';
   bool get deliversTest => enabled && values['delivery'] == 'test';
 
-  bool formatEnabled(AdPlacement placement) {
+  bool formatEnabled(AdPlacement placement) =>
+      _format(placement.name)?['enabled'] == true;
+
+  bool get categoryNativeEnabled =>
+      enabled && _format('categoryNative')?['enabled'] == true;
+
+  Map<Object?, Object?>? _format(String key) {
     final formats = values['formats'];
-    if (formats is! Map) return false;
-    final format = formats[placement.name];
-    return format is Map && format['enabled'] == true;
+    final format = formats is Map ? formats[key] : null;
+    return format is Map ? format : null;
   }
 
   bool get hasLessonBanner =>
@@ -60,16 +65,20 @@ class AndroidAdsConfig {
   }
 
   String? unit(AdPlacement placement) =>
-      formatEnabled(placement) ? _liveUnit(placement) : null;
+      formatEnabled(placement) ? _liveUnit(placement.name) : null;
 
   String? get lessonBannerUnit =>
-      hasLessonBanner ? _liveUnit(AdPlacement.banner) : null;
+      hasLessonBanner ? _liveUnit(AdPlacement.banner.name) : null;
 
-  String? _liveUnit(AdPlacement placement) {
-    final formats = values['formats'];
-    if (!deliversLive || formats is! Map) return null;
-    final format = formats[placement.name];
-    final id = format is Map ? format['unitId'] : null;
+  String? get categoryNativeUnit {
+    if (!categoryNativeEnabled) return null;
+    final id = _liveUnit('categoryNative');
+    return id == _liveUnit(AdPlacement.native.name) ? null : id;
+  }
+
+  String? _liveUnit(String key) {
+    if (!deliversLive) return null;
+    final id = _format(key)?['unitId'];
     return id is String && adUnitPattern.hasMatch(id) ? id : null;
   }
 }

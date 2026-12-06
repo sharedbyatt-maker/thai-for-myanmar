@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/content_frame.dart';
 
 import '../data/phrase_repository.dart';
+import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/phrase_tile.dart';
@@ -15,6 +16,7 @@ class PhraseBrowserScreen extends StatefulWidget {
     required this.playbackService,
     required this.title,
     this.categoryId,
+    this.showCategoryNativeAd = false,
     super.key,
   });
 
@@ -23,6 +25,7 @@ class PhraseBrowserScreen extends StatefulWidget {
   final ThaiPlaybackService playbackService;
   final String title;
   final String? categoryId;
+  final bool showCategoryNativeAd;
 
   @override
   State<PhraseBrowserScreen> createState() => _PhraseBrowserScreenState();
@@ -44,6 +47,11 @@ class _PhraseBrowserScreenState extends State<PhraseBrowserScreen> {
       _query,
       categoryId: widget.categoryId,
     );
+    const phrasesBeforeAd = 8;
+    final showAd =
+        widget.showCategoryNativeAd &&
+        _query.trim().isEmpty &&
+        phrases.length >= 12;
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
       body: ContentFrame(
@@ -116,12 +124,21 @@ class _PhraseBrowserScreenState extends State<PhraseBrowserScreen> {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                         itemCount: phrases.length,
                         separatorBuilder: (_, _) => const SizedBox(height: 8),
-                        itemBuilder: (context, index) => PhraseTile(
-                          phrase: phrases[index],
-                          repository: widget.repository,
-                          appState: widget.appState,
-                          playbackService: widget.playbackService,
-                        ),
+                        itemBuilder: (context, index) {
+                          final tile = PhraseTile(
+                            phrase: phrases[index],
+                            repository: widget.repository,
+                            appState: widget.appState,
+                            playbackService: widget.playbackService,
+                          );
+                          if (!showAd || index != phrasesBeforeAd - 1) {
+                            return tile;
+                          }
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [tile, const CategoryNativeAdSlot()],
+                          );
+                        },
                       ),
               ),
             ],

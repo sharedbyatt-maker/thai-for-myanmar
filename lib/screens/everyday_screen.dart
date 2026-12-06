@@ -228,6 +228,7 @@ class _EverydayScreenState extends State<EverydayScreen> {
                                   playbackService: playbackService,
                                   title: g.$1,
                                   categoryId: g.$2,
+                                  showCategoryNativeAd: true,
                                 ),
                               ),
                             ),
