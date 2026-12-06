@@ -38,7 +38,8 @@ class AndroidAdsConfig {
   }
 
   bool get hasLessonBanner =>
-      lessonBannerEnabled(answered: false) || lessonBannerEnabled(answered: true);
+      lessonBannerEnabled(answered: false) ||
+      lessonBannerEnabled(answered: true);
 
   bool lessonBannerEnabled({required bool answered}) {
     final placements = values['lessonBanners'];
