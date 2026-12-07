@@ -62,6 +62,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   String get _kind => _step['kind'] as String;
   String get _lessonId => widget.lesson.id;
   bool get _pilot => CoursePractice.enabled(widget.unit);
+  bool get _unitOneAudio => widget.unit.id == 'u01';
   bool get _supported =>
       _kind == 'gap' || _kind == 'reply' || _kind == 'situation';
   CourseLine? get _prompt => widget.course.lines[_step['prompt']];
@@ -229,7 +230,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     await widget.playbackService.playThai(phrase, _style);
   }
 
-  Future<void> _play(CourseLine line) async {
+  Future<void> _play(CourseLine line, {double speed = 1}) async {
     if (_busy ||
         widget.appState.audioVolume == 0 ||
         !widget.playbackService.hasBundledAudio(line.phrase(_style), _style)) {
@@ -243,6 +244,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     final result = await widget.playbackService.playThai(
       line.phrase(_style),
       _style,
+      speed: speed,
     );
     if (!mounted || generation != _generation) return;
     setState(() {
@@ -386,6 +388,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       line.phrase(_style),
       _style,
     );
+    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -393,14 +396,55 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       children: [
         FilledButton.tonalIcon(
           key: ValueKey('course-audio-${line.id}'),
-          onPressed: !ready || _busy || widget.appState.audioVolume == 0
-              ? null
-              : () => _play(line),
+          onPressed: !canPlay ? null : () => _play(line),
           icon: Icon(_busy ? Icons.hourglass_top : Icons.volume_up_rounded),
-          label: Text(ready ? 'နားထောင်မယ်' : 'အသံထည့်ရန် ကျန်'),
+          label: Text(
+            ready
+                ? (_unitOneAudio ? 'ပုံမှန် 1.0x' : 'နားထောင်မယ်')
+                : 'အသံထည့်ရန် ကျန်',
+          ),
         ),
+        if (_unitOneAudio)
+          OutlinedButton.icon(
+            key: ValueKey('course-audio-slow-${line.id}'),
+            onPressed: canPlay ? () => _play(line, speed: 0.8) : null,
+            icon: const Icon(Icons.volume_down_rounded),
+            label: const Text('နှေး 0.8x'),
+          ),
         if (widget.appState.audioVolume == 0)
           const Text('ဆက်တင်မှာ အသံအတိုးအကျယ် မြှင့်ပါ။'),
+      ],
+    );
+  }
+
+  Widget _partAudioControls(CourseLine part) {
+    final ready = widget.playbackService.hasBundledAudio(
+      part.phrase(_style),
+      _style,
+    );
+    if (!_unitOneAudio) {
+      return IconButton(
+        tooltip: 'အပိုင်းအသံ',
+        onPressed: ready && !_busy ? () => _play(part) : null,
+        icon: const Icon(Icons.volume_up_outlined),
+      );
+    }
+    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
+    return Wrap(
+      spacing: 0,
+      children: [
+        IconButton(
+          key: ValueKey('course-part-audio-normal-${part.id}'),
+          tooltip: 'ပုံမှန် 1.0x',
+          onPressed: canPlay ? () => _play(part) : null,
+          icon: const Icon(Icons.volume_up_outlined),
+        ),
+        IconButton(
+          key: ValueKey('course-part-audio-slow-${part.id}'),
+          tooltip: 'နှေး 0.8x',
+          onPressed: canPlay ? () => _play(part, speed: 0.8) : null,
+          icon: const Icon(Icons.volume_down_rounded),
+        ),
       ],
     );
   }
@@ -468,19 +512,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                       subtitle: _thaiWithPronunciation(
                         widget.course.lines[id]!,
                       ),
-                      trailing: IconButton(
-                        tooltip: 'အပိုင်းအသံ',
-                        onPressed:
-                            !_busy &&
-                                widget.appState.audioVolume > 0 &&
-                                widget.playbackService.hasBundledAudio(
-                                  widget.course.lines[id]!.phrase(_style),
-                                  _style,
-                                )
-                            ? () => _play(widget.course.lines[id]!)
-                            : null,
-                        icon: const Icon(Icons.volume_up_outlined),
-                      ),
+                      trailing: _partAudioControls(widget.course.lines[id]!),
                     ),
                 ],
               )
@@ -501,18 +533,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                           ],
                         ),
                       ),
-                      IconButton(
-                        tooltip: 'အပိုင်းအသံ',
-                        onPressed:
-                            widget.playbackService.hasBundledAudio(
-                                  widget.course.lines[id]!.phrase(_style),
-                                  _style,
-                                ) &&
-                                !_busy
-                            ? () => _play(widget.course.lines[id]!)
-                            : null,
-                        icon: const Icon(Icons.volume_up_outlined),
-                      ),
+                      _partAudioControls(widget.course.lines[id]!),
                     ],
                   ),
                 ),
