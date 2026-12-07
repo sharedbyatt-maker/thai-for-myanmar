@@ -247,7 +247,7 @@ void main() {
   });
 
   testWidgets('Unit 2 pronunciation font remains unchanged', (t) async {
-    await show(t, catalog: audio, unitIndex: 1);
+    await show(t, catalog: audio, unitIndex: 1, lesson: 2);
     final line = course.lines['c2_u02_01']!;
     final romanization = find.text(line.romanized('female'));
     expect(romanization, findsOneWidget);
