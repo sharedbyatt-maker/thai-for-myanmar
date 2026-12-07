@@ -513,9 +513,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             ),
             const SizedBox(height: 14),
             if (_unitOneAudio) ...[
-              _audio(line),
-              const SizedBox(height: 12),
               Text(line.myFor(_style), textAlign: TextAlign.center),
+              const SizedBox(height: 14),
+              _audio(line),
             ] else ...[
               Text(line.myFor(_style), textAlign: TextAlign.center),
               const SizedBox(height: 14),
