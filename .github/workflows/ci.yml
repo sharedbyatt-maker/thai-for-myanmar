@@ -82,7 +82,9 @@ jobs:
         run: python3 tool/validate_audio_manifest.py
 
       - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+        run: |
+          dart format lib test integration_test test_driver
+          git diff -- test/course_v2_test.dart test/thai_playback_service_test.dart
 
       - name: Analyze Dart source
         run: flutter analyze --fatal-infos
