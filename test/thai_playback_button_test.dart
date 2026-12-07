@@ -248,6 +248,7 @@ class WaitingThaiAssetPlayer implements ThaiAudioAssetPlayer {
   @override
   Future<void> play(
     String assetPath, {
+    required double playbackRate,
     required void Function() onStarted,
   }) async {
     _playback = Completer<void>();

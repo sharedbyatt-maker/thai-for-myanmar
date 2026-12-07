@@ -486,6 +486,7 @@ class _Player implements ThaiAudioAssetPlayer {
   @override
   Future<void> play(
     String assetPath, {
+    required double playbackRate,
     required void Function() onStarted,
   }) async {
     onStarted();

@@ -200,6 +200,30 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Unit 1 audio controls are centered between Thai and Myanmar meaning',
+    (t) async {
+      final state = await show(t, catalog: audio);
+      final line = course.lines['c2_u01_01']!;
+      final normal = find.byKey(const ValueKey('course-audio-c2_u01_01'));
+      final slow = find.byKey(const ValueKey('course-audio-slow-c2_u01_01'));
+      final thai = find.text(line.thai(state.politeStyle));
+      final meaning = find.text(line.myFor(state.politeStyle));
+
+      expect(find.text('ပုံမှန်'), findsOneWidget);
+      expect(find.text('ဖြည်းဖြည်း'), findsOneWidget);
+      expect(find.textContaining('1.0x'), findsNothing);
+      expect(find.textContaining('0.8x'), findsNothing);
+      expect(normal, findsOneWidget);
+      expect(slow, findsOneWidget);
+      expect(t.getTopLeft(normal).dy, greaterThan(t.getTopLeft(thai).dy));
+      expect(t.getTopLeft(slow).dy, greaterThan(t.getTopLeft(thai).dy));
+      expect(t.getTopLeft(normal).dy, lessThan(t.getTopLeft(meaning).dy));
+      expect(t.getTopLeft(slow).dy, lessThan(t.getTopLeft(meaning).dy));
+      expect(t.takeException(), isNull);
+    },
+  );
+
   test(
     'course corruption does not destroy legacy history and bounded evidence reloads',
     () {
@@ -869,6 +893,7 @@ class _Player implements ThaiAudioAssetPlayer {
   @override
   Future<void> play(
     String assetPath, {
+    required double playbackRate,
     required void Function() onStarted,
   }) async {
     played.add(assetPath);

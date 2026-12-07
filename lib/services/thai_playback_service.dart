@@ -15,12 +15,12 @@ abstract interface class ThaiAudioVolumeControl {
   Future<void> setVolume(double volume);
 }
 
-abstract interface class ThaiAudioSpeedControl {
-  Future<void> setPlaybackRate(double rate);
-}
-
 abstract interface class ThaiAudioAssetPlayer {
-  Future<void> play(String assetPath, {required void Function() onStarted});
+  Future<void> play(
+    String assetPath, {
+    required double playbackRate,
+    required void Function() onStarted,
+  });
   Future<void> stop();
   Future<void> dispose();
 }
@@ -84,14 +84,10 @@ class ThaiPlaybackService extends ChangeNotifier {
     final entry = _catalog.match(phrase, politeStyle);
     if (entry != null) {
       try {
-        if (_assetPlayer case final ThaiAudioSpeedControl player) {
-          await player
-              .setPlaybackRate(rate)
-              .timeout(const Duration(seconds: 2));
-        }
         if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
         await _assetPlayer.play(
           entry.assetPath,
+          playbackRate: rate,
           onStarted: () => _publishIfCurrent(
             requestId,
             ThaiPlaybackState.playing,
@@ -189,10 +185,7 @@ class ThaiPlaybackService extends ChangeNotifier {
 }
 
 class AudioPlayersThaiAssetPlayer
-    implements
-        ThaiAudioAssetPlayer,
-        ThaiAudioVolumeControl,
-        ThaiAudioSpeedControl {
+    implements ThaiAudioAssetPlayer, ThaiAudioVolumeControl {
   AudioPlayersThaiAssetPlayer({AudioPlayer? player})
     : _player = player ?? AudioPlayer();
 
@@ -203,11 +196,9 @@ class AudioPlayersThaiAssetPlayer
   Future<void> setVolume(double volume) => _player.setVolume(volume);
 
   @override
-  Future<void> setPlaybackRate(double rate) => _player.setPlaybackRate(rate);
-
-  @override
   Future<void> play(
     String assetPath, {
+    required double playbackRate,
     required void Function() onStarted,
   }) async {
     await stop();
@@ -244,6 +235,8 @@ class AudioPlayersThaiAssetPlayer
       await pending.started.future.timeout(const Duration(seconds: 5));
       pending.throwIfFailed();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
+      // audioplayers requires the rate to be set after play() has started.
+      await _player.setPlaybackRate(playbackRate);
       await pending.completed.future.timeout(const Duration(seconds: 20));
       pending.throwIfFailed();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
