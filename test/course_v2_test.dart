@@ -204,7 +204,7 @@ void main() {
   );
 
   testWidgets(
-    'Unit 1 audio controls are centered between Thai and Myanmar meaning',
+    'Unit 1 Myanmar meaning appears above centered audio controls',
     (t) async {
       final state = await show(t, catalog: audio);
       final line = course.lines['c2_u01_01']!;
@@ -221,8 +221,8 @@ void main() {
       expect(slow, findsOneWidget);
       expect(t.getTopLeft(normal).dy, greaterThan(t.getTopLeft(thai).dy));
       expect(t.getTopLeft(slow).dy, greaterThan(t.getTopLeft(thai).dy));
-      expect(t.getTopLeft(normal).dy, lessThan(t.getTopLeft(meaning).dy));
-      expect(t.getTopLeft(slow).dy, lessThan(t.getTopLeft(meaning).dy));
+      expect(t.getTopLeft(meaning).dy, lessThan(t.getTopLeft(normal).dy));
+      expect(t.getTopLeft(meaning).dy, lessThan(t.getTopLeft(slow).dy));
       final romanization = find.text(line.romanized(state.politeStyle));
       expect(romanization, findsOneWidget);
       expect(t.widget<Text>(romanization).style?.fontSize, 14);
