@@ -206,9 +206,7 @@ void main() {
       final state = await show(t, catalog: audio);
       final line = course.lines['c2_u01_01']!;
       final normal = find.byKey(const ValueKey('course-audio-c2_u01_01'));
-      final slow = find.byKey(
-        const ValueKey('course-audio-slow-c2_u01_01'),
-      );
+      final slow = find.byKey(const ValueKey('course-audio-slow-c2_u01_01'));
       final thai = find.text(line.thai(state.politeStyle));
       final meaning = find.text(line.myFor(state.politeStyle));
 

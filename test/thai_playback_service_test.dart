@@ -286,7 +286,6 @@ ThaiPlaybackService _service(
   );
 }
 
-
 class FakeThaiAudioAssetPlayer implements ThaiAudioAssetPlayer {
   FakeThaiAudioAssetPlayer({this.fail = false, this.waitForStop = false});
 
