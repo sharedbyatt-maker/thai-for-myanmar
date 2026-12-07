@@ -145,12 +145,15 @@ void main() {
   Future<AppState> show(
     WidgetTester t, {
     int lesson = 0,
+    int unitIndex = 0,
+    String style = 'female',
     ThaiAudioCatalog? catalog,
     _Player? player,
     double textScale = 1,
   }) async {
     final state = AppState();
     await state.load();
+    await state.setPoliteStyle(style);
     final service = ThaiPlaybackService(
       speechService: SpeechService(engine: _Silent()),
       catalog: catalog ?? ThaiAudioCatalog.empty(),
@@ -167,8 +170,8 @@ void main() {
         ),
         home: CourseLessonScreen(
           course: course,
-          unit: course.units.first,
-          lesson: course.units.first.lessons[lesson],
+          unit: course.units[unitIndex],
+          lesson: course.units[unitIndex].lessons[lesson],
           appState: state,
           playbackService: service,
         ),
@@ -220,9 +223,37 @@ void main() {
       expect(t.getTopLeft(slow).dy, greaterThan(t.getTopLeft(thai).dy));
       expect(t.getTopLeft(normal).dy, lessThan(t.getTopLeft(meaning).dy));
       expect(t.getTopLeft(slow).dy, lessThan(t.getTopLeft(meaning).dy));
+      final romanization = find.text(line.romanized(state.politeStyle));
+      expect(romanization, findsOneWidget);
+      expect(t.widget<Text>(romanization).style?.fontSize, 14);
       expect(t.takeException(), isNull);
     },
   );
+
+  testWidgets('Unit 1 female polite ending shows ရှင့်', (t) async {
+    await show(t, catalog: audio, style: 'female');
+    await tap(t, find.text('စကားလုံးအပိုင်းနဲ့ သုံးနည်း'));
+    expect(find.text('ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )'), findsOneWidget);
+    expect(find.text('ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Unit 1 male polite ending shows ခင်ဗျာ', (t) async {
+    await show(t, catalog: audio, style: 'male');
+    await tap(t, find.text('စကားလုံးအပိုင်းနဲ့ သုံးနည်း'));
+    expect(find.text('ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )'), findsOneWidget);
+    expect(find.text('ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )'), findsNothing);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('Unit 2 pronunciation font remains unchanged', (t) async {
+    await show(t, catalog: audio, unitIndex: 1);
+    final line = course.lines['c2_u02_01']!;
+    final romanization = find.text(line.romanized('female'));
+    expect(romanization, findsOneWidget);
+    expect(t.widget<Text>(romanization).style?.fontSize, isNot(14));
+    expect(t.takeException(), isNull);
+  });
 
   test(
     'course corruption does not destroy legacy history and bounded evidence reloads',

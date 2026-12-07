@@ -456,6 +456,10 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     TextAlign? textAlign,
   }) {
     final pronunciation = line.romanized(_style);
+    final basePronunciationStyle = Theme.of(context).textTheme.bodySmall;
+    final pronunciationStyle = _unitOneAudio
+        ? basePronunciationStyle?.copyWith(fontSize: 14)
+        : basePronunciationStyle;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: textAlign == TextAlign.center
@@ -469,11 +473,24 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             child: Text(
               pronunciation,
               textAlign: textAlign,
-              style: Theme.of(context).textTheme.bodySmall,
+              style: pronunciationStyle,
             ),
           ),
       ],
     );
+  }
+
+  String _partMeaning(CourseLine part, {bool teaching = false}) {
+    if (_unitOneAudio) {
+      switch (part.id) {
+        case 'c2_w_f7f0b19f80ef':
+          return 'ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )';
+        case 'c2_w_c13bf5e3db75':
+        case 'c2_w_51b2cd4ece91':
+          return 'ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )';
+      }
+    }
+    return teaching ? part.myFor(_style) : part.my;
   }
 
   Widget _lineCard(
@@ -515,7 +532,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                   const SizedBox(height: 8),
                   for (final id in line.parts(_style))
                     ListTile(
-                      title: Text(widget.course.lines[id]!.myFor(_style)),
+                      title: Text(
+                        _partMeaning(widget.course.lines[id]!, teaching: true),
+                      ),
                       subtitle: _thaiWithPronunciation(
                         widget.course.lines[id]!,
                       ),
@@ -536,7 +555,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _thaiWithPronunciation(widget.course.lines[id]!),
-                            Text(widget.course.lines[id]!.my),
+                            Text(_partMeaning(widget.course.lines[id]!)),
                           ],
                         ),
                       ),
