@@ -24,7 +24,7 @@ void main() {
     test(
       'slow audio is request scoped and normal playback restores its rate',
       () async {
-        final player = _RatePlayer();
+        final player = FakeThaiAudioAssetPlayer();
         final service = _service(
           player,
           FakeSpeechEngine(),
@@ -286,14 +286,6 @@ ThaiPlaybackService _service(
   );
 }
 
-class _RatePlayer extends FakeThaiAudioAssetPlayer
-    implements ThaiAudioSpeedControl {
-  final rates = <double>[];
-  @override
-  Future<void> setPlaybackRate(double rate) async {
-    rates.add(rate);
-  }
-}
 
 class FakeThaiAudioAssetPlayer implements ThaiAudioAssetPlayer {
   FakeThaiAudioAssetPlayer({this.fail = false, this.waitForStop = false});
@@ -301,6 +293,7 @@ class FakeThaiAudioAssetPlayer implements ThaiAudioAssetPlayer {
   final bool fail;
   final bool waitForStop;
   final List<String> paths = [];
+  final List<double> rates = [];
   final List<Completer<void>> _playSignals = [];
   final List<Completer<void>> _pending = [];
   int stopCalls = 0;
@@ -308,9 +301,11 @@ class FakeThaiAudioAssetPlayer implements ThaiAudioAssetPlayer {
   @override
   Future<void> play(
     String assetPath, {
+    required double playbackRate,
     required void Function() onStarted,
   }) async {
     paths.add(assetPath);
+    rates.add(playbackRate);
     final signal = Completer<void>();
     _playSignals.add(signal);
     signal.complete();

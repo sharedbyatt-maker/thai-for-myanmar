@@ -390,6 +390,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     );
     final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
     return Wrap(
+      alignment: _unitOneAudio ? WrapAlignment.center : WrapAlignment.start,
       spacing: 8,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -400,7 +401,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
           icon: Icon(_busy ? Icons.hourglass_top : Icons.volume_up_rounded),
           label: Text(
             ready
-                ? (_unitOneAudio ? 'ပုံမှန် 1.0x' : 'နားထောင်မယ်')
+                ? (_unitOneAudio ? 'ပုံမှန်' : 'နားထောင်မယ်')
                 : 'အသံထည့်ရန် ကျန်',
           ),
         ),
@@ -409,7 +410,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             key: ValueKey('course-audio-slow-${line.id}'),
             onPressed: canPlay ? () => _play(line, speed: 0.8) : null,
             icon: const Icon(Icons.volume_down_rounded),
-            label: const Text('နှေး 0.8x'),
+            label: const Text('ဖြည်းဖြည်း'),
           ),
         if (widget.appState.audioVolume == 0)
           const Text('ဆက်တင်မှာ အသံအတိုးအကျယ် မြှင့်ပါ။'),
@@ -435,13 +436,13 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       children: [
         IconButton(
           key: ValueKey('course-part-audio-normal-${part.id}'),
-          tooltip: 'ပုံမှန် 1.0x',
+          tooltip: 'ပုံမှန်',
           onPressed: canPlay ? () => _play(part) : null,
           icon: const Icon(Icons.volume_up_outlined),
         ),
         IconButton(
           key: ValueKey('course-part-audio-slow-${part.id}'),
-          tooltip: 'နှေး 0.8x',
+          tooltip: 'ဖြည်းဖြည်း',
           onPressed: canPlay ? () => _play(part, speed: 0.8) : null,
           icon: const Icon(Icons.volume_down_rounded),
         ),
@@ -493,10 +494,16 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 10),
-            Text(line.myFor(_style), textAlign: TextAlign.center),
             const SizedBox(height: 14),
-            _audio(line),
+            if (_unitOneAudio) ...[
+              _audio(line),
+              const SizedBox(height: 12),
+              Text(line.myFor(_style), textAlign: TextAlign.center),
+            ] else ...[
+              Text(line.myFor(_style), textAlign: TextAlign.center),
+              const SizedBox(height: 14),
+              _audio(line),
+            ],
           ],
           if (line.parts(_style).isNotEmpty) ...[
             const SizedBox(height: 14),
