@@ -512,9 +512,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                       subtitle: _thaiWithPronunciation(
                         widget.course.lines[id]!,
                       ),
-                      trailing: _partAudioControls(
-                        widget.course.lines[id]!,
-                      ),
+                      trailing: _partAudioControls(widget.course.lines[id]!),
                     ),
                 ],
               )
@@ -535,9 +533,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                           ],
                         ),
                       ),
-                      _partAudioControls(
-                        widget.course.lines[id]!,
-                      ),
+                      _partAudioControls(widget.course.lines[id]!),
                     ],
                   ),
                 ),
