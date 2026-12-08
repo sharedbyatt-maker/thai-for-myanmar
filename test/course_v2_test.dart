@@ -258,14 +258,64 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('Unit 2 pronunciation font remains unchanged', (t) async {
-    await show(t, catalog: audio, unitIndex: 1, lesson: 2);
-    final line = course.lines['c2_u02_01']!;
-    final romanization = find.text(line.romanized('female'));
-    expect(romanization, findsOneWidget);
-    expect(t.widget<Text>(romanization).style?.fontSize, isNot(14));
-    expect(t.takeException(), isNull);
-  });
+  for (final (unitIndex, lesson, style) in [
+    (1, 2, 'female'),
+    (5, 3, 'male'),
+    (25, 2, 'female'),
+  ]) {
+    testWidgets('Unit ${unitIndex + 1} uses the shared lesson design', (
+      t,
+    ) async {
+      final player = _Player();
+      final unit = course.units[unitIndex];
+      final line = course.lines[unit.models.first]!;
+      await show(
+        t,
+        catalog: audio,
+        player: player,
+        unitIndex: unitIndex,
+        lesson: lesson,
+        style: style,
+      );
+
+      final normal = find.byKey(ValueKey('course-audio-${line.id}'));
+      final slow = find.byKey(ValueKey('course-audio-slow-${line.id}'));
+      final thai = find.text(line.thai(style));
+      final romanization = find.text(line.romanized(style));
+      final meaning = find.text(line.myFor(style));
+      expect(t.widget<Text>(romanization).style?.fontSize, 14);
+      expect(t.getTopLeft(thai).dy, lessThan(t.getTopLeft(romanization).dy));
+      expect(t.getTopLeft(romanization).dy, lessThan(t.getTopLeft(meaning).dy));
+      expect(t.getTopLeft(meaning).dy, lessThan(t.getTopLeft(normal).dy));
+      expect(t.getTopLeft(meaning).dy, lessThan(t.getTopLeft(slow).dy));
+
+      await tap(t, normal);
+      await tap(t, slow);
+      final fullClip = audio.match(line.phrase(style), style)!.assetPath;
+      expect(player.played, [fullClip, fullClip]);
+      expect(player.rates, [1.0, 0.8]);
+
+      final parts = line.parts(style);
+      final endingLabel = style == 'male' ? 'ခင်ဗျာ' : 'ရှင့်';
+      final partAudio = find.byKey(
+        ValueKey('course-part-audio-normal-${parts.last}'),
+      );
+      expect(partAudio, findsNothing);
+      await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));
+      expect(find.text('$endingLabel ( ယဉ်ကျေးအဆုံးသတ် )'), findsOneWidget);
+      expect(find.byTooltip('ပုံမှန်'), findsNWidgets(parts.length));
+      expect(find.byTooltip('ဖြည်းဖြည်း'), findsNothing);
+
+      await tap(t, partAudio);
+      final ending = course.lines[parts.last]!;
+      expect(
+        player.played.last,
+        audio.match(ending.phrase(style), style)!.assetPath,
+      );
+      expect(player.rates, [1.0, 0.8, 1.0]);
+      expect(t.takeException(), isNull);
+    });
+  }
 
   test(
     'course corruption does not destroy legacy history and bounded evidence reloads',
@@ -933,6 +983,7 @@ class _Player implements ThaiAudioAssetPlayer {
   final bool wait;
   Completer<void>? pending;
   final played = <String>[];
+  final rates = <double>[];
   @override
   Future<void> play(
     String assetPath, {
@@ -940,6 +991,7 @@ class _Player implements ThaiAudioAssetPlayer {
     required void Function() onStarted,
   }) async {
     played.add(assetPath);
+    rates.add(playbackRate);
     onStarted();
     if (wait) {
       pending = Completer<void>();

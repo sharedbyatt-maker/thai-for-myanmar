@@ -62,7 +62,6 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   String get _kind => _step['kind'] as String;
   String get _lessonId => widget.lesson.id;
   bool get _pilot => CoursePractice.enabled(widget.unit);
-  bool get _unitOneAudio => widget.unit.id == 'u01';
   bool get _supported =>
       _kind == 'gap' || _kind == 'reply' || _kind == 'situation';
   CourseLine? get _prompt => widget.course.lines[_step['prompt']];
@@ -390,7 +389,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     );
     final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
     return Wrap(
-      alignment: _unitOneAudio ? WrapAlignment.center : WrapAlignment.start,
+      alignment: WrapAlignment.center,
       spacing: 8,
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -399,19 +398,14 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
           key: ValueKey('course-audio-${line.id}'),
           onPressed: !canPlay ? null : () => _play(line),
           icon: Icon(_busy ? Icons.hourglass_top : Icons.volume_up_rounded),
-          label: Text(
-            ready
-                ? (_unitOneAudio ? 'ပုံမှန်' : 'နားထောင်မယ်')
-                : 'အသံထည့်ရန် ကျန်',
-          ),
+          label: Text(ready ? 'ပုံမှန်' : 'အသံထည့်ရန် ကျန်'),
         ),
-        if (_unitOneAudio)
-          OutlinedButton.icon(
-            key: ValueKey('course-audio-slow-${line.id}'),
-            onPressed: canPlay ? () => _play(line, speed: 0.8) : null,
-            icon: const Icon(Icons.volume_down_rounded),
-            label: const Text('ဖြည်းဖြည်း'),
-          ),
+        OutlinedButton.icon(
+          key: ValueKey('course-audio-slow-${line.id}'),
+          onPressed: canPlay ? () => _play(line, speed: 0.8) : null,
+          icon: const Icon(Icons.volume_down_rounded),
+          label: const Text('ဖြည်းဖြည်း'),
+        ),
         if (widget.appState.audioVolume == 0)
           const Text('ဆက်တင်မှာ အသံအတိုးအကျယ် မြှင့်ပါ။'),
       ],
@@ -423,13 +417,6 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       part.phrase(_style),
       _style,
     );
-    if (!_unitOneAudio) {
-      return IconButton(
-        tooltip: 'အပိုင်းအသံ',
-        onPressed: ready && !_busy ? () => _play(part) : null,
-        icon: const Icon(Icons.volume_up_outlined),
-      );
-    }
     final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
     return IconButton(
       key: ValueKey('course-part-audio-normal-${part.id}'),
@@ -445,10 +432,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     TextAlign? textAlign,
   }) {
     final pronunciation = line.romanized(_style);
-    final basePronunciationStyle = Theme.of(context).textTheme.bodySmall;
-    final pronunciationStyle = _unitOneAudio
-        ? basePronunciationStyle?.copyWith(fontSize: 14)
-        : basePronunciationStyle;
+    final pronunciationStyle = Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(fontSize: 14);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: textAlign == TextAlign.center
@@ -469,18 +455,12 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     );
   }
 
-  String _partMeaning(CourseLine part, {bool teaching = false}) {
-    if (_unitOneAudio) {
-      switch (part.id) {
-        case 'c2_w_f7f0b19f80ef':
-          return 'ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )';
-        case 'c2_w_c13bf5e3db75':
-        case 'c2_w_51b2cd4ece91':
-          return 'ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )';
-      }
-    }
-    return teaching ? part.myFor(_style) : part.my;
-  }
+  String _partMeaning(CourseLine part, {bool teaching = false}) =>
+      switch (part.thai(_style)) {
+        'ครับ' => 'ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )',
+        'ค่ะ' || 'คะ' => 'ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )',
+        _ => teaching ? part.myFor(_style) : part.my,
+      };
 
   Widget _lineCard(
     CourseLine line, {
@@ -501,15 +481,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 14),
-            if (_unitOneAudio) ...[
-              Text(line.myFor(_style), textAlign: TextAlign.center),
-              const SizedBox(height: 14),
-              _audio(line),
-            ] else ...[
-              Text(line.myFor(_style), textAlign: TextAlign.center),
-              const SizedBox(height: 14),
-              _audio(line),
-            ],
+            Text(line.myFor(_style), textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            _audio(line),
           ],
           if (line.parts(_style).isNotEmpty) ...[
             const SizedBox(height: 14),
