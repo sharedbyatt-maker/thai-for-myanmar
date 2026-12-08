@@ -76,6 +76,23 @@ class Phrase {
     return thai;
   }
 
+  String pronunciationFor(String politeStyle) {
+    final readings = pronunciation.split(' / ');
+    if (readings.length != 2 || thaiMale == null || thaiFemale == null) {
+      return pronunciation;
+    }
+    final [male, female] = readings;
+    if (politeStyle == 'male') return male;
+    if (politeStyle != 'female') return pronunciation;
+
+    // Some authored readings abbreviate the female form to just the ending.
+    const maleEnding = ' ခရပ်';
+    if ((female == 'ခါ့' || female == 'ခ') && male.endsWith(maleEnding)) {
+      return '${male.substring(0, male.length - maleEnding.length)} $female';
+    }
+    return female;
+  }
+
   String get searchableText => <String>[
     thai,
     ?thaiMale,

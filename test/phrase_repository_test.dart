@@ -51,6 +51,23 @@ void main() {
     expect(phrase.thaiFor('female'), 'สวัสดีค่ะ');
   });
 
+  test('pronunciation follows the selected Thai form', () {
+    final phrases = {
+      for (final phrase in repository.phrases) phrase.id: phrase,
+    };
+    final notSpicy = phrases['food_not_spicy']!;
+    expect(notSpicy.pronunciationFor('male'), 'ခေါ် ဘဲပ် မိုင့် ဖက် ခရပ်');
+    expect(notSpicy.pronunciationFor('female'), 'ခေါ် ဘဲပ် မိုင့် ဖက် ခါ့');
+    expect(
+      phrases['food_no_pork']!.pronunciationFor('female'),
+      'မိုင့် စိုင် မူး ခါ့',
+    );
+    final neutral = repository.phrases.firstWhere(
+      (phrase) => !phrase.pronunciation.contains(' / '),
+    );
+    expect(neutral.pronunciationFor('female'), neutral.pronunciation);
+  });
+
   test('new everyday phrases appear in their situation and search', () {
     final elevator = repository
         .inCategory('apartment_landlord')

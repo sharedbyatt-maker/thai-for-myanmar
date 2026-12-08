@@ -41,6 +41,42 @@ void main() {
     SharedPreferences.setMockInitialValues(<String, Object>{});
   });
 
+  testWidgets('quick phrase puts the reading and both actions in the card', (
+    tester,
+  ) async {
+    final state = AppState();
+    await state.load();
+    await state.setPoliteStyle('female');
+    final phrase = repository.phrases.firstWhere((p) => p.id == 'food_no_pork');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PhraseDetailScreen(
+          phrase: phrase,
+          repository: repository,
+          appState: state,
+          playbackService: _playbackService(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final thai = find.text(phrase.thaiFor('female'));
+    final reading = find.text('မိုင့် စိုင် မူး ခါ့');
+    final listen = find.text('အသံနားထောင်');
+    final show = find.text('ထိုင်းလူမျိုးကို ပြရန်');
+    expect(tester.getTopLeft(thai).dy, lessThan(tester.getTopLeft(reading).dy));
+    expect(
+      tester.getTopLeft(reading).dy,
+      lessThan(tester.getTopLeft(listen).dy),
+    );
+    expect(tester.getCenter(listen).dx, lessThan(tester.getCenter(show).dx));
+    expect(find.text(phrase.english), findsNothing);
+    await tester.tap(find.text('သုံးနည်းနဲ့ မှတ်ချက်'));
+    await tester.pumpAndSettle();
+    expect(find.text(phrase.english), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'full-screen translation stays scrollable in large-text landscape',
     (tester) async {
@@ -65,8 +101,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('ထိုင်းလူမျိုးကို ပြရန်'), 200);
-      await tester.tap(find.text('ထိုင်းလူမျိုးကို ပြရန်'));
+      final show = find
+          .widgetWithText(OutlinedButton, 'ထိုင်းလူမျိုးကို ပြရန်')
+          .hitTestable();
+      await tester.scrollUntilVisible(show, 120);
+      await tester.pumpAndSettle();
+      await tester.tap(show);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final audio = find.descendant(

@@ -85,7 +85,7 @@ class PhraseDetailScreen extends StatelessWidget {
               ),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(22),
+                padding: const EdgeInsets.fromLTRB(14, 22, 14, 18),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -94,20 +94,69 @@ class PhraseDetailScreen extends StatelessWidget {
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    const SizedBox(height: 24),
-                    ThaiPlaybackButton(
-                      phrase: phrase,
-                      appState: appState,
-                      playbackService: playbackService,
-                      label: 'ထိုင်းအသံ နားထောင်ရန်',
-                      hero: true,
+                    const SizedBox(height: 8),
+                    AnimatedBuilder(
+                      animation: appState,
+                      builder: (context, _) {
+                        final style = appState.politeStyle;
+                        final pronunciation = phrase.pronunciationFor(style);
+                        return Column(
+                          children: [
+                            Text(
+                              phrase.thaiFor(style),
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.headlineMedium
+                                  ?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                    height: 1.4,
+                                  ),
+                            ),
+                            if (pronunciation.isNotEmpty) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                pronunciation,
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
+                                    ),
+                              ),
+                            ],
+                          ],
+                        );
+                      },
                     ),
-                    const SizedBox(height: 24),
-                    Text(
-                      phrase.thaiFor(appState.politeStyle),
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium
-                          ?.copyWith(fontWeight: FontWeight.w800, height: 1.5),
+                    const SizedBox(height: 16),
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final listen = ThaiPlaybackButton(
+                          phrase: phrase,
+                          appState: appState,
+                          playbackService: playbackService,
+                          label: 'အသံနားထောင်',
+                        );
+                        final show = OutlinedButton.icon(
+                          onPressed: () => _showToSpeaker(context),
+                          icon: const Icon(Icons.open_in_full_rounded),
+                          label: const Text('ထိုင်းလူမျိုးကို ပြရန်'),
+                        );
+                        if (constraints.maxWidth <
+                            MediaQuery.textScalerOf(context).scale(250)) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [listen, const SizedBox(height: 8), show],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: listen),
+                            const SizedBox(width: 8),
+                            Expanded(child: show),
+                          ],
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -116,16 +165,11 @@ class PhraseDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             Card(
               child: ExpansionTile(
-                title: const Text('အသံထွက်နဲ့ ရှင်းလင်းချက်'),
+                title: const Text('သုံးနည်းနဲ့ မှတ်ချက်'),
                 leading: const Icon(Icons.subtitles_outlined),
                 childrenPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                 expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    phrase.pronunciation,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 12),
                   Text(phrase.english),
                   if (phrase.note != null) ...[
                     const SizedBox(height: 12),
@@ -160,12 +204,6 @@ class PhraseDetailScreen extends StatelessWidget {
               ),
               icon: const Icon(Icons.school_outlined),
               label: const Text('ဒီစကားစုကို လေ့ကျင့်မယ်'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => _showToSpeaker(context),
-              icon: const Icon(Icons.open_in_full_rounded),
-              label: const Text('ထိုင်းလူမျိုးကို ပြရန်'),
             ),
             const SizedBox(height: 10),
             TextButton.icon(
