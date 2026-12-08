@@ -888,8 +888,10 @@ void main() {
       tester.getTopLeft(browse).dy,
       lessThan(tester.getTopLeft(find.text('စားသောက်')).dy),
     );
+    expect(tester.takeException(), isNull);
     await tester.tap(browse);
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
 
     final count = repository.categories.where((c) => c.kind != 'learn').length;
     expect(find.text('အခြေအနေအားလုံး'), findsOneWidget);

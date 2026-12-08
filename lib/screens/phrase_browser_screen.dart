@@ -84,15 +84,13 @@ class _PhraseBrowserScreenState extends State<PhraseBrowserScreen> {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${phrases.length} ခုတွေ့သည်',
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                    ),
-                    TextButton.icon(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final count = Text(
+                      '${phrases.length} ခုတွေ့သည်',
+                      style: Theme.of(context).textTheme.labelLarge,
+                    );
+                    final picker = TextButton.icon(
                       onPressed: () => showModalBottomSheet<void>(
                         context: context,
                         isScrollControlled: true,
@@ -111,8 +109,27 @@ class _PhraseBrowserScreenState extends State<PhraseBrowserScreen> {
                       ),
                       icon: const Icon(Icons.voice_chat_outlined),
                       label: const Text('ပြောသူပုံစံ'),
-                    ),
-                  ],
+                    );
+                    if (constraints.maxWidth <
+                        MediaQuery.textScalerOf(context).scale(300)) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          count,
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: picker,
+                          ),
+                        ],
+                      );
+                    }
+                    return Row(
+                      children: [
+                        Expanded(child: count),
+                        picker,
+                      ],
+                    );
+                  },
                 ),
               ),
               Expanded(
