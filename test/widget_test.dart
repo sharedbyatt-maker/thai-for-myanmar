@@ -101,8 +101,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('ထိုင်းလူမျိုးကို ပြရန်'), 200);
-      await tester.tap(find.text('ထိုင်းလူမျိုးကို ပြရန်'));
+      final show = find
+          .widgetWithText(OutlinedButton, 'ထိုင်းလူမျိုးကို ပြရန်')
+          .hitTestable();
+      await tester.scrollUntilVisible(show, 120);
+      await tester.pumpAndSettle();
+      await tester.tap(show);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       final audio = find.descendant(
