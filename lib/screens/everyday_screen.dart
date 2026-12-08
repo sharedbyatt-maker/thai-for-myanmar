@@ -47,37 +47,19 @@ class _EverydayScreenState extends State<EverydayScreen> {
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: appState,
     builder: (context, _) {
-      void open(Widget page) {
+      void open(Widget page, {String title = 'အမြန်သုံး'}) {
         FocusManager.instance.primaryFocus?.unfocus();
         Navigator.push(
           context,
           MaterialPageRoute<void>(
             builder: (_) => Scaffold(
-              appBar: AppBar(title: const Text('အမြန်သုံး')),
+              appBar: AppBar(title: Text(title)),
               body: ContentFrame(child: page),
             ),
           ),
         );
       }
 
-      const groups = [
-        ('စားသောက်', 'food', Icons.ramen_dining_rounded, Color(0xFFFFE2D3)),
-        ('အလုပ်', 'workplace', Icons.work_rounded, Color(0xFFDFE5FF)),
-        (
-          'သွားလာ',
-          'transport',
-          Icons.directions_bus_rounded,
-          Color(0xFFD7F0EA),
-        ),
-        ('ဈေးဝယ်', 'shopping', Icons.shopping_bag_rounded, Color(0xFFF9E1EF)),
-        (
-          'ကျန်းမာရေး',
-          'health',
-          Icons.medical_services_rounded,
-          Color(0xFFE2E8FF),
-        ),
-        ('အရေးပေါ်', 'emergency', Icons.sos_rounded, Color(0xFFFFDEDE)),
-      ];
       final searching = _query.trim().isNotEmpty || _saved;
       final results = repository
           .search(_query)
@@ -129,28 +111,17 @@ class _EverydayScreenState extends State<EverydayScreen> {
             ),
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [
-              ChoiceChip(
-                label: const Text('အားလုံး'),
-                selected: !_saved,
-                onSelected: (_) => setState(() {
-                  _saved = false;
-                  _limit = 20;
-                }),
-              ),
-              ChoiceChip(
-                avatar: const Icon(Icons.favorite_rounded, size: 16),
-                label: const Text('သိမ်းထားတာ'),
-                selected: _saved,
-                onSelected: (_) => setState(() {
-                  _saved = true;
-                  _limit = 20;
-                }),
-              ),
-            ],
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilterChip(
+              avatar: const Icon(Icons.favorite_border_rounded, size: 16),
+              label: const Text('သိမ်းထားတာ'),
+              selected: _saved,
+              onSelected: (selected) => setState(() {
+                _saved = selected;
+                _limit = 20;
+              }),
+            ),
           ),
           const SizedBox(height: 16),
           if (searching) ...[
@@ -199,24 +170,74 @@ class _EverydayScreenState extends State<EverydayScreen> {
           ] else ...[
             LayoutBuilder(
               builder: (context, constraints) {
+                final heading = Text(
+                  'အသုံးများတဲ့ အခြေအနေများ',
+                  style: Theme.of(context).textTheme.titleMedium,
+                );
+                final browseAll = TextButton.icon(
+                  onPressed: () => open(
+                    SituationsScreen(
+                      repository: repository,
+                      appState: appState,
+                      playbackService: playbackService,
+                    ),
+                    title: 'အခြေအနေအားလုံး',
+                  ),
+                  icon: const Icon(Icons.arrow_forward_rounded),
+                  iconAlignment: IconAlignment.end,
+                  label: const Text('အားလုံးကြည့်ရန်'),
+                  style: TextButton.styleFrom(
+                    backgroundColor: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHigh,
+                  ),
+                );
+                if (constraints.maxWidth <
+                    MediaQuery.textScalerOf(context).scale(340)) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      heading,
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: browseAll,
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: heading),
+                    browseAll,
+                  ],
+                );
+              },
+            ),
+            const SizedBox(height: 8),
+            LayoutBuilder(
+              builder: (context, constraints) {
                 return GridView(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: constraints.maxWidth >= 600 ? 3 : 2,
+                    crossAxisCount:
+                        constraints.maxWidth >=
+                            MediaQuery.textScalerOf(context).scale(400)
+                        ? 3
+                        : 2,
                     mainAxisSpacing: 12,
                     crossAxisSpacing: 12,
                     mainAxisExtent:
-                        150 +
+                        116 +
                         (MediaQuery.textScalerOf(context).scale(14) - 14).clamp(
                               0,
                               28,
                             ) *
                             6,
                   ),
-                  children: groups
+                  children: commonSituations.entries
                       .map(
-                        (g) => Card(
+                        (entry) => Card(
                           child: InkWell(
                             borderRadius: BorderRadius.circular(22),
                             onTap: () => Navigator.push(
@@ -226,32 +247,32 @@ class _EverydayScreenState extends State<EverydayScreen> {
                                   repository: repository,
                                   appState: appState,
                                   playbackService: playbackService,
-                                  title: g.$1,
-                                  categoryId: g.$2,
+                                  title: entry.value.label,
+                                  categoryId: entry.key,
                                   showCategoryNativeAd: true,
                                 ),
                               ),
                             ),
                             child: Padding(
-                              padding: const EdgeInsets.all(14),
+                              padding: const EdgeInsets.all(6),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.all(12),
+                                    padding: const EdgeInsets.all(9),
                                     decoration: BoxDecoration(
-                                      color: g.$4,
+                                      color: entry.value.color,
                                       borderRadius: BorderRadius.circular(18),
                                     ),
                                     child: Icon(
-                                      g.$3,
-                                      size: 30,
+                                      entry.value.icon,
+                                      size: 24,
                                       color: const Color(0xFF34315B),
                                     ),
                                   ),
                                   const SizedBox(height: 10),
                                   Text(
-                                    g.$1,
+                                    entry.value.label,
                                     textAlign: TextAlign.center,
                                     style: Theme.of(
                                       context,
@@ -280,18 +301,6 @@ class _EverydayScreenState extends State<EverydayScreen> {
                   playbackService: playbackService,
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextButton.icon(
-              onPressed: () => open(
-                SituationsScreen(
-                  repository: repository,
-                  appState: appState,
-                  playbackService: playbackService,
-                ),
-              ),
-              icon: const Icon(Icons.grid_view_rounded),
-              label: const Text('အခြေအနေအားလုံး'),
             ),
             if (recent.isNotEmpty) ...[
               const SizedBox(height: 20),

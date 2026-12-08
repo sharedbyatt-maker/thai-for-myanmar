@@ -12,6 +12,7 @@ import 'package:thai_for_myanmar/screens/legacy_learn_screen.dart';
 import 'package:thai_for_myanmar/screens/profile_screen.dart';
 import 'package:thai_for_myanmar/screens/quick_speak_screen.dart';
 import 'package:thai_for_myanmar/screens/phrase_detail_screen.dart';
+import 'package:thai_for_myanmar/screens/phrase_browser_screen.dart';
 import 'package:thai_for_myanmar/screens/phrase_issue_screen.dart';
 import 'package:thai_for_myanmar/screens/settings_screen.dart';
 import 'package:thai_for_myanmar/screens/speech_setup_screen.dart';
@@ -854,6 +855,57 @@ void main() {
     await _pumpUi(tester);
     expect(find.byType(NavigationBar), findsOneWidget);
     expect(find.byKey(const ValueKey('course-continue')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Everyday opens and searches all situations on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 760);
+    tester.view.devicePixelRatio = 1;
+    tester.view.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
+    final state = AppState();
+    await state.load();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EverydayScreen(
+            repository: repository,
+            appState: state,
+            playbackService: _playbackService(),
+            onSearch: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final browse = find.text('အားလုံးကြည့်ရန်');
+    expect(
+      tester.getTopLeft(browse).dy,
+      lessThan(tester.getTopLeft(find.text('စားသောက်')).dy),
+    );
+    await tester.tap(browse);
+    await tester.pumpAndSettle();
+
+    final count = repository.categories.where((c) => c.kind != 'learn').length;
+    expect(find.text('အခြေအနေအားလုံး'), findsOneWidget);
+    expect(find.text('$count ခုတွေ့သည်'), findsOneWidget);
+    final search = find.byKey(const ValueKey('situation-search'));
+    await tester.enterText(search, '  SIM  ');
+    await tester.pumpAndSettle();
+    expect(find.text('1 ခုတွေ့သည်'), findsOneWidget);
+    await tester.tap(find.text('ဖုန်းနဲ့ SIM ကတ်'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<PhraseBrowserScreen>(find.byType(PhraseBrowserScreen))
+          .categoryId,
+      'phone_sim',
+    );
     expect(tester.takeException(), isNull);
   });
 
