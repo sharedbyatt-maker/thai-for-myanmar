@@ -431,22 +431,11 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       );
     }
     final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
-    return Wrap(
-      spacing: 0,
-      children: [
-        IconButton(
-          key: ValueKey('course-part-audio-normal-${part.id}'),
-          tooltip: 'ပုံမှန်',
-          onPressed: canPlay ? () => _play(part) : null,
-          icon: const Icon(Icons.volume_up_outlined),
-        ),
-        IconButton(
-          key: ValueKey('course-part-audio-slow-${part.id}'),
-          tooltip: 'ဖြည်းဖြည်း',
-          onPressed: canPlay ? () => _play(part, speed: 0.8) : null,
-          icon: const Icon(Icons.volume_down_rounded),
-        ),
-      ],
+    return IconButton(
+      key: ValueKey('course-part-audio-normal-${part.id}'),
+      tooltip: 'ပုံမှန်',
+      onPressed: canPlay ? () => _play(part) : null,
+      icon: const Icon(Icons.volume_up_outlined),
     );
   }
 
@@ -526,7 +515,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             const SizedBox(height: 14),
             if (_pilot && teaching)
               ExpansionTile(
-                title: const Text('စကားလုံးအပိုင်းနဲ့ သုံးနည်း'),
+                title: const Text('စကားလုံးခွဲပြီး လေ့လာရန်'),
                 children: [
                   Text(CoursePractice.teachingTip(widget.unit, line.id)),
                   const SizedBox(height: 8),

@@ -231,15 +231,28 @@ void main() {
 
   testWidgets('Unit 1 female polite ending shows ရှင့်', (t) async {
     await show(t, catalog: audio, style: 'female');
-    await tap(t, find.text('စကားလုံးအပိုင်းနဲ့ သုံးနည်း'));
+    await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));
     expect(find.text('ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )'), findsOneWidget);
     expect(find.text('ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )'), findsNothing);
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('Unit 1 word breakdown has normal audio only', (t) async {
+    await show(t, catalog: audio, style: 'female');
+    await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));
+
+    expect(find.byTooltip('ပုံမှန်'), findsNWidgets(2));
+    expect(find.byTooltip('ဖြည်းဖြည်း'), findsNothing);
+    expect(
+      find.byKey(const ValueKey('course-audio-slow-c2_u01_01')),
+      findsOneWidget,
+    );
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Unit 1 male polite ending shows ခင်ဗျာ', (t) async {
     await show(t, catalog: audio, style: 'male');
-    await tap(t, find.text('စကားလုံးအပိုင်းနဲ့ သုံးနည်း'));
+    await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));
     expect(find.text('ခင်ဗျာ ( ယဉ်ကျေးအဆုံးသတ် )'), findsOneWidget);
     expect(find.text('ရှင့် ( ယဉ်ကျေးအဆုံးသတ် )'), findsNothing);
     expect(t.takeException(), isNull);
