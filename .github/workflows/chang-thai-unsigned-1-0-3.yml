@@ -1,0 +1,58 @@
+name: Build Chang Thai unsigned update v1.0.3
+on:
+  push:
+    branches: [codex/chang-thai-1-0-3-unsigned]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.5'
+          cache: true
+      - name: Generate release scaffold
+        run: |
+          flutter create . --no-pub --platforms=android --org=com.sharedbyatt --project-name=thai_for_myanmar
+          python3 tool/configure_android.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle.kts")
+          s = p.read_text()
+          debug = 'signingConfig = signingConfigs.getByName("debug")'
+          assert s.count(debug) == 1
+          assert 'applicationId = "com.sharedbyatt.thaiformyanmar"' in s
+          p.write_text(s.replace(debug, "signingConfig = null", 1))
+          PY
+          flutter pub get --enforce-lockfile
+      - uses: actions/cache/restore@v5
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-gradle-${{ hashFiles('android/gradle/wrapper/gradle-wrapper.properties', 'android/**/*.gradle*', 'pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      - name: Build unsigned app bundle
+        run: |
+          flutter build appbundle --release --build-name=1.0.3 --build-number=4 --dart-define=ENABLE_ADS=true --dart-define=ADMOB_PRODUCTION=true
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          with ZipFile("build/app/outputs/bundle/release/app-release.aab") as bundle:
+              assert "base/manifest/AndroidManifest.xml" in bundle.namelist()
+              assert not any(n.upper().startswith("META-INF/") and n.upper().endswith((".SF", ".RSA", ".DSA", ".EC")) for n in bundle.namelist())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chang-thai-1.0.3-4-unsigned
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
