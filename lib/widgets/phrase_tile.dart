@@ -44,7 +44,7 @@ class PhraseTile extends StatelessWidget {
       animation: appState,
       builder: (context, _) => Card(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
           child: Row(
             children: [
               Expanded(
@@ -78,7 +78,7 @@ class PhraseTile extends StatelessWidget {
                   ),
                 ),
               ),
-              Column(
+              Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ThaiPlaybackButton(
