@@ -1,5 +1,5 @@
 name: thai_for_myanmar
-description: Practical offline Thai for Myanmar speakers in Thailand.
+description: Practical Thai for Myanmar speakers in Thailand.
 publish_to: none
 version: 0.1.0+1
 
@@ -20,6 +20,7 @@ dependencies:
   http: ^1.6.0
   path_provider: ^2.1.6
   url_launcher: ^6.3.3
+  in_app_review: ^2.0.12
 
 dev_dependencies:
   flutter_lints: ^6.0.0

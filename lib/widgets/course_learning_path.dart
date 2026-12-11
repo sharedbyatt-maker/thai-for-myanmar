@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'course_outcomes.dart';
 import '../data/phrase_repository.dart';
 import 'learn_support.dart';
 import '../services/app_state.dart';
+import '../services/in_app_review_prompt.dart';
 import '../services/thai_playback_service.dart';
 import '../screens/course_lesson_screen.dart';
 import 'lesson_preview.dart';
@@ -52,6 +54,16 @@ Future<void> previewCourseLesson({
         appState: appState,
         playbackService: playbackService,
       ),
+    ),
+  );
+  // Back on the Learn surface after the lesson flow: a safe moment for the
+  // once-per-user review prompt. It no-ops below the milestone, when it has
+  // already fired, or when the platform flow is unavailable.
+  if (!context.mounted) return;
+  unawaited(
+    inAppReviewPrompt.maybePrompt(
+      completedGuidedLessons: appState.learning.course.completed.length,
+      streakDays: appState.learning.streak(DateTime.now()),
     ),
   );
 }

@@ -10,6 +10,7 @@ import '../widgets/remote_notices.dart';
 import '../services/ad_slot.dart';
 import '../widgets/playful_components.dart';
 import '../services/app_state.dart';
+import '../services/in_app_review_prompt.dart';
 import '../services/thai_playback_service.dart';
 import 'learn_screen.dart';
 import 'league_screen.dart';
@@ -93,12 +94,36 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.appState.addListener(_maybePromptReview);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (Uri.base.queryParameters['league-auth'] == '1') {
         unawaited(_openLeague());
       }
       unawaited(_listenForLeagueLinks());
+      _maybePromptReview();
+    });
+  }
+
+  /// Once-per-user review prompt, considered only while the Learn tab is the
+  /// visible, topmost surface — never over a lesson, quiz, or dialog route.
+  /// The service itself enforces the milestone, once-only persistence, and
+  /// silent degradation when the platform flow is unavailable.
+  void _maybePromptReview() {
+    if (!mounted || _selectedIndex != 0) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          _selectedIndex != 0 ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      unawaited(
+        inAppReviewPrompt.maybePrompt(
+          completedGuidedLessons:
+              widget.appState.learning.course.completed.length,
+          streakDays: widget.appState.learning.streak(DateTime.now()),
+        ),
+      );
     });
   }
 
@@ -123,6 +148,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.appState.removeListener(_maybePromptReview);
     _links?.cancel();
     unawaited(widget.playbackService.stop());
     super.dispose();
@@ -134,6 +160,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
       _selectedIndex = i;
       _visitedTabs.add(i);
     });
+    if (i == 0) _maybePromptReview();
   }
 
   void _search() {
