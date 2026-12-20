@@ -149,13 +149,14 @@ void main() {
     String style = 'female',
     ThaiAudioCatalog? catalog,
     _Player? player,
+    SpeechService? fallback,
     double textScale = 1,
   }) async {
     final state = AppState();
     await state.load();
     await state.setPoliteStyle(style);
     final service = ThaiPlaybackService(
-      speechService: SpeechService(engine: _Silent()),
+      speechService: fallback ?? SpeechService(engine: _Silent()),
       catalog: catalog ?? ThaiAudioCatalog.empty(),
       assetPlayer: player ?? _Player(),
     );
@@ -784,6 +785,21 @@ void main() {
     },
   );
 
+  testWidgets('Thai TTS fallback unlocks listening answers', (t) async {
+    final state = await show(
+      t,
+      catalog: audio,
+      player: _Player(fail: true),
+      fallback: _Speaking(),
+    );
+    await primary(t);
+    await primary(t);
+    await tap(t, find.byKey(const ValueKey('course-audio-c2_u01_01')));
+    await tap(t, find.byKey(const ValueKey('course-option-c2_u01_01')));
+    await primary(t);
+    expect(state.learning.course.events.single['listened'], isTrue);
+  });
+
   testWidgets(
     'real completed bundled playback enables Myanmar answers and FSRS; interrupted playback cannot',
     (t) async {
@@ -949,7 +965,7 @@ void main() {
       t.view.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(t.view.platformDispatcher.clearTextScaleFactorTestValue);
       final state = await show(t, lesson: 1, catalog: ThaiAudioCatalog.empty());
-      expect(find.text('အသံထည့်ရန် ကျန်'), findsOneWidget);
+      expect(find.text('ထိုင်းအသံဖြင့် ဖတ်မယ်'), findsOneWidget);
       await primary(t);
       final model = course.lines['c2_u01_03']!;
       await tap(
@@ -979,7 +995,8 @@ void main() {
 }
 
 class _Player implements ThaiAudioAssetPlayer {
-  _Player({this.wait = false});
+  _Player({this.wait = false, this.fail = false});
+  final bool fail;
   final bool wait;
   Completer<void>? pending;
   final played = <String>[];
@@ -990,6 +1007,7 @@ class _Player implements ThaiAudioAssetPlayer {
     required double playbackRate,
     required void Function() onStarted,
   }) async {
+    if (fail) throw StateError('Cannot play asset');
     played.add(assetPath);
     rates.add(playbackRate);
     onStarted();
@@ -1006,6 +1024,20 @@ class _Player implements ThaiAudioAssetPlayer {
 
   @override
   Future<void> dispose() async => stop();
+}
+
+class _Speaking extends SpeechService {
+  _Speaking() : super(engine: _Silent());
+
+  @override
+  Future<SpeechResult> speakThai(
+    String text, {
+    void Function()? onStarted,
+    double speed = 1,
+  }) async {
+    onStarted?.call();
+    return SpeechResult.spoken;
+  }
 }
 
 class _Silent implements SpeechEngine {

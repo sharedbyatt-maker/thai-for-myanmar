@@ -290,7 +290,8 @@ class AppState extends ChangeNotifier {
         try {
           _preferences ??= await SharedPreferences.getInstance();
           final prefs = _preferences!;
-          final previous = _lastGood;
+          final original = prefs.get(_learningKey);
+          final previous = _lastGood ?? (original is String ? original : null);
           if (previous != null && previous != snapshot) {
             if (!await prefs.setString(_backupKey, previous)) continue;
           }

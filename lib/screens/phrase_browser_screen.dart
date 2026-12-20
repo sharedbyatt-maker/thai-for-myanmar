@@ -5,6 +5,7 @@ import '../widgets/content_frame.dart';
 import '../data/phrase_repository.dart';
 import '../services/ad_slot.dart';
 import '../services/app_state.dart';
+import '../services/remote_controls.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/phrase_tile.dart';
 import '../widgets/polite_style_picker.dart';
@@ -36,7 +37,18 @@ class _PhraseBrowserScreenState extends State<PhraseBrowserScreen> {
   String _query = '';
 
   @override
+  void initState() {
+    super.initState();
+    RemoteControls.instance.addListener(_refresh);
+  }
+
+  void _refresh() {
+    if (_query.isNotEmpty) setState(() {});
+  }
+
+  @override
   void dispose() {
+    RemoteControls.instance.removeListener(_refresh);
     _searchController.dispose();
     super.dispose();
   }

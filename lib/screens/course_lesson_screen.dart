@@ -389,7 +389,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       line.phrase(_style),
       _style,
     );
-    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
+    final canPlay = !_busy && widget.appState.audioVolume > 0;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
@@ -400,7 +400,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
           key: ValueKey('course-audio-${line.id}'),
           onPressed: !canPlay ? null : () => _play(line),
           icon: Icon(_busy ? Icons.hourglass_top : Icons.volume_up_rounded),
-          label: Text(ready ? 'ပုံမှန်' : 'အသံထည့်ရန် ကျန်'),
+          label: Text(ready ? 'ပုံမှန်' : 'ထိုင်းအသံဖြင့် ဖတ်မယ်'),
         ),
         OutlinedButton.icon(
           key: ValueKey('course-audio-slow-${line.id}'),
@@ -415,11 +415,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   }
 
   Widget _partAudioControls(CourseLine part) {
-    final ready = widget.playbackService.hasBundledAudio(
-      part.phrase(_style),
-      _style,
-    );
-    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
+    final canPlay = !_busy && widget.appState.audioVolume > 0;
     return IconButton(
       key: ValueKey('course-part-audio-normal-${part.id}'),
       tooltip: 'ပုံမှန်',

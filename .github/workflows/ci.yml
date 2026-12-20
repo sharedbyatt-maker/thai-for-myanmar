@@ -246,6 +246,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Keep standalone test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChangThai-Test-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Keep Android review builds
         uses: actions/upload-artifact@v4
         with:
