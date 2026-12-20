@@ -34,7 +34,7 @@ jobs:
           name: thai-content-audit
           path: build/content-audit.json
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
   league-db:
     name: Verify League scoring and privacy in PostgreSQL
     runs-on: ubuntu-latest
@@ -209,13 +209,20 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: google_atd
           arch: x86_64
-          cores: 4
+          cores: 2
           disk-size: 2048M
-          emulator-boot-timeout: 300
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -partition-size 2048
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
+          ram-size: 2048M
+          pre-emulator-launch-script: |
+            AVD_CONFIG="${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
+            test -f "$AVD_CONFIG"
+            sed -i '/^disk.dataPartition.size=/d' "$AVD_CONFIG"
+            printf '\ndisk.dataPartition.size=2048M\n' >> "$AVD_CONFIG"
+            grep '^disk.dataPartition.size=' "$AVD_CONFIG"
           script: bash tool/run_android_integration.sh
 
       - name: Build release-mode Android App Bundle
@@ -229,32 +236,42 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: google_atd
           arch: x86_64
-          cores: 4
+          cores: 2
           disk-size: 2048M
-          emulator-boot-timeout: 300
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -partition-size 2048
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
+          ram-size: 2048M
+          pre-emulator-launch-script: |
+            AVD_CONFIG="${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
+            test -f "$AVD_CONFIG"
+            sed -i '/^disk.dataPartition.size=/d' "$AVD_CONFIG"
+            printf '\ndisk.dataPartition.size=2048M\n' >> "$AVD_CONFIG"
+            grep '^disk.dataPartition.size=' "$AVD_CONFIG"
           script: bash tool/run_android_release_smoke.sh
 
       - name: Keep Android startup recording
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: chang-thai-android-startup
           path: build/review-artifacts/chang-thai-startup.mp4
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
       - name: Keep standalone test APK
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ChangThai-Test-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - name: Keep Android review builds
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: thai-for-myanmar-android-builds
@@ -263,7 +280,7 @@ jobs:
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - name: Capture Android emulator diagnostics after failure
         if: failure() && steps.android_core_flow.outcome == 'failure'
@@ -280,12 +297,13 @@ jobs:
 
       - name: Keep Android emulator diagnostics
         if: failure() && steps.android_core_flow.outcome == 'failure'
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: thai-for-myanmar-android-failure-diagnostics
           path: ci-diagnostics/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
 
       - name: Save Gradle dependencies for the next run
         if: always() && steps.android_review_apk.outcome == 'success'
@@ -357,23 +375,25 @@ jobs:
 
       - name: Keep mobile and desktop UI review screenshots
         if: always()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: thai-for-myanmar-ui-review
           path: build/ui-review/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 1
 
       - name: Build release Web Preview
         run: flutter build web --release --base-href /
 
       - name: Keep verified Web bundle
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: thai-for-myanmar-web-preview
           path: build/web
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
       - name: Capture browser diagnostics after failure
         if: failure()
@@ -383,9 +403,10 @@ jobs:
 
       - name: Keep browser diagnostics
         if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: thai-for-myanmar-web-failure-diagnostics
           path: ci-diagnostics/
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
