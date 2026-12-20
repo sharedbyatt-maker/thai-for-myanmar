@@ -29,6 +29,7 @@ jobs:
       - run: python tool/audit_thai_content.py
       - run: git diff --exit-code -- assets/data
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: thai-content-audit
