@@ -15,7 +15,8 @@ class PhraseRepository {
   CourseCatalog? _course;
   CourseCatalog? get course => _course;
   void cacheCourse(CourseCatalog value) {
-    _course ??= value;
+    if (_course != null) return;
+    _course = value;
     _index = null;
   }
 
@@ -116,11 +117,12 @@ class PhraseRepository {
       return byRank != 0 ? byRank : a.$2.id.compareTo(b.$2.id);
     });
     final seen = <(String, String)>{};
-    return [
-      for (final (_, phrase) in matches)
-        if (seen.add((phrase.thaiFor('male'), phrase.thaiFor('female'))))
-          phrase,
-    ];
+    final result = <Phrase>[];
+    for (final (_, phrase) in matches) {
+      final pair = (phrase.thaiFor('male'), phrase.thaiFor('female'));
+      if (seen.add(pair)) result.add(phrase);
+    }
+    return result;
   }
 
   static final _spaces = RegExp(r'\s+');
@@ -139,7 +141,7 @@ class _SearchRow {
       terms = [
         phrase.thaiFor('male'),
         phrase.thaiFor('female'),
-        phrase.myanmar.replaceFirst(RegExp(r'။), ''),
+        phrase.myanmar.replaceFirst(RegExp(r'။$'), ''),
         phrase.english,
         ...phrase.keywords,
       ].map(PhraseRepository.normalize).toList();

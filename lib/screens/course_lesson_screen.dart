@@ -14,6 +14,7 @@ import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/lesson_preview.dart';
+import '../widgets/bonus_practice.dart';
 
 class CourseLessonScreen extends StatefulWidget {
   const CourseLessonScreen({
@@ -1110,58 +1111,8 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
         .toList();
   }
 
-  Future<void> _showBonusPractice() async {
-    final lines = _bonusLines;
-    if (lines.length < 2) return;
-    final options = [...lines]..shuffle();
-    var index = 0;
-    CourseLine? answer;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text('အပိုလေ့ကျင့်ခန်း ${index + 1}/${lines.length}'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('မြန်မာအဓိပ္ပာယ် ရွေးပါ။'),
-                Text(lines[index].thai(_style)),
-                for (final option in options)
-                  TextButton(
-                    onPressed: answer != null
-                        ? null
-                        : () => setDialogState(() => answer = option),
-                    child: Text(option.myFor(_style)),
-                  ),
-                if (answer != null)
-                  Text(
-                    answer == lines[index]
-                        ? 'မှန်ပါတယ်။'
-                        : 'အဖြေမှန် — ${lines[index].myFor(_style)}',
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('ပိတ်မယ်'),
-            ),
-            if (answer != null && index + 1 < lines.length)
-              FilledButton(
-                onPressed: () => setDialogState(() {
-                  index++;
-                  answer = null;
-                }),
-                child: const Text('ဆက်မယ်'),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<void> _showBonusPractice() =>
+      showBonusPractice(context, _bonusLines, _style);
 
   Widget _completionDetails() {
     final now = DateTime.now();

@@ -288,8 +288,8 @@ class AppState extends ChangeNotifier {
       var saved = false;
       for (var attempt = 0; attempt < 2 && !saved; attempt++) {
         try {
-          final prefs = _preferences;
-          if (prefs == null) break;
+          _preferences ??= await SharedPreferences.getInstance();
+          final prefs = _preferences!;
           final previous = _lastGood;
           if (previous != null && previous != snapshot) {
             if (!await prefs.setString(_backupKey, previous)) continue;
@@ -300,7 +300,7 @@ class AppState extends ChangeNotifier {
           // Retry once, keeping the last known good snapshot intact.
         }
       }
-      if (_saveFailed != !saved) {
+      if (_saveFailed == saved) {
         _saveFailed = !saved;
         notifyListeners();
       }
