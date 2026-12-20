@@ -82,7 +82,9 @@ jobs:
         run: python3 tool/validate_audio_manifest.py
 
       - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib test integration_test test_driver
+        run: |
+          dart format lib test integration_test test_driver
+          git diff --exit-code -- lib test integration_test test_driver
 
       - name: Analyze Dart source
         run: flutter analyze --fatal-infos
@@ -92,6 +94,7 @@ jobs:
         run: >-
           flutter test
           test/app_state_test.dart
+          test/offline_regressions_test.dart
           test/phrase_repository_test.dart
           test/quiz_logic_test.dart
           test/speech_service_test.dart
@@ -170,6 +173,11 @@ jobs:
           else
             echo "/dev/kvm is not available; emulator will use software acceleration."
           fi
+
+      - name: Compact Thai audio in the disposable Android checkout
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 tool/compact_audio.py --apply
 
       - name: Build Android review APK before emulator startup
         id: android_review_apk
