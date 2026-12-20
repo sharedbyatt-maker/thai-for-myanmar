@@ -472,9 +472,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             children: [
               Text(
                 _partMeaning(part, teaching: true),
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               _thaiWithPronunciation(part),
