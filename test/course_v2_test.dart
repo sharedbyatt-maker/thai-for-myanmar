@@ -272,10 +272,7 @@ void main() {
         (t.getTopLeft(thai).dx - t.getTopLeft(romanization).dx).abs(),
         lessThan(1),
       );
-      expect(
-        t.getCenter(audioControl).dx,
-        greaterThan(t.getCenter(thai).dx),
-      );
+      expect(t.getCenter(audioControl).dx, greaterThan(t.getCenter(thai).dx));
       expect(t.takeException(), isNull);
     },
   );
