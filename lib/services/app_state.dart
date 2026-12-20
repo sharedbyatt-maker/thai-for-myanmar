@@ -14,6 +14,11 @@ class AppState extends ChangeNotifier {
   static const _politeKey = 'thai_for_myanmar.polite.v1';
   static const _quizKey = 'thai_for_myanmar.quiz_count.v1';
   static const _learningKey = 'thai_for_myanmar.learning.v1';
+  static const _backupKey = '$_learningKey.backup';
+  bool _saveFailed = false;
+  bool get saveFailed => _saveFailed;
+  String? _lastGood;
+
   static const _volumeKey = 'thai_for_myanmar.audio_volume.v1';
   static const _issuesKey = 'thai_for_myanmar.phrase_issues.v1';
 
@@ -91,16 +96,20 @@ class AppState extends ChangeNotifier {
       } catch (_) {
         _issues.clear();
       }
-      try {
-        _learning = LearningProgress();
-        final saved = read(_learningKey);
-        if (saved is String) {
-          _learning = LearningProgress.fromJson(
-            jsonDecode(saved) as Map<String, dynamic>,
-          );
+      _learning = LearningProgress();
+      _lastGood = null;
+      for (final key in [_learningKey, _backupKey]) {
+        final saved = read(key);
+        if (saved is! String) continue;
+        try {
+          final data = jsonDecode(saved) as Map<String, dynamic>;
+          if (data['schemaVersion'] != 1) continue;
+          _learning = LearningProgress.fromJson(data);
+          _lastGood = saved;
+          break;
+        } catch (_) {
+          // Try the previous successful snapshot.
         }
-      } catch (_) {
-        _learning = LearningProgress();
       }
     } catch (_) {
       // Keep the bundled learning experience usable if local storage is unavailable.
@@ -275,11 +284,27 @@ class AppState extends ChangeNotifier {
 
   Future<void> _persistLearning() {
     final snapshot = jsonEncode(_learning.toJson());
-    _learningWrites = _learningWrites.then(
-      (_) => _saveValue(() async {
-        await _preferences?.setString(_learningKey, snapshot);
-      }),
-    );
+    _learningWrites = _learningWrites.then((_) async {
+      var saved = false;
+      for (var attempt = 0; attempt < 2 && !saved; attempt++) {
+        try {
+          final prefs = _preferences;
+          if (prefs == null) break;
+          final previous = _lastGood;
+          if (previous != null && previous != snapshot) {
+            if (!await prefs.setString(_backupKey, previous)) continue;
+          }
+          saved = await prefs.setString(_learningKey, snapshot);
+          if (saved) _lastGood = snapshot;
+        } catch (_) {
+          // Retry once, keeping the last known good snapshot intact.
+        }
+      }
+      if (_saveFailed != !saved) {
+        _saveFailed = !saved;
+        notifyListeners();
+      }
+    });
     return _learningWrites;
   }
 

@@ -230,9 +230,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   }
 
   Future<void> _play(CourseLine line, {double speed = 1}) async {
-    if (_busy ||
-        widget.appState.audioVolume == 0 ||
-        !widget.playbackService.hasBundledAudio(line.phrase(_style), _style)) {
+    if (_busy || widget.appState.audioVolume == 0) {
       return;
     }
     final generation = _generation;
@@ -248,7 +246,10 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _busy = false;
-      if (result == ThaiPlaybackResult.audioAsset) {
+      if (result == ThaiPlaybackResult.cancelled) return;
+      if (result == ThaiPlaybackResult.audioAsset ||
+          result == ThaiPlaybackResult.spoken) {
+        _feedback = null;
         _heard = true;
         _replays++;
       } else {

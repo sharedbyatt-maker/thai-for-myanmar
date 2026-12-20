@@ -84,6 +84,12 @@ class AndroidAdsConfig {
 }
 
 class AdFrequency {
+  static String counter(AdPlacement placement) =>
+      placement == AdPlacement.rewarded ? 'ads.rewarded' : 'ads';
+
+  static const rewardedLimit = 5;
+  static const rewardedCooldownMinutes = 1;
+
   static String dayKey(DateTime now) => '${now.year}-${now.month}-${now.day}';
 
   static bool canShow({

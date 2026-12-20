@@ -66,7 +66,7 @@ class _EverydayScreenState extends State<EverydayScreen> {
           .where((p) => !_saved || appState.isFavorite(p.id))
           .toList();
       final recent = appState.recent
-          .expand((id) => repository.phrases.where((p) => p.id == id))
+          .expand((id) => repository.searchablePhrases.where((p) => p.id == id))
           .take(3)
           .toList();
       Widget tile(Phrase phrase) => Padding(

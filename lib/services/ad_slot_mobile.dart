@@ -196,28 +196,33 @@ class _MobileAdsController extends ChangeNotifier {
     final now = DateTime.now();
     if (now.difference(item.time) >= const Duration(minutes: 45)) return false;
     if (test) return _testTools;
+    final key = AdFrequency.counter(placement);
+    final voluntary = placement == AdPlacement.rewarded;
     return AdFrequency.canShow(
       placement: placement,
       now: now,
-      lastShown: prefs.getInt('ads.lastShown'),
+      lastShown: prefs.getInt('$key.lastShown'),
       lastAppOpen: prefs.getInt('ads.lastAppOpen'),
-      day: prefs.getString('ads.day'),
-      count: prefs.getInt('ads.count') ?? 0,
-      cooldownMinutes: config.cooldownMinutes,
-      dailyLimit: config.dailyLimit,
+      day: prefs.getString('$key.day'),
+      count: prefs.getInt('$key.count') ?? 0,
+      cooldownMinutes: voluntary
+          ? AdFrequency.rewardedCooldownMinutes
+          : config.cooldownMinutes,
+      dailyLimit: voluntary ? AdFrequency.rewardedLimit : config.dailyLimit,
     );
   }
 
   void _recordImpression(AdPlacement placement) {
     final prefs = _prefs!;
     final now = DateTime.now();
+    final key = AdFrequency.counter(placement);
     final day = AdFrequency.dayKey(now);
-    final count = prefs.getString('ads.day') == day
-        ? prefs.getInt('ads.count') ?? 0
+    final count = prefs.getString('$key.day') == day
+        ? prefs.getInt('$key.count') ?? 0
         : 0;
-    unawaited(prefs.setInt('ads.lastShown', now.millisecondsSinceEpoch));
-    unawaited(prefs.setString('ads.day', day));
-    unawaited(prefs.setInt('ads.count', count + 1));
+    unawaited(prefs.setInt('$key.lastShown', now.millisecondsSinceEpoch));
+    unawaited(prefs.setString('$key.day', day));
+    unawaited(prefs.setInt('$key.count', count + 1));
     if (placement == AdPlacement.appOpen) {
       unawaited(prefs.setInt('ads.lastAppOpen', now.millisecondsSinceEpoch));
     }
