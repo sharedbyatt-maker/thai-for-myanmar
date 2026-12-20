@@ -14,6 +14,7 @@ import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/lesson_preview.dart';
+import '../widgets/bonus_practice.dart';
 
 class CourseLessonScreen extends StatefulWidget {
   const CourseLessonScreen({
@@ -230,9 +231,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   }
 
   Future<void> _play(CourseLine line, {double speed = 1}) async {
-    if (_busy ||
-        widget.appState.audioVolume == 0 ||
-        !widget.playbackService.hasBundledAudio(line.phrase(_style), _style)) {
+    if (_busy || widget.appState.audioVolume == 0) {
       return;
     }
     final generation = _generation;
@@ -248,7 +247,10 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _busy = false;
-      if (result == ThaiPlaybackResult.audioAsset) {
+      if (result == ThaiPlaybackResult.cancelled) return;
+      if (result == ThaiPlaybackResult.audioAsset ||
+          result == ThaiPlaybackResult.spoken) {
+        _feedback = null;
         _heard = true;
         _replays++;
       } else {
@@ -387,7 +389,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       line.phrase(_style),
       _style,
     );
-    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
+    final canPlay = !_busy && widget.appState.audioVolume > 0;
     return Wrap(
       alignment: WrapAlignment.center,
       spacing: 8,
@@ -398,7 +400,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
           key: ValueKey('course-audio-${line.id}'),
           onPressed: !canPlay ? null : () => _play(line),
           icon: Icon(_busy ? Icons.hourglass_top : Icons.volume_up_rounded),
-          label: Text(ready ? 'ပုံမှန်' : 'အသံထည့်ရန် ကျန်'),
+          label: Text(ready ? 'ပုံမှန်' : 'ထိုင်းအသံဖြင့် ဖတ်မယ်'),
         ),
         OutlinedButton.icon(
           key: ValueKey('course-audio-slow-${line.id}'),
@@ -413,11 +415,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   }
 
   Widget _partAudioControls(CourseLine part) {
-    final ready = widget.playbackService.hasBundledAudio(
-      part.phrase(_style),
-      _style,
-    );
-    final canPlay = ready && !_busy && widget.appState.audioVolume > 0;
+    final canPlay = !_busy && widget.appState.audioVolume > 0;
     return IconButton(
       key: ValueKey('course-part-audio-normal-${part.id}'),
       tooltip: 'ပုံမှန်',
@@ -1109,58 +1107,8 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
         .toList();
   }
 
-  Future<void> _showBonusPractice() async {
-    final lines = _bonusLines;
-    if (lines.length < 2) return;
-    final options = [...lines]..shuffle();
-    var index = 0;
-    CourseLine? answer;
-    await showDialog<void>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text('အပိုလေ့ကျင့်ခန်း ${index + 1}/${lines.length}'),
-          content: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('မြန်မာအဓိပ္ပာယ် ရွေးပါ။'),
-                Text(lines[index].thai(_style)),
-                for (final option in options)
-                  TextButton(
-                    onPressed: answer != null
-                        ? null
-                        : () => setDialogState(() => answer = option),
-                    child: Text(option.myFor(_style)),
-                  ),
-                if (answer != null)
-                  Text(
-                    answer == lines[index]
-                        ? 'မှန်ပါတယ်။'
-                        : 'အဖြေမှန် — ${lines[index].myFor(_style)}',
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('ပိတ်မယ်'),
-            ),
-            if (answer != null && index + 1 < lines.length)
-              FilledButton(
-                onPressed: () => setDialogState(() {
-                  index++;
-                  answer = null;
-                }),
-                child: const Text('ဆက်မယ်'),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  Future<void> _showBonusPractice() =>
+      showBonusPractice(context, _bonusLines, _style);
 
   Widget _completionDetails() {
     final now = DateTime.now();

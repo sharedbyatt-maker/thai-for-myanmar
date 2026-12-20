@@ -28,7 +28,7 @@ class FavoritesScreen extends StatelessWidget {
         child: AnimatedBuilder(
           animation: appState,
           builder: (context, _) {
-            final phrases = repository.phrases
+            final phrases = repository.searchablePhrases
                 .where((phrase) => appState.isFavorite(phrase.id))
                 .toList();
             if (phrases.isEmpty) {

@@ -10,6 +10,7 @@ import '../learning/learner_rank.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/rank_card.dart';
 import '../widgets/topic_picker.dart';
+import '../widgets/lesson_path_decorations.dart';
 import '../widgets/lesson_preview.dart';
 import '../widgets/playful_components.dart';
 import 'phrase_browser_screen.dart';
@@ -549,7 +550,7 @@ class _LegacyLearnScreenState extends State<LegacyLearnScreen> {
               ),
               SliverPersistentHeader(
                 pinned: true,
-                delegate: _TopicHeader(
+                delegate: LessonTopicHeader(
                   extent: compact ? 100 + extra * 2 : 176 + extra * 7,
                   child: ColoredBox(
                     color: Theme.of(context).scaffoldBackgroundColor,
@@ -780,7 +781,7 @@ class _LegacyLearnScreenState extends State<LegacyLearnScreen> {
                           height: 24,
                           width: double.infinity,
                           child: CustomPaint(
-                            painter: _PathLink(
+                            painter: LessonPathLink(
                               left: left,
                               color: accent.withValues(alpha: .35),
                             ),
@@ -844,48 +845,4 @@ class _LegacyLearnScreenState extends State<LegacyLearnScreen> {
       );
     },
   );
-}
-
-class _TopicHeader extends SliverPersistentHeaderDelegate {
-  _TopicHeader({required this.extent, required this.child});
-  final double extent;
-  final Widget child;
-  @override
-  double get minExtent => extent;
-  @override
-  double get maxExtent => extent;
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) => SizedBox.expand(child: child);
-  @override
-  bool shouldRebuild(covariant _TopicHeader oldDelegate) =>
-      oldDelegate.extent != extent || oldDelegate.child != child;
-}
-
-class _PathLink extends CustomPainter {
-  _PathLink({required this.left, required this.color});
-  final bool left;
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final start = size.width * (left ? .39 : .61);
-    final end = size.width * (left ? .61 : .39);
-    final path = Path()
-      ..moveTo(start, 0)
-      ..cubicTo(start, 20, end, 12, end, size.height);
-    final paint = Paint()..color = color;
-    for (final metric in path.computeMetrics()) {
-      for (var d = 0.0; d < metric.length; d += 11) {
-        final t = metric.getTangentForOffset(d);
-        if (t != null) canvas.drawCircle(t.position, 2.5, paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _PathLink oldDelegate) =>
-      oldDelegate.left != left || oldDelegate.color != color;
 }

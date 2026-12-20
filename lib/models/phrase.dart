@@ -40,6 +40,7 @@ class Phrase {
     this.thaiMale,
     this.thaiFemale,
     this.note,
+    this.audioSources = const {},
   });
 
   final String id;
@@ -53,6 +54,7 @@ class Phrase {
   final List<String> keywords;
   final List<String> tags;
   final String? note;
+  final Map<String, String> audioSources;
 
   factory Phrase.fromJson(Map<String, dynamic> json) {
     return Phrase(

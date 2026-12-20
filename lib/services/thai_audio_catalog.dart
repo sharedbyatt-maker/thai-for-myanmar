@@ -129,10 +129,11 @@ class ThaiAudioCatalog {
         assetPath: remote,
       );
     }
-    final selected = _entries[(phrase.id, selectedForm)];
+    final source = phrase.audioSources[politeStyle] ?? phrase.id;
+    final selected = _entries[(source, selectedForm)];
     if (selected != null && selected.thai == text) return selected;
 
-    final shared = _entries[(phrase.id, ThaiAudioForm.shared)];
+    final shared = _entries[(source, ThaiAudioForm.shared)];
     if (shared != null && shared.thai == text) return shared;
     return null;
   }

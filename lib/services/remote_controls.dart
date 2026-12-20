@@ -15,13 +15,20 @@ Map<String, dynamic> controlMap(Object? value) =>
 String? controlText(Object? value) =>
     value is String && value.trim().isNotEmpty ? value : null;
 
-class RemoteControls {
+class RemoteControls extends ChangeNotifier {
   RemoteControls._();
   static final instance = RemoteControls._();
   static const _cacheKey = 'chang_thai_published_controls_v1';
   Map<String, dynamic> _settings = {};
   int buildNumber = 0;
   bool _hasLiveSettings = false;
+  int revision = 0;
+
+  void _publish() {
+    revision++;
+    notifyListeners();
+  }
+
   final audio = <(String, String), String>{};
 
   AndroidAdsConfig get androidAds =>
@@ -93,7 +100,8 @@ class RemoteControls {
       } catch (_) {
         settings = controlMap(jsonDecode(prefs.getString(_cacheKey) ?? '{}'));
       }
-      final downloads = <Uri>{};
+      final downloads = <Uri, List<(String, String)>>{};
+      final cached = <(String, String), String>{};
       for (final line in controlMap(settings['lines']).entries) {
         for (final voice in ['male', 'female']) {
           final item = controlMap(controlMap(line.value)[voice]);
@@ -107,28 +115,48 @@ class RemoteControls {
           );
           try {
             final path = await cacheRemoteAudio(url, online: online && kIsWeb);
-            if (path != null) audio[(line.key, voice)] = path;
-            if (online && path == null && !kIsWeb) downloads.add(url);
+            final target = (line.key, voice);
+            if (path != null) {
+              cached[target] = path;
+            } else if (online && !kIsWeb) {
+              downloads.putIfAbsent(url, () => []).add(target);
+            }
           } catch (_) {
             // Keep the bundled recording if the cache cannot be read.
           }
         }
       }
-      unawaited(_download(downloads));
+      audio
+        ..clear()
+        ..addAll(cached);
       _settings = settings;
       _hasLiveSettings = online;
+      _publish();
+      unawaited(_download(downloads));
     } catch (_) {
       // The offline learning bundle is always usable.
     }
   }
 
-  Future<void> _download(Set<Uri> urls) async {
-    for (final url in urls) {
+  Future<void> _download(Map<Uri, List<(String, String)>> urls) async {
+    for (final url in urls.keys) {
       try {
-        await cacheRemoteAudio(
+        final path = await cacheRemoteAudio(
           url,
           online: true,
         ).timeout(const Duration(seconds: 15));
+        if (path == null) continue;
+        var changed = false;
+        for (final target in urls[url]!) {
+          final (id, voice) = target;
+          final current = controlMap(controlMap(_settings['lines'])[id]);
+          if (controlMap(current[voice])['audio'] != url.pathSegments.last) {
+            continue;
+          }
+          audio[target] = path;
+          changed = true;
+        }
+        if (changed) _publish();
       } catch (_) {
         // Retry at a later launch without blocking the bundled course.
       }

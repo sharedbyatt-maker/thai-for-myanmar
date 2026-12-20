@@ -8,6 +8,7 @@ import '../data/phrase_repository.dart';
 import '../widgets/content_frame.dart';
 import '../widgets/remote_notices.dart';
 import '../services/ad_slot.dart';
+import '../services/remote_controls.dart';
 import '../widgets/playful_components.dart';
 import '../services/app_state.dart';
 import '../services/in_app_review_prompt.dart';
@@ -95,6 +96,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.appState.addListener(_maybePromptReview);
+    RemoteControls.instance.addListener(_refreshControls);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       if (Uri.base.queryParameters['league-auth'] == '1') {
@@ -149,9 +151,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.appState.removeListener(_maybePromptReview);
+    RemoteControls.instance.removeListener(_refreshControls);
     _links?.cancel();
     unawaited(widget.playbackService.stop());
     super.dispose();
+  }
+
+  void _refreshControls() {
+    if (mounted) setState(() {});
   }
 
   void _select(int i) {
@@ -231,7 +238,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
           offstage: _selectedIndex != 0 && _selectedIndex != 5,
           child: const InlineAdSlot(),
         ),
-        const RemoteNotices(),
+        RemoteNotices(key: ValueKey(RemoteControls.instance.revision)),
+        if (widget.appState.saveFailed)
+          ListTile(
+            title: const Text('သင်ယူမှုမှတ်တမ်း မသိမ်းနိုင်သေးပါ။'),
+            trailing: TextButton(
+              onPressed: widget.appState.saveCourse,
+              child: const Text('ပြန်သိမ်းမယ်'),
+            ),
+          ),
         Expanded(child: content),
       ],
     );

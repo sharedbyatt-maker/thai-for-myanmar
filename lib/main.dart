@@ -12,7 +12,6 @@ import 'services/thai_playback_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await RemoteControls.instance.load(rootBundle);
   final repository = await PhraseRepository.load(rootBundle);
   final audioCatalog = await ThaiAudioCatalog.load(rootBundle);
   final appState = AppState();
@@ -27,5 +26,8 @@ Future<void> main() async {
       ),
     ),
   );
-  WidgetsBinding.instance.addPostFrameCallback((_) => initializeAds());
+  WidgetsBinding.instance.addPostFrameCallback((_) async {
+    await RemoteControls.instance.load(rootBundle);
+    initializeAds();
+  });
 }

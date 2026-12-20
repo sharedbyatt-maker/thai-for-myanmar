@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../widgets/content_frame.dart';
+import '../widgets/matching_card.dart';
 import '../widgets/playful_components.dart';
 
 import '../data/phrase_repository.dart';
@@ -1149,39 +1150,14 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
   );
 
   Widget _matchCard(BuildContext context, Phrase phrase, bool left) {
-    final done = _matched.contains(phrase.id);
-    final selected = left
-        ? _leftSelection == phrase.id
-        : _rightSelection == phrase.id;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        color: done
-            ? Theme.of(context).colorScheme.primaryContainer
-            : selected
-            ? Theme.of(context).colorScheme.secondaryContainer
-            : null,
-        child: InkWell(
-          onTap: done ? null : () => _match(phrase.id, left),
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              children: [
-                Text(left ? phrase.thaiFor(_politeStyle) : phrase.myanmar),
-                if (left && _showPronunciation) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    phrase.pronunciation,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-                if (done) const Icon(Icons.check_circle),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return MatchingCard(
+      done: _matched.contains(phrase.id),
+      selected: (left ? _leftSelection : _rightSelection) == phrase.id,
+      label: left ? phrase.thaiFor(_politeStyle) : phrase.myanmar,
+      reading: left && _showPronunciation
+          ? phrase.pronunciationFor(_politeStyle)
+          : null,
+      onTap: () => _match(phrase.id, left),
     );
   }
 

@@ -1,5 +1,13 @@
 # Bundled Thai audio pack
 
+Android CI compacts the speech files in a disposable build checkout with
+`python3 tool/compact_audio.py --apply` before the first APK build. Install
+FFmpeg and ffprobe to reproduce this step in a clean temporary checkout.
+The script stages 24 kHz mono MP3s at 64 kbps, decodes both versions, checks
+duration, and only replaces larger originals after the batch succeeds.
+Do not commit the resulting audio. Web builds keep the source recordings.
+Listen to male and female examples on target devices before publishing.
+
 This imported owner-generated pack covers all 502 phrases and 990 selected forms:
 488 male, 488 female, and 14 shared mappings. MP3 payload totals 31,392,000 bytes
 (about 31.4 MB). All 990 files decoded successfully on the review host, and
