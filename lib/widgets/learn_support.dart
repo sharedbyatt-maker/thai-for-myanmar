@@ -125,7 +125,7 @@ class _Metric extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -134,23 +134,29 @@ class _Metric extends StatelessWidget {
                 color: Theme.of(context).brightness == Brightness.dark
                     ? Color.lerp(color, Colors.white, .3)
                     : color,
-                size: 24,
+                size: 23,
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontSize: 16,
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 11),
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
