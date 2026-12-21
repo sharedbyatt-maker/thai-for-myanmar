@@ -13,8 +13,8 @@ adb shell screenrecord --time-limit 15 "$recording" &
 recording_pid=$!
 sleep 1
 adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$package/.StartupActivity"
-wait "$recording_pid"
-adb pull "$recording" build/review-artifacts/chang-thai-startup.mp4
+wait "$recording_pid" || true
+adb pull "$recording" build/review-artifacts/chang-thai-startup.mp4 || true
 sleep 5
 adb logcat -b crash -d
 adb logcat -b main -d -s AndroidRuntime:E flutter:E

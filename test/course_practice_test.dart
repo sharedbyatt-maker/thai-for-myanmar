@@ -1,5 +1,4 @@
 import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -150,42 +149,46 @@ void main() {
     }
   });
 
-  test('new step bookmarks round trip alongside old Unit 1 data and clear on finish', () {
-    final progress = CourseProgress();
-    progress.stepBookmarks['course-v2.1:u01-l05'] =
-        'u01-practice-v1:name-reply';
-    for (final unit in course.units.skip(1).take(4)) {
-      for (final lesson in unit.lessons) {
-        final steps = CoursePractice.steps(unit, lesson);
-        for (var i = 0; i < steps.length; i++) {
-          expect(
-            CoursePractice.resumeIndex(
-              steps,
-              steps[i]['baseIndex'] as int,
-              steps[i]['pilotKey'] as String,
-            ),
-            i,
-          );
+  test(
+    'new step bookmarks round trip alongside old Unit 1 data and clear on finish',
+    () {
+      final progress = CourseProgress();
+      progress.stepBookmarks['course-v2.1:u01-l05'] =
+          'u01-practice-v1:name-reply';
+      for (final unit in course.units.skip(1).take(4)) {
+        for (final lesson in unit.lessons) {
+          final steps = CoursePractice.steps(unit, lesson);
+          for (var i = 0; i < steps.length; i++) {
+            expect(
+              CoursePractice.resumeIndex(
+                steps,
+                steps[i]['baseIndex'] as int,
+                steps[i]['pilotKey'] as String,
+              ),
+              i,
+            );
+          }
         }
+        final id = unit.lessons[5].id;
+        progress.cursors[id] = 0;
+        progress.stepBookmarks[id] =
+            CoursePractice.steps(unit, unit.lessons[5])[1]['pilotKey']
+                as String;
       }
-      final id = unit.lessons[5].id;
-      progress.cursors[id] = 0;
-      progress.stepBookmarks[id] =
-          CoursePractice.steps(unit, unit.lessons[5])[1]['pilotKey'] as String;
-    }
-    final restored = CourseProgress.fromJson(
-      jsonDecode(jsonEncode(progress.toJson())),
-    );
-    expect(restored.stepBookmarks, progress.stepBookmarks);
-    final id = course.units[1].lessons[5].id;
-    restored.finish(id, DateTime.now());
-    expect(restored.stepBookmarks.containsKey(id), false);
-    expect(restored.cursors.containsKey(id), false);
-    expect(
-      restored.stepBookmarks['course-v2.1:u01-l05'],
-      'u01-practice-v1:name-reply',
-    );
-  });
+      final restored = CourseProgress.fromJson(
+        jsonDecode(jsonEncode(progress.toJson())),
+      );
+      expect(restored.stepBookmarks, progress.stepBookmarks);
+      final id = course.units[1].lessons[5].id;
+      restored.finish(id, DateTime.now());
+      expect(restored.stepBookmarks.containsKey(id), false);
+      expect(restored.cursors.containsKey(id), false);
+      expect(
+        restored.stepBookmarks['course-v2.1:u01-l05'],
+        'u01-practice-v1:name-reply',
+      );
+    },
+  );
 
   Future<void> reveal(WidgetTester t, Finder f) async {
     if (f.evaluate().isEmpty) {
@@ -234,8 +237,9 @@ void main() {
       MaterialApp(
         theme: ThemeData(brightness: dark ? Brightness.dark : Brightness.light),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: CourseLessonScreen(
