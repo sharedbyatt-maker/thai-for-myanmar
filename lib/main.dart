@@ -12,10 +12,12 @@ import 'services/thai_playback_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final repository = await PhraseRepository.load(rootBundle);
-  final audioCatalog = await ThaiAudioCatalog.load(rootBundle);
   final appState = AppState();
-  await appState.load();
+  final repositoryFuture = PhraseRepository.load(rootBundle);
+  final audioCatalogFuture = ThaiAudioCatalog.load(rootBundle);
+  await Future.wait([repositoryFuture, audioCatalogFuture, appState.load()]);
+  final repository = await repositoryFuture;
+  final audioCatalog = await audioCatalogFuture;
   runApp(
     ThaiForMyanmarApp(
       repository: repository,

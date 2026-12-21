@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
@@ -64,28 +65,21 @@ class PhraseRepository {
   final List<Phrase> phrases;
 
   static Future<PhraseRepository> load(AssetBundle bundle) async {
-    final categoryJson =
-        jsonDecode(
-              await bundle.loadString('assets/data/phrase_categories.json'),
-            )
-            as List<dynamic>;
-    final phraseJson =
-        jsonDecode(await bundle.loadString('assets/data/phrases.json'))
-            as List<dynamic>;
-    CourseCatalog? course;
-    try {
-      course = await CourseCatalog.load(bundle);
-    } catch (_) {
-      // A damaged optional course must not block the existing phrase library.
-    }
+    final categoryFuture = bundle.loadString(
+      'assets/data/phrase_categories.json',
+    );
+    final phraseFuture = bundle.loadString('assets/data/phrases.json');
+    final courseFuture = CourseCatalog.load(
+      bundle,
+    ).then<CourseCatalog?>((value) => value).catchError((_) => null);
+    final raw = await Future.wait([categoryFuture, phraseFuture]);
+    final decodedFuture = compute(_decodePhraseData, (raw[0], raw[1]));
+    final (categories, phrases) = await decodedFuture;
+    final course = await courseFuture;
     return PhraseRepository(
       course: course,
-      categories: categoryJson
-          .map((row) => PhraseCategory.fromJson(row as Map<String, dynamic>))
-          .toList(growable: false),
-      phrases: phraseJson
-          .map((row) => Phrase.fromJson(row as Map<String, dynamic>))
-          .toList(growable: false),
+      categories: categories,
+      phrases: phrases,
     );
   }
 
@@ -156,4 +150,18 @@ class _SearchRow {
     if (terms.any((term) => term.startsWith(query))) return 2 + offset;
     return 4 + offset;
   }
+}
+
+(List<PhraseCategory>, List<Phrase>) _decodePhraseData((String, String) raw) {
+  final (categoryRaw, phraseRaw) = raw;
+  final categoryJson = jsonDecode(categoryRaw) as List<dynamic>;
+  final phraseJson = jsonDecode(phraseRaw) as List<dynamic>;
+  return (
+    categoryJson
+        .map((row) => PhraseCategory.fromJson(row as Map<String, dynamic>))
+        .toList(growable: false),
+    phraseJson
+        .map((row) => Phrase.fromJson(row as Map<String, dynamic>))
+        .toList(growable: false),
+  );
 }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
@@ -91,23 +92,12 @@ class ThaiAudioCatalog {
   }
 
   static Future<ThaiAudioCatalog> load(AssetBundle bundle) async {
-    final contents = await bundle.loadString(manifestAsset);
-    final decoded = jsonDecode(contents);
-    if (decoded is! Map) {
-      throw const FormatException('Thai audio manifest must be a JSON object.');
-    }
-    final base = Map<String, dynamic>.from(decoded);
-    // A separate, initially empty catalog allows the final course pack to be
-    // imported without rewriting the owner's original 990 mappings.
-    final course =
-        jsonDecode(
-              await bundle.loadString('assets/data/course_audio_manifest.json'),
-            )
-            as Map;
-    return ThaiAudioCatalog.fromJson({
-      'schemaVersion': 1,
-      'entries': [...base['entries'] as List, ...course['entries'] as List],
-    });
+    final files = await Future.wait([
+      bundle.loadString(manifestAsset),
+      bundle.loadString('assets/data/course_audio_manifest.json'),
+    ]);
+    final merged = await compute(_decodeAudioManifests, (files[0], files[1]));
+    return ThaiAudioCatalog.fromJson(merged);
   }
 
   ThaiAudioEntry? match(Phrase phrase, String politeStyle) {
@@ -149,4 +139,18 @@ class ThaiAudioCatalog {
     }
     return true;
   }
+}
+
+Map<String, dynamic> _decodeAudioManifests((String, String) raw) {
+  final (contents, courseContents) = raw;
+  final decoded = jsonDecode(contents);
+  if (decoded is! Map) {
+    throw const FormatException('Thai audio manifest must be a JSON object.');
+  }
+  final base = Map<String, dynamic>.from(decoded);
+  final course = jsonDecode(courseContents) as Map;
+  return {
+    'schemaVersion': 1,
+    'entries': [...base['entries'] as List, ...course['entries'] as List],
+  };
 }
