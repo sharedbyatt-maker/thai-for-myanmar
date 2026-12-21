@@ -251,6 +251,32 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets(
+    'expanded pronunciation parts align Thai reading and audio controls',
+    (t) async {
+      final state = await show(t, catalog: audio, style: 'female');
+      final line = course.lines['c2_u01_01']!;
+      await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));
+
+      final part = course.lines[line.parts(state.politeStyle).first]!;
+      final thai = find.text(part.thai(state.politeStyle));
+      final romanization = find.text(part.romanized(state.politeStyle));
+      final audioControl = find.byKey(
+        ValueKey('course-part-audio-normal-${part.id}'),
+      );
+
+      expect(thai, findsOneWidget);
+      expect(romanization, findsOneWidget);
+      expect(audioControl, findsOneWidget);
+      expect(
+        (t.getTopLeft(thai).dx - t.getTopLeft(romanization).dx).abs(),
+        lessThan(1),
+      );
+      expect(t.getCenter(audioControl).dx, greaterThan(t.getCenter(thai).dx));
+      expect(t.takeException(), isNull);
+    },
+  );
+
   testWidgets('Unit 1 male polite ending shows ခင်ဗျာ', (t) async {
     await show(t, catalog: audio, style: 'male');
     await tap(t, find.text('စကားလုံးခွဲပြီး လေ့လာရန်'));

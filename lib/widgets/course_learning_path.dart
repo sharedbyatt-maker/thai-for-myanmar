@@ -533,7 +533,7 @@ class _CourseLearningPathState extends State<CourseLearningPath> {
                     ),
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 132),
                         child: Center(
                           child: TextButton.icon(
                             key: const ValueKey('legacy-learning-history'),
@@ -637,7 +637,7 @@ class CoursePathNode extends StatelessWidget {
       const mascotInset = 12.0;
       // Leave room for the 102px current-node ring plus a visual gap.
       final mascotSize = math.min(
-        116.0,
+        96.0,
         width / 2 + dx.abs() - mascotInset - 51 - 8,
       );
       final fill = locked
@@ -668,7 +668,7 @@ class CoursePathNode extends StatelessWidget {
               ),
             if (index % 4 == 2 && width >= 280)
               Positioned(
-                top: (height - mascotSize) / 2,
+                top: (height - mascotSize) / 2 - 8,
                 right: dx <= 0 ? mascotInset : null,
                 left: dx <= 0 ? null : mascotInset,
                 child: CourseMascot(pose: mascotPose, size: mascotSize),

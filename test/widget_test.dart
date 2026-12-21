@@ -327,6 +327,10 @@ void main() {
     );
     await _pumpUi(tester);
     expect(find.text('သင်ယူ'), findsWidgets);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).labelBehavior,
+      NavigationDestinationLabelBehavior.onlyShowSelected,
+    );
     expect(tester.takeException(), isNull);
 
     final quickSpeakDestination = find.descendant(
@@ -339,6 +343,10 @@ void main() {
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       1,
+    );
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).labelBehavior,
+      NavigationDestinationLabelBehavior.onlyShowSelected,
     );
     expect(find.byType(EverydayScreen), findsOneWidget);
     await tester.scrollUntilVisible(

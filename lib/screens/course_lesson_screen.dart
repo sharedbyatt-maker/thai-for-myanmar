@@ -432,7 +432,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     final pronunciation = line.romanized(_style);
     final pronunciationStyle = Theme.of(
       context,
-    ).textTheme.bodySmall?.copyWith(fontSize: 14);
+    ).textTheme.bodySmall?.copyWith(fontSize: 14, height: 1.35);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: textAlign == TextAlign.center
@@ -460,66 +460,96 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
         _ => teaching ? part.myFor(_style) : part.my,
       };
 
+  Widget _teachingPart(CourseLine part) => Padding(
+    key: ValueKey('course-pronunciation-part-${part.id}'),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                _partMeaning(part, teaching: true),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              _thaiWithPronunciation(part),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        _partAudioControls(part),
+      ],
+    ),
+  );
+
   Widget _lineCard(
     CourseLine line, {
     bool partsOnly = false,
     bool teaching = false,
   }) => Card(
     child: Padding(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(line.scene, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           if (!partsOnly) ...[
             _thaiWithPronunciation(
               line,
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(line.myFor(_style), textAlign: TextAlign.center),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             _audio(line),
           ],
           if (line.parts(_style).isNotEmpty) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             if (_pilot && teaching)
               ExpansionTile(
                 title: const Text('စကားလုံးခွဲပြီး လေ့လာရန်'),
                 children: [
-                  Text(CoursePractice.teachingTip(widget.unit, line.id)),
-                  const SizedBox(height: 8),
-                  for (final id in line.parts(_style))
-                    ListTile(
-                      title: Text(
-                        _partMeaning(widget.course.lines[id]!, teaching: true),
-                      ),
-                      subtitle: _thaiWithPronunciation(
-                        widget.course.lines[id]!,
-                      ),
-                      trailing: _partAudioControls(widget.course.lines[id]!),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: Text(
+                      CoursePractice.teachingTip(widget.unit, line.id),
+                      style: Theme.of(context).textTheme.bodySmall,
                     ),
+                  ),
+                  for (var i = 0; i < line.parts(_style).length; i++) ...[
+                    _teachingPart(widget.course.lines[line.parts(_style)[i]]!),
+                    if (i < line.parts(_style).length - 1)
+                      const Divider(height: 1, indent: 16, endIndent: 16),
+                  ],
                 ],
               )
             else ...[
               const Text('စကားလုံးအပိုင်းတွေ'),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               for (final id in line.parts(_style))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _thaiWithPronunciation(widget.course.lines[id]!),
+                            const SizedBox(height: 4),
                             Text(_partMeaning(widget.course.lines[id]!)),
                           ],
                         ),
                       ),
+                      const SizedBox(width: 8),
                       _partAudioControls(widget.course.lines[id]!),
                     ],
                   ),
