@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show compute, kProfileMode, kReleaseMode;
+import 'package:flutter/foundation.dart'
+    show compute, kProfileMode, kReleaseMode;
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
