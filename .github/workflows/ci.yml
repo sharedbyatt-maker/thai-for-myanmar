@@ -245,11 +245,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           disable-animations: true
           ram-size: 2048M
-          pre-emulator-launch-script: |
-            AVD_CONFIG="${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini"
-            test -f "$AVD_CONFIG"
-            sed -i '/^disk.dataPartition.size=/d' "$AVD_CONFIG"
-            printf '\ndisk.dataPartition.size=2048M\n' >> "$AVD_CONFIG"
+          pre-emulator-launch-script: >-
+            AVD_CONFIG="${ANDROID_AVD_HOME:-$HOME/.android/avd}/test.avd/config.ini" &&
+            test -f "$AVD_CONFIG" &&
+            sed -i '/^disk.dataPartition.size=/d' "$AVD_CONFIG" &&
+            printf '\ndisk.dataPartition.size=2048M\n' >> "$AVD_CONFIG" &&
             grep '^disk.dataPartition.size=' "$AVD_CONFIG"
           script: bash tool/run_android_release_smoke.sh
 

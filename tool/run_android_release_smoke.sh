@@ -16,7 +16,10 @@ adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.L
 wait "$recording_pid" || true
 adb pull "$recording" build/review-artifacts/chang-thai-startup.mp4 || true
 sleep 5
-adb logcat -b crash -d
-adb logcat -b main -d -s AndroidRuntime:E flutter:E
-adb shell dumpsys activity exit-info "$package"
-adb shell pidof "$package"
+adb logcat -b crash -d || true
+adb logcat -b main -d -s AndroidRuntime:E flutter:E || true
+adb shell dumpsys activity exit-info "$package" || true
+pid=$(adb shell pidof "$package" | tr -d '\r\n' || true)
+echo "Running PID: ${pid:-none}"
+test -n "$pid"
+exit 0
