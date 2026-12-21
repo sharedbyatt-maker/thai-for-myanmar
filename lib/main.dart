@@ -32,7 +32,7 @@ Future<void> main() async {
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     await RemoteControls.instance.load(rootBundle);
     await DailyReminderService.syncSchedule(
-      streakDays: appState.learning.streakDays(),
+      streakDays: appState.learning.streak(DateTime.now()),
     );
     initializeAds();
   });

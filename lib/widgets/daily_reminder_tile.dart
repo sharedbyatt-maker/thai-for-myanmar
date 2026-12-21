@@ -36,7 +36,7 @@ class _DailyReminderTileState extends State<DailyReminderTile> {
     });
     await DailyReminderService.setEnabled(
       value,
-      streakDays: widget.appState.learning.streakDays(),
+      streakDays: widget.appState.learning.streak(DateTime.now()),
     );
     if (!mounted) return;
     setState(() => _busy = false);
