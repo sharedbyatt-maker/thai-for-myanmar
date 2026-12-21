@@ -95,6 +95,7 @@ jobs:
         run: >-
           flutter test
           test/app_state_test.dart
+          test/daily_reminder_service_test.dart
           test/offline_regressions_test.dart
           test/phrase_repository_test.dart
           test/quiz_logic_test.dart

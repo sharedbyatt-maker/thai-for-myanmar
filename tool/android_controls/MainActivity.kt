@@ -36,6 +36,7 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         push = PushControls(this)
+        val reminder = DailyReminderScheduler(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "chang.thai/controls")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -47,6 +48,19 @@ class MainActivity : FlutterActivity() {
                     "notificationsAvailable" -> result.success(push.available)
                     "notificationsEnabled" -> result.success(push.enabled)
                     "setNotificationsEnabled" -> push.setEnabled(call.arguments == true, result)
+                    "scheduleDailyReminder" -> {
+                        val args = call.arguments as? Map<*, *>
+                        val hour = (args?.get("hour") as? Number)?.toInt() ?: 20
+                        val minute = (args?.get("minute") as? Number)?.toInt() ?: 0
+                        val title = args?.get("title") as? String ?: DailyReminderReceiver.DEFAULT_TITLE
+                        val body = args?.get("body") as? String ?: DailyReminderReceiver.DEFAULT_BODY
+                        reminder.schedule(hour, minute, title, body)
+                        result.success(null)
+                    }
+                    "cancelDailyReminder" -> {
+                        reminder.cancel()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }

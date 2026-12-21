@@ -5,6 +5,7 @@ import 'app.dart';
 import 'data/phrase_repository.dart';
 import 'services/ad_slot.dart';
 import 'services/app_state.dart';
+import 'services/daily_reminder_service.dart';
 import 'services/speech_service.dart';
 import 'services/remote_controls.dart';
 import 'services/thai_audio_catalog.dart';
@@ -30,6 +31,9 @@ Future<void> main() async {
   );
   WidgetsBinding.instance.addPostFrameCallback((_) async {
     await RemoteControls.instance.load(rootBundle);
+    await DailyReminderService.syncSchedule(
+      streakDays: appState.learning.streakDays(),
+    );
     initializeAds();
   });
 }

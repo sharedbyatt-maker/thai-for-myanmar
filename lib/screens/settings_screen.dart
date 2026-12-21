@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../widgets/content_frame.dart';
+import '../widgets/daily_reminder_tile.dart';
 import '../widgets/push_preference_tile.dart';
 
 import '../services/ad_slot.dart';
@@ -33,6 +34,7 @@ class SettingsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               const PushPreferenceTile(),
+              DailyReminderTile(appState: appState),
               const AdPrivacyOptions(),
               const AdTestSettings(),
               Text('အသွင်အပြင်', style: Theme.of(context).textTheme.titleLarge),

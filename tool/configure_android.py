@@ -146,10 +146,17 @@ def configure_android_controls(manifest_text: str, gradle: Path) -> str:
             )
     activity = app / "src/main/kotlin/com/sharedbyatt/thaiformyanmar"
     activity.mkdir(parents=True, exist_ok=True)
-    for filename in ("MainActivity.kt", "StartupActivity.kt"):
+    for filename in ("MainActivity.kt", "StartupActivity.kt", "DailyReminder.kt"):
         shutil.copyfile(controls / filename, activity / filename)
     implementation = "PushControlsFirebase.kt" if firebase_enabled else "PushControlsStub.kt"
     shutil.copyfile(controls / implementation, activity / "PushControls.kt")
+    if "DailyReminderReceiver" not in manifest_text:
+        manifest_text = manifest_text.replace(
+            "</application>",
+            '    <receiver android:name=".DailyReminderReceiver" android:exported="false" />\n'
+            '  </application>',
+            1,
+        )
     return manifest_text
 
 
