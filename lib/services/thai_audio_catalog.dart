@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kProfileMode, kReleaseMode;
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
@@ -96,7 +96,9 @@ class ThaiAudioCatalog {
       bundle.loadString(manifestAsset),
       bundle.loadString('assets/data/course_audio_manifest.json'),
     ]);
-    final merged = await compute(_decodeAudioManifests, (files[0], files[1]));
+    final merged = kReleaseMode || kProfileMode
+        ? await compute(_decodeAudioManifests, (files[0], files[1]))
+        : _decodeAudioManifests((files[0], files[1]));
     return ThaiAudioCatalog.fromJson(merged);
   }
 

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kProfileMode, kReleaseMode;
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
@@ -73,8 +73,9 @@ class PhraseRepository {
       bundle,
     ).then<CourseCatalog?>((value) => value).catchError((_) => null);
     final raw = await Future.wait([categoryFuture, phraseFuture]);
-    final decodedFuture = compute(_decodePhraseData, (raw[0], raw[1]));
-    final (categories, phrases) = await decodedFuture;
+    final (categories, phrases) = kReleaseMode || kProfileMode
+        ? await compute(_decodePhraseData, (raw[0], raw[1]))
+        : _decodePhraseData((raw[0], raw[1]));
     final course = await courseFuture;
     return PhraseRepository(
       course: course,

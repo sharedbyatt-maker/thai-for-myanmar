@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show compute;
+import 'package:flutter/foundation.dart' show compute, kProfileMode, kReleaseMode;
 import 'package:flutter/services.dart';
 import '../models/phrase.dart';
 import '../services/remote_controls.dart';
@@ -132,10 +132,9 @@ class CourseCatalog {
       bundle.loadString('assets/data/course_v2.json'),
       bundle.loadString('assets/data/course_pronunciation.json'),
     ]);
-    final (courseMap, pronunciationMap) = await compute(_decodeCourseJson, (
-      files[0],
-      files[1],
-    ));
+    final (courseMap, pronunciationMap) = kReleaseMode || kProfileMode
+        ? await compute(_decodeCourseJson, (files[0], files[1]))
+        : _decodeCourseJson((files[0], files[1]));
     return CourseCatalog.fromJson(courseMap, pronunciationMap);
   }
 
