@@ -1127,14 +1127,22 @@ void main() {
         ),
       ),
     );
-    await tester.ensureVisible(find.text('ထိုင်းအသံ စမ်းရန် / ပြင်ဆင်နည်း'));
+    await tester.scrollUntilVisible(
+      find.text('ထိုင်းအသံ စမ်းရန် / ပြင်ဆင်နည်း'),
+      200,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ထိုင်းအသံ စမ်းရန် / ပြင်ဆင်နည်း'));
     await tester.pumpAndSettle();
     expect(find.byType(SpeechSetupScreen), findsOneWidget);
     expect(find.text('ထိုင်းအသံ စမ်းရန်'), findsWidgets);
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('သိမ်းထားသော အမှားထောက်ပြချက်များ'));
+    await tester.scrollUntilVisible(
+      find.text('သိမ်းထားသော အမှားထောက်ပြချက်များ'),
+      200,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('သိမ်းထားသော အမှားထောက်ပြချက်များ'));
     await tester.pumpAndSettle();
     expect(find.byType(SavedPhraseIssuesScreen), findsOneWidget);
