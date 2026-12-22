@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../learning/course_catalog.dart';
 import '../learning/course_progress.dart';
+import '../learning/thai_tone_cue.dart';
 import '../learning/course_insights.dart';
 import '../learning/course_practice.dart';
 import '../widgets/lesson_answer_feedback.dart';
@@ -50,6 +51,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   bool _showThai = false;
   bool _moving = false;
   int _earnedXp = 0;
+  final List<CourseLine> _missedLines = [];
   late final DateTime _sessionDay;
   late final int _goalBefore;
   bool _unitJustCompleted = false;
@@ -312,6 +314,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     setState(() {
       _answered = true;
       _correct = correct;
+      if (!correct && _missedLines.every((l) => l.id != _line!.id)) {
+        _missedLines.add(_line!);
+      }
       _feedback = correct
           ? (_text ? 'စာသားလေ့ကျင့်မှု မှန်ပါတယ်။' : 'မှန်ပါတယ်။')
           : 'မကိုက်သေးပါ။ အပိုင်းတွေကို ပြန်ကြည့်ပြီး စမ်းပါ။';
@@ -449,6 +454,18 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
               style: pronunciationStyle,
             ),
           ),
+        if (textAlign == TextAlign.center)
+          if (ThaiToneCue.cueFor(line.thai(_style)) case final cue?)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                cue,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+              ),
+            ),
       ],
     );
   }
@@ -1140,6 +1157,43 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
   Future<void> _showBonusPractice() =>
       showBonusPractice(context, _bonusLines, _style);
 
+  Future<void> _showMistakeReview() async {
+    if (_missedLines.isEmpty) return;
+    if (_missedLines.length >= 2) {
+      await showBonusPractice(context, _missedLines, _style);
+      return;
+    }
+    final missed = _missedLines.first;
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('မှားခဲ့တာ ပြန်ကျင့်မယ်'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              missed.thai(_style),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            if (missed.romanized(_style).isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(missed.romanized(_style)),
+            ],
+            const SizedBox(height: 8),
+            Text(missed.myFor(_style)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('ပိတ်မယ်'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _completionDetails() {
     final now = DateTime.now();
     final p = widget.appState.learning;
@@ -1258,6 +1312,17 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
               ),
             const SizedBox(height: 16),
             _completionDetails(),
+            if (_missedLines.isNotEmpty) ...[
+              FilledButton.tonalIcon(
+                key: const ValueKey('course-mistake-review'),
+                onPressed: _showMistakeReview,
+                icon: const Icon(Icons.replay_rounded),
+                label: Text(
+                  'မှားခဲ့တာ ${_missedLines.length} ခု ပြန်ကျင့်မယ်',
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             if (_bonusLines.length >= 2)
               AdBonusButton(onReward: _showBonusPractice),
             if (widget.appState.isXpBoostActive()) ...[
