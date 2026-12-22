@@ -150,10 +150,21 @@ def configure_android_controls(manifest_text: str, gradle: Path) -> str:
         shutil.copyfile(controls / filename, activity / filename)
     implementation = "PushControlsFirebase.kt" if firebase_enabled else "PushControlsStub.kt"
     shutil.copyfile(controls / implementation, activity / "PushControls.kt")
+    if "RECEIVE_BOOT_COMPLETED" not in manifest_text:
+        manifest_text = manifest_text.replace(
+            "<application",
+            '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n  <application',
+            1,
+        )
     if "DailyReminderReceiver" not in manifest_text:
         manifest_text = manifest_text.replace(
             "</application>",
             '    <receiver android:name=".DailyReminderReceiver" android:exported="false" />\n'
+            '    <receiver android:name=".DailyReminderBootReceiver" android:exported="false">\n'
+            '      <intent-filter>\n'
+            '        <action android:name="android.intent.action.BOOT_COMPLETED" />\n'
+            '      </intent-filter>\n'
+            '    </receiver>\n'
             '  </application>',
             1,
         )

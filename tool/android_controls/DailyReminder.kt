@@ -149,3 +149,23 @@ class DailyReminderScheduler(private val context: Context) {
         alarm.cancel(pending)
     }
 }
+
+class DailyReminderBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val prefs = context.getSharedPreferences(
+            DailyReminderReceiver.PREFS_NAME,
+            Context.MODE_PRIVATE,
+        )
+        if (!prefs.getBoolean(DailyReminderReceiver.KEY_ENABLED, true)) return
+        val title = prefs.getString(
+            DailyReminderReceiver.KEY_TITLE,
+            DailyReminderReceiver.DEFAULT_TITLE,
+        ) ?: DailyReminderReceiver.DEFAULT_TITLE
+        val body = prefs.getString(
+            DailyReminderReceiver.KEY_BODY,
+            DailyReminderReceiver.DEFAULT_BODY,
+        ) ?: DailyReminderReceiver.DEFAULT_BODY
+        DailyReminderScheduler(context).schedule(20, 0, title, body)
+    }
+}

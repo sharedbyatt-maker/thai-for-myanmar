@@ -328,14 +328,18 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     _moving = true;
     unawaited(widget.playbackService.stop());
     if (_index + 1 == _steps.length) {
-      _earnedXp =
-          widget.appState.learning.course.completed.containsKey(_lessonId)
+      final now = DateTime.now();
+      final alreadyDone = widget.appState.learning.course.completed.containsKey(
+        _lessonId,
+      );
+      final boosted = widget.appState.isXpBoostActive(now);
+      _earnedXp = alreadyDone
           ? 0
-          : CourseProgress.lessonXp;
+          : CourseProgress.lessonXp * (boosted ? 2 : 1);
       final wasUnitDone = widget.unit.lessons.every(
         (l) => widget.appState.learning.course.completed.containsKey(l.id),
       );
-      widget.appState.learning.course.finish(_lessonId, DateTime.now());
+      widget.appState.learning.course.finish(_lessonId, now, boosted: boosted);
       _unitJustCompleted =
           !wasUnitDone &&
           widget.unit.lessons.every(

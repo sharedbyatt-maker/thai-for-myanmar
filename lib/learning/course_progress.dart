@@ -4,6 +4,7 @@ import 'review_card.dart';
 class CourseProgress {
   static const lessonXp = 20;
   final Map<String, DateTime> completed = {};
+  final Map<String, DateTime> boosted = {};
   final Map<String, Set<String>> _activity = {};
   final Map<String, int> cursors = {};
   // Optional runtime-step bookmark; legacy integer cursors remain meaningful.
@@ -17,8 +18,12 @@ class CourseProgress {
     if (events.length > 600) events.removeRange(0, events.length - 600);
   }
 
-  void finish(String id, DateTime now) {
+  void finish(String id, DateTime now, {bool boosted = false}) {
+    final isFirst = !completed.containsKey(id);
     completed.putIfAbsent(id, () => now.toUtc());
+    if (isFirst && boosted) {
+      this.boosted.putIfAbsent(id, () => now.toUtc());
+    }
     _activity.putIfAbsent(_day(now), () => {}).add('lesson|$id');
     cursors.remove(id);
     stepBookmarks.remove(id);
@@ -58,6 +63,7 @@ class CourseProgress {
   Map<String, dynamic> toJson() => {
     'version': 1,
     'completed': completed.map((k, v) => MapEntry(k, v.toIso8601String())),
+    'boosted': boosted.map((k, v) => MapEntry(k, v.toIso8601String())),
     'activity': _activity.map((k, v) => MapEntry(k, v.toList()..sort())),
     'cursors': cursors,
     'stepBookmarks': stepBookmarks,
@@ -74,6 +80,14 @@ class CourseProgress {
         final date = DateTime.tryParse('${row.value}');
         if (row.key is String && date != null) {
           result.completed[row.key] = date.toUtc();
+        }
+      }
+    }
+    if (raw['boosted'] case final Map rows) {
+      for (final row in rows.entries) {
+        final date = DateTime.tryParse('${row.value}');
+        if (row.key is String && date != null) {
+          result.boosted[row.key] = date.toUtc();
         }
       }
     }

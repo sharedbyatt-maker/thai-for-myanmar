@@ -18,7 +18,11 @@ class LearnerRank {
     completed =
         progress.completedLessons.intersection(ids).length +
         progress.course.completed.keys.toSet().intersection(_courseIds).length;
-    xp = completed * CourseProgress.lessonXp + progress.reviewXp;
+    final boosted = progress.course.boosted.keys
+        .toSet()
+        .intersection(_courseIds)
+        .length;
+    xp = (completed + boosted) * CourseProgress.lessonXp + progress.reviewXp;
   }
   final LearningProgress _progress;
   late final Set<String> _legacyIds, _courseIds;
@@ -33,7 +37,12 @@ class LearnerRank {
           (e) => _courseIds.contains(e.key) && dayKey(e.value.toLocal()) == key,
         )
         .length;
-    return (legacy + course) * CourseProgress.lessonXp +
+    final boosted = _progress.course.boosted.entries
+        .where(
+          (e) => _courseIds.contains(e.key) && dayKey(e.value.toLocal()) == key,
+        )
+        .length;
+    return (legacy + course + boosted) * CourseProgress.lessonXp +
         _progress.reviewXpOn(date);
   }
 
