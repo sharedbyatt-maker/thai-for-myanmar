@@ -913,7 +913,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final browse = find.text('အားလုံးကြည့်ရန်');
-    await tester.scrollUntilVisible(browse, 200);
+    await tester.scrollUntilVisible(
+      browse,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(
       tester.getTopLeft(browse).dy,
