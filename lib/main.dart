@@ -13,6 +13,7 @@ import 'services/thai_playback_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final appState = AppState();
   final repositoryFuture = PhraseRepository.load(rootBundle);
   final audioCatalogFuture = ThaiAudioCatalog.load(rootBundle);

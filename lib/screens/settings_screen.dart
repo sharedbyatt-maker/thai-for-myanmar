@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/content_frame.dart';
 import '../widgets/daily_reminder_tile.dart';
@@ -170,6 +171,21 @@ class SettingsScreen extends StatelessWidget {
                   padding: EdgeInsets.all(16),
                   child: Text(
                     'သင်ခန်းစာ၊ ရှာဖွေမှု၊ စကားစုသိမ်းခြင်း၊ လေ့လာမှုမှတ်တမ်းနဲ့ အမှားထောက်ပြချက်တွေကို ဒီစက်ထဲမှာသာ သိမ်းပါတယ်။ အမှားထောက်ပြချက်ကို Copy လုပ်ပြီး ပို့မှသာ အခြားသူဆီ ရောက်ပါတယ်။ သာမန်သင်ခန်းစာတွေအတွက် account မလိုပါ။ Web မှာ browser ရဲ့ local storage ကို သုံးပါတယ်။ Browser data ဖျက်လျှင် သို့မဟုတ် စက်ပြောင်းလျှင် ဒီမှတ်တမ်းတွေ ပါမလာပါ။\n\nအပတ်စဉ် League ကတော့ ရွေးချယ်ပါဝင်ရတာဖြစ်ပြီး Google account နဲ့ ဝင်ရပါတယ်။ Google က ပေးတဲ့ email နဲ့ profile အချက်အလက်ကို Supabase Auth မှာ၊ ကိုယ်ရွေးထားတဲ့ နာမည်ပြောင်၊ avatar နဲ့ League အမှတ်တွေကို server မှာ သိမ်းပါတယ်။ အဆင့်ဇယားမှာ နာမည်ပြောင်၊ avatar နဲ့ အမှတ်ပဲ ပြပါတယ်။ Google password ကို ဒီ app က မရရှိပါ။\n\nထိုင်းစာကြောင်းတွေကို နေ့စဉ်ဆက်သွယ်ရေးအတွက် ပြင်ဆင်ထားပါတယ်။ ကျန်းမာရေး၊ ဥပဒေ၊ အလုပ်စာချုပ်လို အရေးကြီးကိစ္စတွေမှာ စကားပြန် သို့မဟုတ် ကျွမ်းကျင်သူနဲ့ အတည်ပြုပါ။',
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.privacy_tip_outlined),
+                  title: const Text('ကိုယ်ရေးအချက်အလက် မူဝါဒ (Privacy Policy)'),
+                  subtitle: const Text('အွန်လိုင်းတွင် ဖတ်ရှုရန်'),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 18),
+                  onTap: () => launchUrl(
+                    Uri.parse(
+                      'https://thai-for-myanmar-web-preview.onrender.com/privacy-policy.html',
+                    ),
+                    mode: LaunchMode.externalApplication,
                   ),
                 ),
               ),
