@@ -378,16 +378,25 @@ Future<void> showLessonCompletionAd(
 }
 
 class AdBonusButton extends StatelessWidget {
-  const AdBonusButton({super.key, required this.onReward});
+  const AdBonusButton({
+    super.key,
+    required this.onReward,
+    this.label,
+    this.icon,
+  });
   final Future<void> Function() onReward;
+  final String? label;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _ads,
     builder: (context, _) => _ads.canShow(AdPlacement.rewarded)
         ? OutlinedButton.icon(
-            icon: const Icon(Icons.ondemand_video_outlined),
-            label: const Text('ကြော်ငြာကြည့်ပြီး အပိုလေ့ကျင့်ခန်း ၁ ခု ရယူမယ်'),
+            icon: Icon(icon ?? Icons.ondemand_video_outlined),
+            label: Text(
+              label ?? 'ကြော်ငြာကြည့်ပြီး အပိုလေ့ကျင့်ခန်း ၁ ခု ရယူမယ်',
+            ),
             onPressed: () async {
               if (await _ads.show(AdPlacement.rewarded) && context.mounted) {
                 await onReward();

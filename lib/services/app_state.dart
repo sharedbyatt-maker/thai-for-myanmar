@@ -21,6 +21,7 @@ class AppState extends ChangeNotifier {
 
   static const _volumeKey = 'thai_for_myanmar.audio_volume.v1';
   static const _issuesKey = 'thai_for_myanmar.phrase_issues.v1';
+  static const _xpBoostKey = 'thai_for_myanmar.xp_boost_until.v1';
 
   SharedPreferences? _preferences;
   final Set<String> _favorites = <String>{};
@@ -31,6 +32,7 @@ class AppState extends ChangeNotifier {
   int _quizCount = 0;
   LearningProgress _learning = LearningProgress();
   double _audioVolume = 1;
+  DateTime? _xpBoostUntil;
   final List<PhraseIssue> _issues = [];
   Future<void> _issueWrites = Future<void>.value();
   Future<void> _learningWrites = Future<void>.value();
@@ -43,6 +45,31 @@ class AppState extends ChangeNotifier {
   int get quizCount => _quizCount;
   LearningProgress get learning => _learning;
   double get audioVolume => _audioVolume;
+  DateTime? get xpBoostUntil => _xpBoostUntil;
+  bool isXpBoostActive([DateTime? now]) =>
+      _xpBoostUntil != null && _xpBoostUntil!.isAfter(now ?? DateTime.now());
+  Duration xpBoostRemaining([DateTime? now]) {
+    final current = now ?? DateTime.now();
+    if (_xpBoostUntil == null || !_xpBoostUntil!.isAfter(current)) {
+      return Duration.zero;
+    }
+    return _xpBoostUntil!.difference(current);
+  }
+
+  Future<void> activateXpBoost({
+    Duration duration = const Duration(minutes: 15),
+    DateTime? now,
+  }) async {
+    final until = (now ?? DateTime.now()).add(duration);
+    _xpBoostUntil = until;
+    try {
+      await _preferences?.setInt(_xpBoostKey, until.millisecondsSinceEpoch);
+    } catch (_) {
+      // Keep the active boost in memory even if local storage fails.
+    }
+    notifyListeners();
+  }
+
   List<PhraseIssue> get phraseIssues => List.unmodifiable(_issues);
 
   Future<void> load() async {
@@ -83,6 +110,10 @@ class AppState extends ChangeNotifier {
       _audioVolume = volume is num && volume.isFinite
           ? volume.toDouble().clamp(0.0, 1.0)
           : 1;
+      final boostMs = read(_xpBoostKey);
+      _xpBoostUntil = boostMs is int && boostMs > 0
+          ? DateTime.fromMillisecondsSinceEpoch(boostMs)
+          : null;
       _issues.clear();
       try {
         final savedIssues = read(_issuesKey);

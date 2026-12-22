@@ -1260,6 +1260,25 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             _completionDetails(),
             if (_bonusLines.length >= 2)
               AdBonusButton(onReward: _showBonusPractice),
+            if (widget.appState.isXpBoostActive()) ...[
+              const SizedBox(height: 8),
+              Chip(
+                avatar: const Icon(Icons.bolt_rounded, size: 18),
+                label: Text(
+                  'XP ၂ ဆ ဖွင့်ထားပါတယ် (${widget.appState.xpBoostRemaining().inMinutes + 1} မိနစ်ကျန်)',
+                ),
+              ),
+            ] else ...[
+              const SizedBox(height: 8),
+              AdBonusButton(
+                icon: Icons.bolt_rounded,
+                label: 'ကြော်ငြာကြည့်ပြီး ၁၅ မိနစ် XP ၂ ဆ ယူမယ်',
+                onReward: () async {
+                  await widget.appState.activateXpBoost();
+                  if (mounted) setState(() {});
+                },
+              ),
+            ],
             const SizedBox(height: 12),
             const Text(
               'လေ့ကျင့်မှုကို သိမ်းထားပါတယ်။ အသံမစုံသေးတဲ့အပိုင်းတွေရဲ့ နားထောင်စစ်ဆေးမှုကို နောက်မှ ပြန်လုပ်နိုင်ပါတယ်။ စကားပြောကျွမ်းကျင်မှု အတည်ပြုချက် မဟုတ်ပါ။',

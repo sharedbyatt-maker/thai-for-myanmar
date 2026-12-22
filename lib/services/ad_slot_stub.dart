@@ -34,8 +34,15 @@ class LessonBannerAdSlot extends StatelessWidget {
 }
 
 class AdBonusButton extends StatelessWidget {
-  const AdBonusButton({super.key, required this.onReward});
+  const AdBonusButton({
+    super.key,
+    required this.onReward,
+    this.label,
+    this.icon,
+  });
   final Future<void> Function() onReward;
+  final String? label;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
