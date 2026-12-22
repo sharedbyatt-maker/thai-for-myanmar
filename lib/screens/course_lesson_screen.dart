@@ -333,9 +333,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
         _lessonId,
       );
       final boosted = widget.appState.isXpBoostActive(now);
-      _earnedXp = alreadyDone
-          ? 0
-          : CourseProgress.lessonXp * (boosted ? 2 : 1);
+      _earnedXp = alreadyDone ? 0 : CourseProgress.lessonXp * (boosted ? 2 : 1);
       final wasUnitDone = widget.unit.lessons.every(
         (l) => widget.appState.learning.course.completed.containsKey(l.id),
       );
