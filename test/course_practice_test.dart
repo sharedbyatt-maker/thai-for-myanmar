@@ -101,6 +101,13 @@ void main() {
     }
   });
 
+  test('Units 2–26 all provide reflection prompts', () {
+    for (final unit in course.units.skip(1)) {
+      final prompts = CoursePractice.reflectionPrompts(unit);
+      expect(prompts, isNotEmpty, reason: unit.id);
+    }
+  });
+
   test('later units reuse known lines and preserve every base position', () {
     final earlier = course.units.take(5).expand((u) => u.models).toSet();
     for (final unit in course.units.skip(5)) {

@@ -168,6 +168,21 @@ class _EverydayScreenState extends State<EverydayScreen> {
                 label: const Text('ပိုကြည့်မယ်'),
               ),
           ] else ...[
+            if (repository.phrases.isNotEmpty) ...[
+              Text(
+                'ဒီနေ့ စကားစု ၁ ကြောင်း',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 8),
+              tile(
+                repository.phrases[DateTime.now()
+                        .difference(DateTime(2026))
+                        .inDays
+                        .abs() %
+                    repository.phrases.length],
+              ),
+              const SizedBox(height: 8),
+            ],
             LayoutBuilder(
               builder: (context, constraints) {
                 final heading = Text(
