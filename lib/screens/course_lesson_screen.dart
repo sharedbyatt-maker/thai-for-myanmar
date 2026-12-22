@@ -1317,9 +1317,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                 key: const ValueKey('course-mistake-review'),
                 onPressed: _showMistakeReview,
                 icon: const Icon(Icons.replay_rounded),
-                label: Text(
-                  'မှားခဲ့တာ ${_missedLines.length} ခု ပြန်ကျင့်မယ်',
-                ),
+                label: Text('မှားခဲ့တာ ${_missedLines.length} ခု ပြန်ကျင့်မယ်'),
               ),
               const SizedBox(height: 8),
             ],
