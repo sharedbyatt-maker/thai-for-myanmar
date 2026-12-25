@@ -33,8 +33,11 @@ void main() {
   });
 
   test(
-    'LessonSfx.playChime handles muted and unmuted safely in tests',
+    'LessonSfx.playChime handles muted, disabled and unmuted safely in tests',
     () async {
+      LessonSfx.enabled = false;
+      await LessonSfx.playChime(volume: 1);
+      LessonSfx.enabled = true;
       await LessonSfx.playChime(volume: 0);
       await LessonSfx.playChime(volume: double.nan);
       await LessonSfx.playChime(volume: 1);

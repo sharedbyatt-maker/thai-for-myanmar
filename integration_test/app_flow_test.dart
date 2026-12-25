@@ -10,6 +10,7 @@ import 'package:thai_for_myanmar/learning/learner_rank.dart';
 import 'package:thai_for_myanmar/screens/everyday_screen.dart';
 import 'package:thai_for_myanmar/data/phrase_repository.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
+import 'package:thai_for_myanmar/services/lesson_sfx.dart';
 import 'package:thai_for_myanmar/services/speech_service.dart';
 import 'package:thai_for_myanmar/services/thai_audio_catalog.dart';
 import 'package:thai_for_myanmar/services/thai_playback_service.dart';
@@ -21,6 +22,7 @@ void main() {
   late PhraseRepository repository;
 
   setUpAll(() async {
+    LessonSfx.enabled = false;
     repository = await PhraseRepository.load(rootBundle);
     _testCatalog = await ThaiAudioCatalog.load(rootBundle);
   });
