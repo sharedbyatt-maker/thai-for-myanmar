@@ -171,6 +171,39 @@ def configure_android_controls(manifest_text: str, gradle: Path) -> str:
     return manifest_text
 
 
+def configure_release_shrinking(gradle_text: str) -> str:
+    if "isMinifyEnabled" not in gradle_text:
+        gradle_text, changed = re.subn(
+            r'(release\s*\{[^\}]*?signingConfig\s*=\s*signingConfigs\.getByName\("(?:debug|release)"\))',
+            r'\1\n            isMinifyEnabled = true\n            isShrinkResources = true',
+            gradle_text,
+            count=1,
+            flags=re.DOTALL,
+        )
+        if changed != 1:
+            raise SystemExit(
+                "Could not locate buildTypes.release block to enable R8 shrinking."
+            )
+    else:
+        gradle_text = re.sub(
+            r'isMinifyEnabled\s*=\s*false', 'isMinifyEnabled = true', gradle_text
+        )
+        if "isShrinkResources" not in gradle_text:
+            gradle_text = re.sub(
+                r'(isMinifyEnabled\s*=\s*true)',
+                r'\1\n            isShrinkResources = true',
+                gradle_text,
+                count=1,
+            )
+        else:
+            gradle_text = re.sub(
+                r'isShrinkResources\s*=\s*false',
+                'isShrinkResources = true',
+                gradle_text,
+            )
+    return gradle_text
+
+
 def main() -> int:
     manifest = ANDROID / "app/src/main/AndroidManifest.xml"
     gradle = ANDROID / "app/build.gradle.kts"
@@ -183,6 +216,7 @@ def main() -> int:
 
     gradle_text = gradle.read_text(encoding="utf-8")
     gradle_text = gradle_text.replace(OLD_PACKAGE, APP_PACKAGE)
+    gradle_text = configure_release_shrinking(gradle_text)
     gradle.write_text(gradle_text, encoding="utf-8")
 
     manifest_text = manifest.read_text(encoding="utf-8")

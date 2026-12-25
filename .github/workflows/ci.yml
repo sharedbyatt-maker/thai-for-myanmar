@@ -98,6 +98,7 @@ jobs:
           test/daily_reminder_service_test.dart
           test/xp_boost_test.dart
           test/thai_tone_cue_test.dart
+          test/in_app_review_prompt_test.dart
           test/offline_regressions_test.dart
           test/phrase_repository_test.dart
           test/quiz_logic_test.dart
@@ -230,7 +231,7 @@ jobs:
           script: bash tool/run_android_integration.sh
 
       - name: Build release-mode Android App Bundle
-        run: flutter build appbundle --release --dart-define=ENABLE_ADS=true --dart-define=ADMOB_PRODUCTION=true
+        run: flutter build appbundle --release --obfuscate --split-debug-info=build/debug-info --dart-define=ENABLE_ADS=true --dart-define=ADMOB_PRODUCTION=true
 
       - name: Build installable Android ads review APK
         run: flutter build apk --release --dart-define=ENABLE_ADS=true --dart-define=ADMOB_PRODUCTION=true
