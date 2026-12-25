@@ -49,7 +49,8 @@ class ThaiAlphabetView extends StatefulWidget {
 }
 
 class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
-  ThaiLetterClass? _filter;
+  ThaiLetterClass? _consonantFilter;
+  ThaiLetterClass? _vowelFilter;
 
   void _openPractice(List<ThaiLetter> letters, int index) {
     unawaited(widget.playbackService.stop());
@@ -69,7 +70,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: ContentFrame(
         child: AnimatedBuilder(
           animation: widget.appState,
@@ -78,17 +79,23 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
             final done = allThaiLetters
                 .where((l) => widget.appState.isLetterPracticed(l.glyph))
                 .length;
-            final filtered = _filter == null
+            final filteredConsonants = _consonantFilter == null
                 ? thaiConsonants
                 : thaiConsonants
-                      .where((l) => l.letterClass == _filter)
+                      .where((l) => l.letterClass == _consonantFilter)
+                      .toList(growable: false);
+            final filteredVowels = _vowelFilter == null
+                ? thaiVowels
+                : thaiVowels
+                      .where((l) => l.letterClass == _vowelFilter)
                       .toList(growable: false);
             return Column(
               children: [
                 const TabBar(
                   tabs: [
-                    Tab(text: 'ဗျည်း ၄၄ လုံး (ก–ฮ)'),
-                    Tab(text: 'ဂဏန်း ၁၀ လုံး (๐–๙)'),
+                    Tab(text: 'ဗျည်း (44)'),
+                    Tab(text: 'သရ (32)'),
+                    Tab(text: 'ဂဏန်း (10)'),
                   ],
                 ),
                 Padding(
@@ -135,17 +142,101 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                               runSpacing: 6,
                               alignment: WrapAlignment.start,
                               children: [
-                                _filterChip(null, 'အားလုံး (44)'),
-                                _filterChip(ThaiLetterClass.mid, 'အလယ် (9)'),
+                                _filterChip(
+                                  null,
+                                  'အားလုံး (44)',
+                                  selected: _consonantFilter == null,
+                                  onSelected: () =>
+                                      setState(() => _consonantFilter = null),
+                                ),
+                                _filterChip(
+                                  ThaiLetterClass.mid,
+                                  'အလယ် (9)',
+                                  selected:
+                                      _consonantFilter == ThaiLetterClass.mid,
+                                  onSelected: () => setState(
+                                    () =>
+                                        _consonantFilter = ThaiLetterClass.mid,
+                                  ),
+                                ),
                                 _filterChip(
                                   ThaiLetterClass.high,
                                   'အမြင့် (11)',
+                                  selected:
+                                      _consonantFilter == ThaiLetterClass.high,
+                                  onSelected: () => setState(
+                                    () =>
+                                        _consonantFilter = ThaiLetterClass.high,
+                                  ),
                                 ),
-                                _filterChip(ThaiLetterClass.low, 'အနိမ့် (24)'),
+                                _filterChip(
+                                  ThaiLetterClass.low,
+                                  'အနိမ့် (24)',
+                                  selected:
+                                      _consonantFilter == ThaiLetterClass.low,
+                                  onSelected: () => setState(
+                                    () =>
+                                        _consonantFilter = ThaiLetterClass.low,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
-                          Expanded(child: _letterGrid(filtered)),
+                          Expanded(child: _letterGrid(filteredConsonants)),
+                        ],
+                      ),
+                      Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.start,
+                              children: [
+                                _filterChip(
+                                  null,
+                                  'အားလုံး (32)',
+                                  selected: _vowelFilter == null,
+                                  onSelected: () =>
+                                      setState(() => _vowelFilter = null),
+                                ),
+                                _filterChip(
+                                  ThaiLetterClass.vowelShort,
+                                  'အသံတို (14)',
+                                  selected:
+                                      _vowelFilter ==
+                                      ThaiLetterClass.vowelShort,
+                                  onSelected: () => setState(
+                                    () => _vowelFilter =
+                                        ThaiLetterClass.vowelShort,
+                                  ),
+                                ),
+                                _filterChip(
+                                  ThaiLetterClass.vowelLong,
+                                  'အသံရှည် (14)',
+                                  selected:
+                                      _vowelFilter == ThaiLetterClass.vowelLong,
+                                  onSelected: () => setState(
+                                    () => _vowelFilter =
+                                        ThaiLetterClass.vowelLong,
+                                  ),
+                                ),
+                                _filterChip(
+                                  ThaiLetterClass.vowelSpecial,
+                                  'အထူး (4)',
+                                  selected:
+                                      _vowelFilter ==
+                                      ThaiLetterClass.vowelSpecial,
+                                  onSelected: () => setState(
+                                    () => _vowelFilter =
+                                        ThaiLetterClass.vowelSpecial,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(child: _letterGrid(filteredVowels)),
                         ],
                       ),
                       _letterGrid(thaiNumerals),
@@ -160,8 +251,12 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
     );
   }
 
-  Widget _filterChip(ThaiLetterClass? value, String label) {
-    final selected = _filter == value;
+  Widget _filterChip(
+    ThaiLetterClass? value,
+    String label, {
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
     final color = value?.accentColor;
     return ChoiceChip(
       avatar: color == null
@@ -169,7 +264,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
           : CircleAvatar(radius: 5, backgroundColor: color),
       label: Text(label),
       selected: selected,
-      onSelected: (_) => setState(() => _filter = value),
+      onSelected: (_) => onSelected(),
     );
   }
 
@@ -228,12 +323,19 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          letter.glyph,
-                          style: const TextStyle(
-                            fontSize: 34,
-                            fontWeight: FontWeight.w700,
-                            height: 1.15,
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            letter.glyph,
+                            style: TextStyle(
+                              fontSize: letter.glyph.length >= 4
+                                  ? 24
+                                  : letter.glyph.length >= 2
+                                  ? 28
+                                  : 34,
+                              fontWeight: FontWeight.w700,
+                              height: 1.15,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 2),
@@ -290,7 +392,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
   Phrase _phraseFor(ThaiLetter letter) => Phrase(
     id: 'alpha_${letter.glyph}',
     categoryId: 'alphabet',
-    thai: letter.nameThai,
+    thai: letter.spokenThai ?? letter.nameThai,
     myanmar: letter.nameMy,
     pronunciation: letter.roman,
     english: '',
@@ -321,18 +423,26 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
               Container(
                 width: 88,
                 height: 88,
+                padding: const EdgeInsets.all(6),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: letter.letterClass.accentColor.withValues(alpha: 0.16),
                   borderRadius: BorderRadius.circular(22),
                 ),
-                child: Text(
-                  letter.glyph,
-                  style: TextStyle(
-                    fontSize: 52,
-                    fontWeight: FontWeight.w800,
-                    color: letter.letterClass.accentColor,
-                    height: 1.0,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    letter.glyph,
+                    style: TextStyle(
+                      fontSize: letter.glyph.length >= 4
+                          ? 32
+                          : letter.glyph.length >= 2
+                          ? 40
+                          : 52,
+                      fontWeight: FontWeight.w800,
+                      color: letter.letterClass.accentColor,
+                      height: 1.0,
+                    ),
                   ),
                 ),
               ),
@@ -439,6 +549,17 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                                       label: Text(letter.letterClass.labelMy),
                                       visualDensity: VisualDensity.compact,
                                     ),
+                                    if (letter.positionMy != null)
+                                      Chip(
+                                        avatar: const Icon(
+                                          Icons.place_outlined,
+                                          size: 16,
+                                        ),
+                                        label: Text(
+                                          'နေရာ: ${letter.positionMy}',
+                                        ),
+                                        visualDensity: VisualDensity.compact,
+                                      ),
                                     if (letter.obsolete)
                                       const Chip(
                                         label: Text('ယခုခေတ် မသုံးသလောက်'),
@@ -453,18 +574,26 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                                     Container(
                                       width: 72,
                                       height: 72,
+                                      padding: const EdgeInsets.all(6),
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: accent.withValues(alpha: 0.14),
                                         borderRadius: BorderRadius.circular(16),
                                       ),
-                                      child: Text(
-                                        letter.glyph,
-                                        style: TextStyle(
-                                          fontSize: 44,
-                                          fontWeight: FontWeight.w800,
-                                          color: accent,
-                                          height: 1.0,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          letter.glyph,
+                                          style: TextStyle(
+                                            fontSize: letter.glyph.length >= 4
+                                                ? 26
+                                                : letter.glyph.length >= 2
+                                                ? 32
+                                                : 44,
+                                            fontWeight: FontWeight.w800,
+                                            color: accent,
+                                            height: 1.0,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -503,6 +632,17 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
+                                if (letter.exampleThai != null &&
+                                    letter.exampleMy != null) ...[
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    'ဥပမာ: ${letter.exampleThai} · '
+                                    '${letter.exampleMy}',
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 10),
                                 ThaiPlaybackButton(
                                   phrase: _phraseFor(letter),

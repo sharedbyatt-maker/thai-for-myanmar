@@ -33,8 +33,27 @@ void main() {
     'Thai alphabet catalog has exact counts, classes, and unique glyphs',
     () {
       expect(thaiConsonants.length, 44);
+      expect(thaiVowels.length, 32);
       expect(thaiNumerals.length, 10);
-      expect(allThaiLetters.length, 54);
+      expect(allThaiLetters.length, 86);
+      expect(
+        thaiVowels
+            .where((l) => l.letterClass == ThaiLetterClass.vowelShort)
+            .length,
+        14,
+      );
+      expect(
+        thaiVowels
+            .where((l) => l.letterClass == ThaiLetterClass.vowelLong)
+            .length,
+        14,
+      );
+      expect(
+        thaiVowels
+            .where((l) => l.letterClass == ThaiLetterClass.vowelSpecial)
+            .length,
+        4,
+      );
       expect(
         allThaiLetters.map((l) => l.glyph).toSet().length,
         allThaiLetters.length,
@@ -71,7 +90,7 @@ void main() {
   );
 
   test(
-    'All 54 Thai glyphs have valid stroke paths and tracing engine checks',
+    'All 86 Thai glyphs have valid stroke paths and tracing engine checks',
     () {
       for (final letter in allThaiLetters) {
         final paths = strokesForThaiLetter(letter.glyph);
@@ -150,7 +169,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
+    expect(find.text('ရေးကျင့်ပြီး 0 / 86'), findsOneWidget);
     expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
 
     // Filter to Mid consonants (9).
@@ -245,11 +264,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ขอ ไข่'), findsOneWidget);
 
-    // Return to grid and switch to Numerals tab.
+    // Return to grid, check Vowels tab filter & detail, then Numerals tab.
     await tester.pageBack();
     await tester.pumpAndSettle();
-    expect(find.text('ရေးကျင့်ပြီး 1 / 54'), findsOneWidget);
-    await tester.tap(find.text('ဂဏန်း ၁၀ လုံး (๐–๙)'));
+    expect(find.text('ရေးကျင့်ပြီး 1 / 86'), findsOneWidget);
+
+    await tester.tap(find.text('သရ (32)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('အထူး (4)'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('alphabet-card-ไ-')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('alphabet-card-ไ-')));
+    await tester.pumpAndSettle();
+    expect(find.text('နေရာ: ဗျည်းရှေ့'), findsOneWidget);
+    expect(find.textContaining('ဥပမာ: ไป'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ဂဏန်း (10)'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-๐')), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -298,7 +331,7 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('learn-subtab-alphabet')));
       await tester.pumpAndSettle();
-      expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
+      expect(find.text('ရေးကျင့်ပြီး 0 / 86'), findsOneWidget);
       expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
@@ -328,7 +361,7 @@ void main() {
 
         await tester.tap(find.byIcon(Icons.draw_outlined));
         await tester.pumpAndSettle();
-        expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
+        expect(find.text('ရေးကျင့်ပြီး 0 / 86'), findsOneWidget);
         expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
         expect(tester.takeException(), isNull);
 
