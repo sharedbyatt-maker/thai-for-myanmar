@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thai_for_myanmar/app.dart';
+import 'package:thai_for_myanmar/data/phrase_repository.dart';
 import 'package:thai_for_myanmar/data/thai_alphabet.dart';
 import 'package:thai_for_myanmar/screens/thai_alphabet_screen.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
@@ -10,6 +13,13 @@ import 'package:thai_for_myanmar/services/thai_audio_catalog.dart';
 import 'package:thai_for_myanmar/services/thai_playback_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late PhraseRepository repo;
+
+  setUpAll(() async {
+    repo = await PhraseRepository.load(rootBundle);
+  });
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     LessonSfx.enabled = false;
@@ -142,4 +152,55 @@ void main() {
     expect(find.byKey(const ValueKey('alphabet-card-๐')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Learn screen switches cleanly between Lessons and Thai Alphabet sub-tabs',
+    (tester) async {
+      final state = AppState();
+      await state.load();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(voiceLookupWindow: Duration.zero),
+        catalog: ThaiAudioCatalog.empty(),
+      );
+      addTearDown(playback.dispose);
+
+      for (final size in [const Size(390, 844), const Size(1280, 800)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          ThaiForMyanmarApp(
+            repository: repo,
+            appState: state,
+            playbackService: playback,
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(const ValueKey('home-alphabet')), findsNothing);
+        expect(
+          find.byKey(const ValueKey('learn-subtab-lessons')),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('learn-subtab-alphabet')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('learn-subtab-alphabet')));
+        await tester.pumpAndSettle();
+        expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
+        expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        await tester.tap(find.byKey(const ValueKey('learn-subtab-lessons')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 }

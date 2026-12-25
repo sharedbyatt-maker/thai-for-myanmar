@@ -11,7 +11,7 @@ import '../widgets/content_frame.dart';
 import '../widgets/thai_playback_button.dart';
 import '../widgets/thai_writing_pad.dart';
 
-class ThaiAlphabetScreen extends StatefulWidget {
+class ThaiAlphabetScreen extends StatelessWidget {
   const ThaiAlphabetScreen({
     required this.appState,
     required this.playbackService,
@@ -22,10 +22,32 @@ class ThaiAlphabetScreen extends StatefulWidget {
   final ThaiPlaybackService playbackService;
 
   @override
-  State<ThaiAlphabetScreen> createState() => _ThaiAlphabetScreenState();
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('ထိုင်းအက္ခရာ')),
+      body: ThaiAlphabetView(
+        appState: appState,
+        playbackService: playbackService,
+      ),
+    );
+  }
 }
 
-class _ThaiAlphabetScreenState extends State<ThaiAlphabetScreen> {
+class ThaiAlphabetView extends StatefulWidget {
+  const ThaiAlphabetView({
+    required this.appState,
+    required this.playbackService,
+    super.key,
+  });
+
+  final AppState appState;
+  final ThaiPlaybackService playbackService;
+
+  @override
+  State<ThaiAlphabetView> createState() => _ThaiAlphabetViewState();
+}
+
+class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
   ThaiLetterClass? _filter;
 
   void _openPractice(List<ThaiLetter> letters, int index) {
@@ -47,98 +69,90 @@ class _ThaiAlphabetScreenState extends State<ThaiAlphabetScreen> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('ထိုင်းအက္ခရာ'),
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'ဗျည်း ၄၄ လုံး (ก–ฮ)'),
-              Tab(text: 'ဂဏန်း ၁၀ လုံး (๐–๙)'),
-            ],
-          ),
-        ),
-        body: ContentFrame(
-          child: AnimatedBuilder(
-            animation: widget.appState,
-            builder: (context, _) {
-              final total = allThaiLetters.length;
-              final done = allThaiLetters
-                  .where((l) => widget.appState.isLetterPracticed(l.glyph))
-                  .length;
-              final filtered = _filter == null
-                  ? thaiConsonants
-                  : thaiConsonants
-                        .where((l) => l.letterClass == _filter)
-                        .toList(growable: false);
-              return Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.secondaryContainer
-                            .withValues(alpha: 0.55),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.draw_outlined, size: 20),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'ရေးကျင့်ပြီး $done / $total',
-                              style: Theme.of(context).textTheme.titleSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                          ),
-                          Text(
-                            '${((done / total) * 100).round()}%',
-                            style: Theme.of(context).textTheme.labelLarge,
-                          ),
-                        ],
-                      ),
+      child: ContentFrame(
+        child: AnimatedBuilder(
+          animation: widget.appState,
+          builder: (context, _) {
+            final total = allThaiLetters.length;
+            final done = allThaiLetters
+                .where((l) => widget.appState.isLetterPracticed(l.glyph))
+                .length;
+            final filtered = _filter == null
+                ? thaiConsonants
+                : thaiConsonants
+                      .where((l) => l.letterClass == _filter)
+                      .toList(growable: false);
+            return Column(
+              children: [
+                const TabBar(
+                  tabs: [
+                    Tab(text: 'ဗျည်း ၄၄ လုံး (ก–ฮ)'),
+                    Tab(text: 'ဂဏန်း ၁၀ လုံး (๐–๙)'),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
                     ),
-                  ),
-                  Expanded(
-                    child: TabBarView(
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.secondaryContainer
+                          .withValues(alpha: 0.55),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Row(
                       children: [
-                        Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                              child: Wrap(
-                                spacing: 8,
-                                runSpacing: 6,
-                                alignment: WrapAlignment.start,
-                                children: [
-                                  _filterChip(null, 'အားလုံး (44)'),
-                                  _filterChip(ThaiLetterClass.mid, 'အလယ် (9)'),
-                                  _filterChip(
-                                    ThaiLetterClass.high,
-                                    'အမြင့် (11)',
-                                  ),
-                                  _filterChip(
-                                    ThaiLetterClass.low,
-                                    'အနိမ့် (24)',
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Expanded(child: _letterGrid(filtered)),
-                          ],
+                        const Icon(Icons.draw_outlined, size: 20),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'ရေးကျင့်ပြီး $done / $total',
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
                         ),
-                        _letterGrid(thaiNumerals),
+                        Text(
+                          '${((done / total) * 100).round()}%',
+                          style: Theme.of(context).textTheme.labelLarge,
+                        ),
                       ],
                     ),
                   ),
-                ],
-              );
-            },
-          ),
+                ),
+                Expanded(
+                  child: TabBarView(
+                    children: [
+                      Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              alignment: WrapAlignment.start,
+                              children: [
+                                _filterChip(null, 'အားလုံး (44)'),
+                                _filterChip(ThaiLetterClass.mid, 'အလယ် (9)'),
+                                _filterChip(
+                                  ThaiLetterClass.high,
+                                  'အမြင့် (11)',
+                                ),
+                                _filterChip(ThaiLetterClass.low, 'အနိမ့် (24)'),
+                              ],
+                            ),
+                          ),
+                          Expanded(child: _letterGrid(filtered)),
+                        ],
+                      ),
+                      _letterGrid(thaiNumerals),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

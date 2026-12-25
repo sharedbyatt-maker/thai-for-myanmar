@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -10,6 +12,7 @@ import '../widgets/learn_support.dart';
 import '../widgets/unit_guidebook.dart';
 import 'quiz_screen.dart';
 import 'legacy_learn_screen.dart';
+import 'thai_alphabet_screen.dart';
 
 class LearnScreen extends StatefulWidget {
   const LearnScreen({
@@ -31,6 +34,8 @@ class LearnScreen extends StatefulWidget {
 
 class _LearnScreenState extends State<LearnScreen> {
   late Future<CourseCatalog> _catalog;
+  int _subTab = 0;
+
   @override
   void initState() {
     super.initState();
@@ -40,8 +45,29 @@ class _LearnScreenState extends State<LearnScreen> {
         : CourseCatalog.load(rootBundle);
   }
 
+  void _selectSubTab(int index) {
+    if (index == _subTab) return;
+    unawaited(widget.playbackService.stop());
+    setState(() => _subTab = index);
+  }
+
   @override
-  Widget build(BuildContext context) => FutureBuilder<CourseCatalog>(
+  Widget build(BuildContext context) {
+    final body = _subTab == 1
+        ? ThaiAlphabetView(
+            appState: widget.appState,
+            playbackService: widget.playbackService,
+          )
+        : _buildLessons(context);
+    return Column(
+      children: [
+        _LearnSubTabBar(selectedIndex: _subTab, onSelected: _selectSubTab),
+        Expanded(child: body),
+      ],
+    );
+  }
+
+  Widget _buildLessons(BuildContext context) => FutureBuilder<CourseCatalog>(
     future: _catalog,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
@@ -319,4 +345,105 @@ class CourseUnitScreen extends StatelessWidget {
       },
     ),
   );
+}
+
+class _LearnSubTabBar extends StatelessWidget {
+  const _LearnSubTabBar({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
+          ),
+        ),
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: SizedBox(
+            height: 44,
+            child: Row(
+              children: [
+                _tab(
+                  context,
+                  index: 0,
+                  key: const ValueKey('learn-subtab-lessons'),
+                  label: 'သင်ခန်းစာ',
+                ),
+                _tab(
+                  context,
+                  index: 1,
+                  key: const ValueKey('learn-subtab-alphabet'),
+                  label: 'အက္ခရာ (ก–ฮ)',
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _tab(
+    BuildContext context, {
+    required int index,
+    required Key key,
+    required String label,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final active = selectedIndex == index;
+    return Expanded(
+      child: InkWell(
+        key: key,
+        onTap: () => onSelected(index),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: active
+                          ? scheme.onSurface
+                          : scheme.onSurfaceVariant,
+                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (active)
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  width: 84,
+                  height: 3,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(3),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
