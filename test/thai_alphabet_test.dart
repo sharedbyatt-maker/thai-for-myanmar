@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_for_myanmar/app.dart';
 import 'package:thai_for_myanmar/data/phrase_repository.dart';
 import 'package:thai_for_myanmar/data/thai_alphabet.dart';
+import 'package:thai_for_myanmar/data/thai_letter_strokes.dart';
+import 'package:thai_for_myanmar/learning/thai_tracing_engine.dart';
 import 'package:thai_for_myanmar/screens/thai_alphabet_screen.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
 import 'package:thai_for_myanmar/services/lesson_sfx.dart';
@@ -68,6 +70,63 @@ void main() {
     },
   );
 
+  test(
+    'All 54 Thai glyphs have valid stroke paths and tracing engine checks',
+    () {
+      for (final letter in allThaiLetters) {
+        final paths = strokesForThaiLetter(letter.glyph);
+        expect(
+          paths,
+          isNotEmpty,
+          reason: 'missing strokes for ${letter.glyph}',
+        );
+        final engine = ThaiTracingEngine(paths);
+        expect(engine.strokes, isNotEmpty, reason: 'empty ${letter.glyph}');
+        for (final stroke in engine.strokes) {
+          expect(stroke.length, greaterThan(4), reason: letter.glyph);
+          for (final pt in stroke) {
+            expect(pt.dx, inInclusiveRange(-10, 410), reason: letter.glyph);
+            expect(pt.dy, inInclusiveRange(-10, 370), reason: letter.glyph);
+          }
+        }
+      }
+
+      // Off-track start sets correction and increments misses.
+      final engine = ThaiTracingEngine(strokesForThaiLetter('ก'));
+      expect(engine.progressPercent, 0);
+      expect(engine.start(const Offset(10, 10)), isFalse);
+      expect(engine.correction, TracingCorrection.start);
+      expect(engine.misses, 1);
+
+      // Tracing along exact sampled points completes with 100%.
+      engine.clear();
+      for (final stroke in engine.strokes) {
+        expect(engine.start(stroke.first), isTrue);
+        for (var i = 1; i < stroke.length; i += 2) {
+          if (engine.done) break;
+          engine.move(stroke[i]);
+        }
+        if (!engine.done) {
+          engine.move(stroke.last);
+        }
+      }
+      expect(engine.done, isTrue);
+      expect(engine.progressPercent, 100);
+      expect(engine.stars, 3);
+
+      // Shape check passes identical model and rejects mismatched line.
+      final model = engine.strokes;
+      expect(checkShape(model, model).passed, isTrue);
+      expect(checkShape(model, model).score, greaterThanOrEqualTo(90));
+      expect(
+        checkShape(model, [
+          [const Offset(20, 20), const Offset(200, 20)],
+        ]).passed,
+        isFalse,
+      );
+    },
+  );
+
   testWidgets('alphabet screen filters, traces, persists, and steps letters', (
     tester,
   ) async {
@@ -109,34 +168,77 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('alphabet-card-ก')));
     await tester.pumpAndSettle();
     expect(find.text('กอ ไก่'), findsOneWidget);
+    expect(find.text('မျဉ်းကြောင်း 1 / 1'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.byKey(const ValueKey('alphabet-demo')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('alphabet-skill-beginner')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('alphabet-skill-intermediate')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('alphabet-skill-advanced')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('alphabet-skill-master')), findsOneWidget);
 
-    // Draw a stroke on the canvas, undo, draw again, clear, toggle guide.
+    // Start and stop the animated demo safely.
+    final demoBtn = find.byKey(const ValueKey('alphabet-demo'));
+    await tester.ensureVisible(demoBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(demoBtn);
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.tap(demoBtn);
+    await tester.pumpAndSettle();
+
+    // Switch through intermediate, advanced, and master modes.
+    await tester.tap(find.byKey(const ValueKey('alphabet-skill-intermediate')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('alphabet-skill-advanced')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('alphabet-skill-master')));
+    await tester.pumpAndSettle();
+
+    // Draw freehand on the master canvas, check shape, undo, and clear.
     final canvas = find.byKey(const ValueKey('thai-writing-canvas'));
     await tester.ensureVisible(canvas);
     await tester.pumpAndSettle();
-    await tester.drag(canvas, const Offset(40, 40));
+    await tester.drag(canvas, const Offset(60, 60));
     await tester.pump();
+    final checkBtn = find.byKey(const ValueKey('alphabet-check'));
+    await tester.ensureVisible(checkBtn);
+    await tester.pumpAndSettle();
+    await tester.tap(checkBtn);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('alphabet-undo')));
     await tester.pump();
     await tester.drag(canvas, const Offset(40, -30));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('alphabet-clear')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('alphabet-guide-toggle')));
-    await tester.pump();
 
-    // Mark ก as practiced and confirm persistence after reload.
+    // Switch back to beginner and mark ก as practiced (3 stars persisted).
+    final beginner = find.byKey(const ValueKey('alphabet-skill-beginner'));
+    await tester.ensureVisible(beginner);
+    await tester.pumpAndSettle();
+    await tester.tap(beginner);
+    await tester.pumpAndSettle();
     final mark = find.byKey(const ValueKey('alphabet-mark-practiced'));
     await tester.ensureVisible(mark);
     await tester.pumpAndSettle();
     await tester.tap(mark);
     await tester.pumpAndSettle();
     expect(state.isLetterPracticed('ก'), isTrue);
+    expect(state.letterStars('ก'), 3);
     expect(find.text('ရေးကျင့်ပြီး'), findsOneWidget);
 
     final reloaded = AppState();
     await reloaded.load();
     expect(reloaded.isLetterPracticed('ก'), isTrue);
+    expect(reloaded.letterStars('ก'), 3);
 
     // Step to next letter ข.
     await tester.tap(find.byKey(const ValueKey('alphabet-next')));

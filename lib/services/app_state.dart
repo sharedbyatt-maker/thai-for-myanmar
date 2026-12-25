@@ -23,11 +23,13 @@ class AppState extends ChangeNotifier {
   static const _issuesKey = 'thai_for_myanmar.phrase_issues.v1';
   static const _xpBoostKey = 'thai_for_myanmar.xp_boost_until.v1';
   static const _practicedLettersKey = 'thai_for_myanmar.practiced_letters.v1';
+  static const _letterStarsKey = 'thai_for_myanmar.letter_stars.v1';
 
   SharedPreferences? _preferences;
   final Set<String> _favorites = <String>{};
   final Set<String> _learned = <String>{};
   final Set<String> _practicedLetters = <String>{};
+  final Map<String, int> _letterStars = <String, int>{};
   final List<String> _recent = <String>[];
   String _themePreference = 'system';
   String _politeStyle = 'female';
@@ -44,6 +46,8 @@ class AppState extends ChangeNotifier {
   Set<String> get practicedLetters =>
       Set<String>.unmodifiable(_practicedLetters);
   bool isLetterPracticed(String glyph) => _practicedLetters.contains(glyph);
+  int letterStars(String glyph) =>
+      _letterStars[glyph] ?? (_practicedLetters.contains(glyph) ? 1 : 0);
   List<String> get recent => List<String>.unmodifiable(_recent);
   String get themePreference => _themePreference;
   String get politeStyle => _politeStyle;
@@ -101,6 +105,27 @@ class AppState extends ChangeNotifier {
       _practicedLetters
         ..clear()
         ..addAll(strings(_practicedLettersKey));
+      _letterStars.clear();
+      final rawStars = read(_letterStarsKey);
+      if (rawStars is String && rawStars.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(rawStars);
+          if (decoded is Map) {
+            for (final entry in decoded.entries) {
+              final value = entry.value;
+              if (entry.key is String &&
+                  (entry.key as String).isNotEmpty &&
+                  value is int) {
+                final clamped = value.clamp(1, 3);
+                _letterStars[entry.key as String] = clamped;
+                _practicedLetters.add(entry.key as String);
+              }
+            }
+          }
+        } catch (_) {
+          // Ignore malformed star metadata while preserving practiced glyphs.
+        }
+      }
       _recent
         ..clear()
         ..addAll(strings(_recentKey).take(12));
@@ -172,13 +197,30 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  Future<void> markLetterPracticed(String glyph) async {
+  Future<void> markLetterPracticed(String glyph, {int stars = 3}) async {
     if (glyph.isEmpty) return;
-    if (_practicedLetters.add(glyph)) {
+    final clamped = stars.clamp(1, 3);
+    final added = _practicedLetters.add(glyph);
+    final prevStars = _letterStars[glyph] ?? 0;
+    final improved = clamped > prevStars;
+    if (added) {
       await _saveStringList(
         _practicedLettersKey,
         _practicedLetters.toList()..sort(),
       );
+    }
+    if (improved) {
+      _letterStars[glyph] = clamped;
+      try {
+        await _preferences?.setString(
+          _letterStarsKey,
+          jsonEncode(_letterStars),
+        );
+      } catch (_) {
+        // Keep stars in memory even if local storage fails.
+      }
+    }
+    if (added || improved) {
       notifyListeners();
     }
   }

@@ -7,6 +7,7 @@ import '../models/phrase.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
+import '../widgets/celebration.dart';
 import '../widgets/content_frame.dart';
 import '../widgets/thai_playback_button.dart';
 import '../widgets/thai_writing_pad.dart';
@@ -184,7 +185,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
       itemCount: letters.length,
       itemBuilder: (context, index) {
         final letter = letters[index];
-        final practiced = widget.appState.isLetterPracticed(letter.glyph);
+        final stars = widget.appState.letterStars(letter.glyph);
         final color = letter.letterClass.accentColor;
         return Card(
           clipBehavior: Clip.antiAlias,
@@ -205,14 +206,20 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                     ),
                   ),
                 ),
-                if (practiced)
-                  const Positioned(
+                if (stars > 0)
+                  Positioned(
                     top: 6,
-                    right: 6,
-                    child: Icon(
-                      Icons.check_circle_rounded,
-                      color: Color(0xFF0D9488),
-                      size: 18,
+                    right: 5,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var s = 0; s < stars; s++)
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFF59E0B),
+                            size: 13,
+                          ),
+                      ],
                     ),
                   ),
                 Center(
@@ -296,6 +303,94 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     if (next < 0 || next >= widget.letters.length) return;
     unawaited(widget.playbackService.stop());
     setState(() => _index = next);
+  }
+
+  void _completeLetter(ThaiLetter letter, int stars, int? shapeScore) {
+    unawaited(widget.appState.markLetterPracticed(letter.glyph, stars: stars));
+    unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6));
+    if (!mounted) return;
+    final hasNext = _index + 1 < widget.letters.length;
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => Celebration(
+        child: AlertDialog(
+          scrollable: true,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: letter.letterClass.accentColor.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Text(
+                  letter.glyph,
+                  style: TextStyle(
+                    fontSize: 52,
+                    fontWeight: FontWeight.w800,
+                    color: letter.letterClass.accentColor,
+                    height: 1.0,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'တော်လိုက်တာ!',
+                style: Theme.of(
+                  ctx,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 3; i++)
+                    Icon(
+                      i < stars
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: const Color(0xFFF59E0B),
+                      size: 32,
+                    ),
+                ],
+              ),
+              if (shapeScore != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'ပုံစံတူညီမှု $shapeScore%',
+                  style: Theme.of(ctx).textTheme.titleSmall?.copyWith(
+                    color: const Color(0xFF14B8A6),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 8),
+              Text(
+                '${letter.nameThai} · ${letter.nameMy}',
+                textAlign: TextAlign.center,
+                style: Theme.of(ctx).textTheme.bodyMedium,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('ထပ်ရေးမယ်'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                if (hasNext) _go(1);
+              },
+              child: Text(hasNext ? 'နောက်တစ်လုံး' : 'ပြီးပါပြီ'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -425,11 +520,14 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                           glyph: letter.glyph,
                           accentColor: accent,
                           practiced: practiced,
+                          bestStars: widget.appState.letterStars(letter.glyph),
                           onDrawingChanged: (active) {
                             if (_drawing != active) {
                               setState(() => _drawing = active);
                             }
                           },
+                          onCompleted: (stars, shapeScore) =>
+                              _completeLetter(letter, stars, shapeScore),
                           onMarkPracticed: () {
                             unawaited(
                               widget.appState.markLetterPracticed(letter.glyph),
