@@ -429,7 +429,7 @@ void main() {
     },
   );
 
-  testWidgets('desktop uses six tabs and preserves the selected review mode', (
+  testWidgets('desktop sidebar adds Alphabet and preserves review mode', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(1280, 900);
@@ -449,7 +449,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(
       tester.widget<NavigationRail>(find.byType(NavigationRail)).destinations,
-      hasLength(6),
+      hasLength(7),
     );
     await tester.tap(find.byIcon(Icons.published_with_changes_rounded));
     await tester.pumpAndSettle();

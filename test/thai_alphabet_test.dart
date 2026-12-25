@@ -154,7 +154,7 @@ void main() {
   });
 
   testWidgets(
-    'Learn screen switches cleanly between Lessons and Thai Alphabet sub-tabs',
+    'Alphabet uses mobile Learn sub-tabs and desktop sidebar navigation',
     (tester) async {
       final state = AppState();
       await state.load();
@@ -164,39 +164,73 @@ void main() {
       );
       addTearDown(playback.dispose);
 
-      for (final size in [const Size(390, 844), const Size(1280, 800)]) {
+      // Mobile: 6 bottom tabs + Learn sub-tabs.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ThaiForMyanmarApp(
+          repository: repo,
+          appState: state,
+          playbackService: playback,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('home-alphabet')), findsNothing);
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+        hasLength(6),
+      );
+      expect(
+        find.byKey(const ValueKey('learn-subtab-lessons')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('learn-subtab-alphabet')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('learn-subtab-alphabet')));
+      await tester.pumpAndSettle();
+      expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
+      expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const ValueKey('learn-subtab-lessons')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Wide web/desktop: 7 sidebar items, no redundant Learn sub-tabs.
+      for (final size in [const Size(1280, 800), const Size(1000, 600)]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-
-        await tester.pumpWidget(
-          ThaiForMyanmarApp(
-            repository: repo,
-            appState: state,
-            playbackService: playback,
-          ),
-        );
         await tester.pumpAndSettle();
 
-        expect(find.byKey(const ValueKey('home-alphabet')), findsNothing);
+        expect(find.byType(NavigationBar), findsNothing);
         expect(
-          find.byKey(const ValueKey('learn-subtab-lessons')),
-          findsOneWidget,
+          tester
+              .widget<NavigationRail>(find.byType(NavigationRail))
+              .destinations,
+          hasLength(7),
         );
         expect(
           find.byKey(const ValueKey('learn-subtab-alphabet')),
-          findsOneWidget,
+          findsNothing,
         );
         expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
 
-        await tester.tap(find.byKey(const ValueKey('learn-subtab-alphabet')));
+        await tester.tap(find.byIcon(Icons.draw_outlined));
         await tester.pumpAndSettle();
         expect(find.text('ရေးကျင့်ပြီး 0 / 54'), findsOneWidget);
         expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        await tester.tap(find.byKey(const ValueKey('learn-subtab-lessons')));
+        await tester.tap(find.byIcon(Icons.menu_book_outlined));
         await tester.pumpAndSettle();
         expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
         expect(tester.takeException(), isNull);

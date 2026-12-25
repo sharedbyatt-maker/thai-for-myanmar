@@ -19,6 +19,9 @@ class LearnScreen extends StatefulWidget {
     required this.repository,
     required this.appState,
     required this.playbackService,
+    this.showSubTabs = true,
+    this.subTab,
+    this.onSubTabChanged,
     this.onSearch,
     this.onReview,
     super.key,
@@ -26,6 +29,9 @@ class LearnScreen extends StatefulWidget {
   final PhraseRepository repository;
   final AppState appState;
   final ThaiPlaybackService playbackService;
+  final bool showSubTabs;
+  final int? subTab;
+  final ValueChanged<int>? onSubTabChanged;
   final VoidCallback? onSearch;
   final VoidCallback? onReview;
   @override
@@ -46,22 +52,28 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   void _selectSubTab(int index) {
-    if (index == _subTab) return;
+    if (index == (widget.subTab ?? _subTab)) return;
     unawaited(widget.playbackService.stop());
-    setState(() => _subTab = index);
+    if (widget.onSubTabChanged != null) {
+      widget.onSubTabChanged!(index);
+    } else {
+      setState(() => _subTab = index);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final body = _subTab == 1
+    final activeTab = widget.subTab ?? _subTab;
+    final body = activeTab == 1
         ? ThaiAlphabetView(
             appState: widget.appState,
             playbackService: widget.playbackService,
           )
         : _buildLessons(context);
+    if (!widget.showSubTabs) return body;
     return Column(
       children: [
-        _LearnSubTabBar(selectedIndex: _subTab, onSelected: _selectSubTab),
+        _LearnSubTabBar(selectedIndex: activeTab, onSelected: _selectSubTab),
         Expanded(child: body),
       ],
     );

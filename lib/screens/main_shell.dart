@@ -37,6 +37,7 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _selectedIndex = 0;
+  int _learnSubTab = 0;
   bool _leagueOpen = false;
   DateTime? _lastPaused;
   StreamSubscription<Uri>? _links;
@@ -112,10 +113,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   /// The service itself enforces the milestone, once-only persistence, and
   /// silent degradation when the platform flow is unavailable.
   void _maybePromptReview() {
-    if (!mounted || _selectedIndex != 0) return;
+    if (!mounted || _selectedIndex != 0 || _learnSubTab != 0) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted ||
           _selectedIndex != 0 ||
+          _learnSubTab != 0 ||
           ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
@@ -170,6 +172,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (i == 0) _maybePromptReview();
   }
 
+  void _selectLearnSubTab(int index) {
+    if (index == _learnSubTab && _selectedIndex == 0) return;
+    unawaited(widget.playbackService.stop());
+    setState(() {
+      _selectedIndex = 0;
+      _learnSubTab = index;
+      _visitedTabs.add(0);
+    });
+    if (index == 0) _maybePromptReview();
+  }
+
   void _search() {
     unawaited(widget.playbackService.stop());
     Navigator.push(
@@ -186,11 +199,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final wide =
+        MediaQuery.sizeOf(context).width >= 1000 &&
+        MediaQuery.sizeOf(context).height >= 600 &&
+        MediaQuery.textScalerOf(context).scale(14) <= 20;
     final pages = <Widget>[
       LearnScreen(
         repository: widget.repository,
         appState: widget.appState,
         playbackService: widget.playbackService,
+        showSubTabs: !wide,
+        subTab: _learnSubTab,
+        onSubTabChanged: _selectLearnSubTab,
         onReview: () => _select(2),
       ),
       EverydayScreen(
@@ -209,7 +229,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         active: _selectedIndex == 3,
         repository: widget.repository,
         appState: widget.appState,
-        onLearn: () => _select(0),
+        onLearn: () => _selectLearnSubTab(0),
         showAds: true,
       ),
       LeagueScreen(active: _selectedIndex == 4),
@@ -219,10 +239,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         playbackService: widget.playbackService,
       ),
     ];
-    final wide =
-        MediaQuery.sizeOf(context).width >= 1000 &&
-        MediaQuery.sizeOf(context).height >= 600 &&
-        MediaQuery.textScalerOf(context).scale(14) <= 20;
+    final title = wide && _selectedIndex == 0 && _learnSubTab == 1
+        ? 'အက္ခရာ'
+        : _labels[_selectedIndex];
     final content = IndexedStack(
       index: _selectedIndex,
       children: List.generate(
@@ -262,7 +281,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   const SizedBox(width: 10),
-                  Flexible(child: Text(_labels[_selectedIndex])),
+                  Flexible(child: Text(title)),
                 ],
               ),
               actions: [
@@ -281,8 +300,18 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
             ? Row(
                 children: [
                   NavigationRail(
-                    selectedIndex: _selectedIndex,
-                    onDestinationSelected: _select,
+                    selectedIndex: _selectedIndex == 0
+                        ? _learnSubTab
+                        : _selectedIndex + 1,
+                    onDestinationSelected: (i) {
+                      if (i == 0) {
+                        _selectLearnSubTab(0);
+                      } else if (i == 1) {
+                        _selectLearnSubTab(1);
+                      } else {
+                        _select(i - 1);
+                      }
+                    },
                     leading: const Padding(
                       padding: EdgeInsets.fromLTRB(12, 12, 12, 20),
                       child: SizedBox(
@@ -308,13 +337,21 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                     minExtendedWidth: 216,
                     labelType: NavigationRailLabelType.none,
                     groupAlignment: -.7,
-                    destinations: List.generate(
-                      _labels.length,
-                      (i) => NavigationRailDestination(
-                        icon: Icon(_icons[i]),
-                        label: Text(_labels[i]),
+                    destinations: [
+                      const NavigationRailDestination(
+                        icon: Icon(Icons.menu_book_outlined),
+                        label: Text('သင်ယူ'),
                       ),
-                    ),
+                      const NavigationRailDestination(
+                        icon: Icon(Icons.draw_outlined),
+                        label: Text('အက္ခရာ'),
+                      ),
+                      for (var i = 1; i < _labels.length; i++)
+                        NavigationRailDestination(
+                          icon: Icon(_icons[i]),
+                          label: Text(_labels[i]),
+                        ),
+                    ],
                   ),
                   const VerticalDivider(width: 1),
                   Expanded(child: tabContent),
