@@ -14,6 +14,7 @@ class ThaiWritingPad extends StatefulWidget {
     required this.onCompleted,
     required this.onMarkPracticed,
     this.bestStars = 0,
+    this.maxCanvasHeight,
     this.onDrawingChanged,
     super.key,
   });
@@ -22,6 +23,7 @@ class ThaiWritingPad extends StatefulWidget {
   final Color accentColor;
   final bool practiced;
   final int bestStars;
+  final double? maxCanvasHeight;
   final void Function(int stars, int? shapeScore) onCompleted;
   final VoidCallback onMarkPracticed;
   final ValueChanged<bool>? onDrawingChanged;
@@ -259,6 +261,11 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
               onPressed: hasStrokes ? _toggleDemo : null,
               style: FilledButton.styleFrom(
                 visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 backgroundColor: const Color(0xFFF59E0B).withValues(alpha: 0.2),
                 foregroundColor: theme.brightness == Brightness.dark
                     ? const Color(0xFFFCD34D)
@@ -274,134 +281,144 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        // 4 Ka Gyi skill level chips
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          alignment: WrapAlignment.center,
+        const SizedBox(height: 8),
+        // 4 Ka Gyi skill level tabs (always 1 single row)
+        Row(
           children: [
-            for (final s in TracingSkill.values)
-              ChoiceChip(
-                key: ValueKey('alphabet-skill-${s.name}'),
-                label: Text(s.labelMy),
-                selected: _skill == s,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => _selectSkill(s),
+            for (var i = 0; i < TracingSkill.values.length; i++) ...[
+              if (i > 0) const SizedBox(width: 6),
+              Expanded(
+                child: _SkillPillButton(
+                  skill: TracingSkill.values[i],
+                  selected: _skill == TracingSkill.values[i],
+                  onTap: () => _selectSkill(TracingSkill.values[i]),
+                ),
               ),
+            ],
           ],
         ),
-        const SizedBox(height: 10),
-        // Interactive ruled tracing canvas
-        AspectRatio(
-          aspectRatio: 400 / 360,
-          child: Container(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: warningActive
-                    ? const Color(0xFFF59E0B)
-                    : scheme.outlineVariant,
-                width: warningActive ? 1.8 : 1.0,
-              ),
+        const SizedBox(height: 8),
+        // Interactive ruled tracing canvas (adaptive bounded height)
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: widget.maxCanvasHeight ?? 270,
             ),
-            clipBehavior: Clip.antiAlias,
-            child: LayoutBuilder(
-              builder: (_, box) {
-                return RawGestureDetector(
-                  gestures: {
-                    EagerGestureRecognizer:
-                        GestureRecognizerFactoryWithHandlers<
-                          EagerGestureRecognizer
-                        >(EagerGestureRecognizer.new, (_) {}),
-                  },
-                  child: Listener(
-                    key: const ValueKey('thai-writing-canvas'),
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (e) {
-                      if (_activePointer != null || _demo.isAnimating) return;
-                      _activePointer = e.pointer;
-                      widget.onDrawingChanged?.call(true);
-                      final point = _toLogical(e.localPosition, box);
-                      if (_isMaster) {
-                        _shapeResult = null;
-                        _lines.add([point]);
-                      } else {
-                        if (!_engine.start(point)) {
-                          _triggerPulse();
-                        }
-                      }
-                      setState(() {});
-                    },
-                    onPointerMove: (e) {
-                      if (_activePointer != e.pointer) return;
-                      final point = _toLogical(e.localPosition, box);
-                      if (_isMaster) {
-                        if (_lines.isNotEmpty &&
-                            (point - _lines.last.last).distance >= 0.8) {
-                          _lines.last.add(point);
+            child: AspectRatio(
+              aspectRatio: 400 / 360,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: warningActive
+                        ? const Color(0xFFF59E0B)
+                        : scheme.outlineVariant,
+                    width: warningActive ? 1.8 : 1.0,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: LayoutBuilder(
+                  builder: (_, box) {
+                    return RawGestureDetector(
+                      gestures: {
+                        EagerGestureRecognizer:
+                            GestureRecognizerFactoryWithHandlers<
+                              EagerGestureRecognizer
+                            >(EagerGestureRecognizer.new, (_) {}),
+                      },
+                      child: Listener(
+                        key: const ValueKey('thai-writing-canvas'),
+                        behavior: HitTestBehavior.opaque,
+                        onPointerDown: (e) {
+                          if (_activePointer != null || _demo.isAnimating) {
+                            return;
+                          }
+                          _activePointer = e.pointer;
+                          widget.onDrawingChanged?.call(true);
+                          final point = _toLogical(e.localPosition, box);
+                          if (_isMaster) {
+                            _shapeResult = null;
+                            _lines.add([point]);
+                          } else {
+                            if (!_engine.start(point)) {
+                              _triggerPulse();
+                            }
+                          }
                           setState(() {});
-                        }
-                      } else {
-                        final before = (_engine.stroke, _engine.previous);
-                        final accepted = _engine.move(point);
-                        if (accepted && _engine.done && !_completed) {
-                          _completed = true;
-                          _activePointer = null;
-                          widget.onDrawingChanged?.call(false);
-                          setState(() {});
-                          widget.onCompleted(_engine.stars, null);
-                          return;
-                        }
-                        if (!accepted && _engine.correction != null) {
-                          _triggerPulse();
-                        } else if (before.$1 != _engine.stroke) {
-                          _triggerPulse();
-                        }
-                        setState(() {});
-                      }
-                    },
-                    onPointerUp: _onPointerEnd,
-                    onPointerCancel: _onPointerEnd,
-                    child: RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: Listenable.merge([_pulse, _demo]),
-                        builder: (_, _) => CustomPaint(
-                          size: Size.infinite,
-                          painter: _ThaiNotebookPainter(
-                            glyph: widget.glyph,
-                            engine: _engine,
-                            skill: _skill,
-                            lines: _lines,
-                            accentColor: widget.accentColor,
-                            isDark: theme.brightness == Brightness.dark,
-                            guideColor: scheme.outlineVariant.withValues(
-                              alpha: 0.65,
+                        },
+                        onPointerMove: (e) {
+                          if (_activePointer != e.pointer) return;
+                          final point = _toLogical(e.localPosition, box);
+                          if (_isMaster) {
+                            if (_lines.isNotEmpty &&
+                                (point - _lines.last.last).distance >= 0.8) {
+                              _lines.last.add(point);
+                              setState(() {});
+                            }
+                          } else {
+                            final before = (_engine.stroke, _engine.previous);
+                            final accepted = _engine.move(point);
+                            if (accepted && _engine.done && !_completed) {
+                              _completed = true;
+                              _activePointer = null;
+                              widget.onDrawingChanged?.call(false);
+                              setState(() {});
+                              widget.onCompleted(_engine.stars, null);
+                              return;
+                            }
+                            if (!accepted && _engine.correction != null) {
+                              _triggerPulse();
+                            } else if (before.$1 != _engine.stroke) {
+                              _triggerPulse();
+                            }
+                            setState(() {});
+                          }
+                        },
+                        onPointerUp: _onPointerEnd,
+                        onPointerCancel: _onPointerEnd,
+                        child: RepaintBoundary(
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([_pulse, _demo]),
+                            builder: (_, _) => CustomPaint(
+                              size: Size.infinite,
+                              painter: _ThaiNotebookPainter(
+                                glyph: widget.glyph,
+                                engine: _engine,
+                                skill: _skill,
+                                lines: _lines,
+                                accentColor: widget.accentColor,
+                                isDark: theme.brightness == Brightness.dark,
+                                guideColor: scheme.outlineVariant.withValues(
+                                  alpha: 0.65,
+                                ),
+                                watermarkColor: scheme.onSurface.withValues(
+                                  alpha: 0.11,
+                                ),
+                                roadColor: scheme.onSurface.withValues(
+                                  alpha: 0.14,
+                                ),
+                                pulse: _pulse.value,
+                                demoProgress: _demo.isAnimating
+                                    ? _demo.value
+                                    : null,
+                                retryStroke: _shapeResult?.retryStroke,
+                              ),
                             ),
-                            watermarkColor: scheme.onSurface.withValues(
-                              alpha: 0.11,
-                            ),
-                            roadColor: scheme.onSurface.withValues(alpha: 0.14),
-                            pulse: _pulse.value,
-                            demoProgress: _demo.isAnimating
-                                ? _demo.value
-                                : null,
-                            retryStroke: _shapeResult?.retryStroke,
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                );
-              },
+                    );
+                  },
+                ),
+              ),
             ),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         // Guidance & live percentage banner
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: warningActive
                 ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
@@ -438,12 +455,12 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 5),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: (progress / 100).clamp(0.0, 1.0),
-                  minHeight: 5,
+                  minHeight: 4,
                   backgroundColor: scheme.surfaceContainerHighest,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     warningActive
@@ -455,46 +472,112 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         // Action buttons
         Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: 6,
+          runSpacing: 6,
           alignment: WrapAlignment.center,
           children: [
             OutlinedButton.icon(
               key: const ValueKey('alphabet-undo'),
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: _canUndo ? _undo : null,
-              icon: const Icon(Icons.undo_rounded, size: 18),
+              icon: const Icon(Icons.undo_rounded, size: 17),
               label: const Text('နောက်ပြန်'),
             ),
             OutlinedButton.icon(
               key: const ValueKey('alphabet-clear'),
+              style: OutlinedButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: _canClear ? _clear : null,
-              icon: const Icon(Icons.cleaning_services_outlined, size: 18),
+              icon: const Icon(Icons.cleaning_services_outlined, size: 17),
               label: const Text('ပြန်ဖျက်'),
             ),
             if (_isMaster)
               FilledButton.icon(
                 key: const ValueKey('alphabet-check'),
+                style: FilledButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
                 onPressed: _lines.isNotEmpty ? _checkMaster : null,
-                icon: const Icon(Icons.fact_check_outlined, size: 18),
+                icon: const Icon(Icons.fact_check_outlined, size: 17),
                 label: const Text('စစ်မယ်'),
               ),
             FilledButton.tonalIcon(
               key: const ValueKey('alphabet-mark-practiced'),
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
               onPressed: widget.onMarkPracticed,
               icon: Icon(
                 widget.practiced
                     ? Icons.check_circle_rounded
                     : Icons.check_rounded,
-                size: 18,
+                size: 17,
               ),
               label: Text(widget.practiced ? 'ရေးကျင့်ပြီး' : 'မှတ်ထားမယ်'),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _SkillPillButton extends StatelessWidget {
+  const _SkillPillButton({
+    required this.skill,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final TracingSkill skill;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? const Color(0xFF0D9488) : scheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+        side: BorderSide(
+          color: selected ? const Color(0xFF0D9488) : scheme.outlineVariant,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: ValueKey('alphabet-skill-${skill.name}'),
+        onTap: onTap,
+        child: SizedBox(
+          height: 34,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  skill.labelMy,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                    color: selected ? Colors.white : scheme.onSurface,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

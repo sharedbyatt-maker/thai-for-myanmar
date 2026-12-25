@@ -372,4 +372,82 @@ void main() {
       }
     },
   );
+
+  testWidgets(
+    'practice screen fits on one viewport without scrolling on mobile and '
+    'desktop',
+    (tester) async {
+      final state = AppState();
+      await state.load();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(voiceLookupWindow: Duration.zero),
+        catalog: ThaiAudioCatalog.empty(),
+      );
+      addTearDown(playback.dispose);
+
+      for (final size in [const Size(390, 844), const Size(1280, 700)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ThaiLetterPracticeScreen(
+              letters: thaiConsonants,
+              initialIndex: 0,
+              appState: state,
+              playbackService: playback,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final required = [
+          find.text('กอ ไก่'),
+          find.byKey(const ValueKey('alphabet-demo')),
+          find.byKey(const ValueKey('alphabet-skill-beginner')),
+          find.byKey(const ValueKey('alphabet-skill-intermediate')),
+          find.byKey(const ValueKey('alphabet-skill-advanced')),
+          find.byKey(const ValueKey('alphabet-skill-master')),
+          find.byKey(const ValueKey('thai-writing-canvas')),
+          find.text('0%'),
+          find.byKey(const ValueKey('alphabet-undo')),
+          find.byKey(const ValueKey('alphabet-clear')),
+          find.byKey(const ValueKey('alphabet-mark-practiced')),
+          find.byKey(const ValueKey('alphabet-prev')),
+          find.byKey(const ValueKey('alphabet-next')),
+        ];
+        for (final finder in required) {
+          expect(finder, findsOneWidget);
+          expect(
+            tester.getBottomRight(finder).dy,
+            lessThanOrEqualTo(size.height),
+            reason: '$finder clipped vertically at $size',
+          );
+        }
+
+        // All 4 skill pills stay on 1 single horizontal row.
+        final skillTop = tester
+            .getTopLeft(find.byKey(const ValueKey('alphabet-skill-beginner')))
+            .dy;
+        for (final name in ['intermediate', 'advanced', 'master']) {
+          expect(
+            tester.getTopLeft(find.byKey(ValueKey('alphabet-skill-$name'))).dy,
+            skillTop,
+          );
+        }
+
+        if (size.width >= 1000) {
+          expect(
+            tester
+                .getTopLeft(find.byKey(const ValueKey('thai-writing-canvas')))
+                .dx,
+            greaterThan(tester.getTopLeft(find.text('กอ ไก่')).dx),
+          );
+        }
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 }

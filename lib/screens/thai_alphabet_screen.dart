@@ -503,9 +503,290 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     );
   }
 
+  Widget _buildGlyphBadge(ThaiLetter letter, Color accent, double size) {
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size >= 60 ? 6 : 4),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(size >= 60 ? 16 : 12),
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          letter.glyph,
+          style: TextStyle(
+            fontSize: letter.glyph.length >= 4
+                ? size * 0.36
+                : letter.glyph.length >= 2
+                ? size * 0.46
+                : size * 0.62,
+            fontWeight: FontWeight.w800,
+            color: accent,
+            height: 1.0,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTagPill(String text, {Color? dotColor}) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (dotColor != null) ...[
+            CircleAvatar(backgroundColor: dotColor, radius: 4),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(
+                context,
+              ).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildWideInfoCard(ThaiLetter letter, Color accent) {
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Chip(
+                  avatar: CircleAvatar(backgroundColor: accent, radius: 6),
+                  label: Text(letter.letterClass.labelMy),
+                  visualDensity: VisualDensity.compact,
+                ),
+                if (letter.positionMy != null)
+                  Chip(
+                    avatar: const Icon(Icons.place_outlined, size: 16),
+                    label: Text('နေရာ: ${letter.positionMy}'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                if (letter.obsolete)
+                  const Chip(
+                    label: Text('ယခုခေတ် မသုံးသလောက်'),
+                    visualDensity: VisualDensity.compact,
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _buildGlyphBadge(letter, accent, 68),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        letter.nameThai,
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(letter.nameMy, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${letter.roman} · အသံ: ${letter.soundMy}',
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              letter.letterClass.toneNoteMy,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (letter.exampleThai != null && letter.exampleMy != null) ...[
+              const SizedBox(height: 6),
+              Text(
+                'ဥပမာ: ${letter.exampleThai} · ${letter.exampleMy}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            ThaiPlaybackButton(
+              phrase: _phraseFor(letter),
+              appState: widget.appState,
+              playbackService: widget.playbackService,
+              label: 'အသံနားထောင်မယ်',
+              compact: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCompactInfoCard(ThaiLetter letter, Color accent) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _buildGlyphBadge(letter, accent, 48),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        letter.nameThai,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      _buildTagPill(
+                        letter.letterClass.shortLabelMy,
+                        dotColor: accent,
+                      ),
+                      if (letter.positionMy != null)
+                        _buildTagPill('နေရာ: ${letter.positionMy}'),
+                      if (letter.obsolete) _buildTagPill('မသုံးသလောက်'),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${letter.nameMy} · ${letter.soundMy}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  if (letter.exampleThai != null &&
+                      letter.exampleMy != null) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      'ဥပမာ: ${letter.exampleThai} · ${letter.exampleMy}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            ThaiPlaybackButton(
+              phrase: _phraseFor(letter),
+              appState: widget.appState,
+              playbackService: widget.playbackService,
+              label: 'အသံနားထောင်မယ်',
+              compact: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavButtons({bool compact = false}) {
+    final style = compact
+        ? const ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          )
+        : null;
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            key: const ValueKey('alphabet-prev'),
+            style: style,
+            onPressed: _index > 0 ? () => _go(-1) : null,
+            icon: const Icon(Icons.chevron_left_rounded),
+            label: const Text('အရင်'),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: FilledButton.icon(
+            key: const ValueKey('alphabet-next'),
+            style: style,
+            onPressed: _index + 1 < widget.letters.length ? () => _go(1) : null,
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.chevron_right_rounded),
+            label: const Text('နောက်'),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildWritingPad(
+    ThaiLetter letter,
+    Color accent,
+    bool practiced, {
+    required double maxCanvasHeight,
+  }) {
+    return ThaiWritingPad(
+      glyph: letter.glyph,
+      accentColor: accent,
+      practiced: practiced,
+      bestStars: widget.appState.letterStars(letter.glyph),
+      maxCanvasHeight: maxCanvasHeight,
+      onDrawingChanged: (active) {
+        if (_drawing != active) {
+          setState(() => _drawing = active);
+        }
+      },
+      onCompleted: (stars, shapeScore) =>
+          _completeLetter(letter, stars, shapeScore),
+      onMarkPracticed: () {
+        unawaited(widget.appState.markLetterPracticed(letter.glyph));
+        unawaited(
+          LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final letter = _letter;
     final accent = letter.letterClass.accentColor;
     return Scaffold(
@@ -514,204 +795,108 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
           '${letter.glyph}  ·  ${_index + 1}/${widget.letters.length}',
         ),
       ),
-      body: ContentFrame(
+      body: SafeArea(
+        top: false,
         child: AnimatedBuilder(
           animation: widget.appState,
           builder: (context, _) {
             final practiced = widget.appState.isLetterPracticed(letter.glyph);
-            return Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: _drawing
-                        ? const NeverScrollableScrollPhysics()
-                        : null,
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Card(
-                          child: Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 6,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    Chip(
-                                      avatar: CircleAvatar(
-                                        backgroundColor: accent,
-                                        radius: 6,
-                                      ),
-                                      label: Text(letter.letterClass.labelMy),
-                                      visualDensity: VisualDensity.compact,
-                                    ),
-                                    if (letter.positionMy != null)
-                                      Chip(
-                                        avatar: const Icon(
-                                          Icons.place_outlined,
-                                          size: 16,
-                                        ),
-                                        label: Text(
-                                          'နေရာ: ${letter.positionMy}',
-                                        ),
-                                        visualDensity: VisualDensity.compact,
-                                      ),
-                                    if (letter.obsolete)
-                                      const Chip(
-                                        label: Text('ယခုခေတ် မသုံးသလောက်'),
-                                        visualDensity: VisualDensity.compact,
-                                      ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Container(
-                                      width: 72,
-                                      height: 72,
-                                      padding: const EdgeInsets.all(6),
-                                      alignment: Alignment.center,
-                                      decoration: BoxDecoration(
-                                        color: accent.withValues(alpha: 0.14),
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      child: FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        child: Text(
-                                          letter.glyph,
-                                          style: TextStyle(
-                                            fontSize: letter.glyph.length >= 4
-                                                ? 26
-                                                : letter.glyph.length >= 2
-                                                ? 32
-                                                : 44,
-                                            fontWeight: FontWeight.w800,
-                                            color: accent,
-                                            height: 1.0,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            letter.nameThai,
-                                            style: theme.textTheme.titleLarge
-                                                ?.copyWith(
-                                                  fontWeight: FontWeight.w700,
-                                                ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            letter.nameMy,
-                                            style: theme.textTheme.titleSmall,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            '${letter.roman} · အသံ: ${letter.soundMy}',
-                                            style: theme.textTheme.bodySmall,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  letter.letterClass.toneNoteMy,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                if (letter.exampleThai != null &&
-                                    letter.exampleMy != null) ...[
-                                  const SizedBox(height: 6),
-                                  Text(
-                                    'ဥပမာ: ${letter.exampleThai} · '
-                                    '${letter.exampleMy}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
-                                const SizedBox(height: 10),
-                                ThaiPlaybackButton(
-                                  phrase: _phraseFor(letter),
-                                  appState: widget.appState,
-                                  playbackService: widget.playbackService,
-                                  label: 'အသံနားထောင်မယ်',
-                                  compact: true,
-                                ),
-                              ],
-                            ),
-                          ),
+            return LayoutBuilder(
+              builder: (context, box) {
+                final wide = box.maxWidth >= 820 && box.maxHeight >= 520;
+                if (wide) {
+                  final canvasHeight = (box.maxHeight - 210).clamp(
+                    240.0,
+                    360.0,
+                  );
+                  return Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 960),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 24,
+                          vertical: 14,
                         ),
-                        const SizedBox(height: 16),
-                        ThaiWritingPad(
-                          glyph: letter.glyph,
-                          accentColor: accent,
-                          practiced: practiced,
-                          bestStars: widget.appState.letterStars(letter.glyph),
-                          onDrawingChanged: (active) {
-                            if (_drawing != active) {
-                              setState(() => _drawing = active);
-                            }
-                          },
-                          onCompleted: (stars, shapeScore) =>
-                              _completeLetter(letter, stars, shapeScore),
-                          onMarkPracticed: () {
-                            unawaited(
-                              widget.appState.markLetterPracticed(letter.glyph),
-                            );
-                            unawaited(
-                              LessonSfx.playChime(
-                                volume: widget.appState.audioVolume * 0.6,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            SizedBox(
+                              width: 320,
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    _buildWideInfoCard(letter, accent),
+                                    const SizedBox(height: 12),
+                                    _buildNavButtons(),
+                                  ],
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: const ValueKey('alphabet-prev'),
-                          onPressed: _index > 0 ? () => _go(-1) : null,
-                          icon: const Icon(Icons.chevron_left_rounded),
-                          label: const Text('အရင်'),
+                            ),
+                            const SizedBox(width: 24),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                physics: _drawing
+                                    ? const NeverScrollableScrollPhysics()
+                                    : null,
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: const BoxConstraints(
+                                      maxWidth: 460,
+                                    ),
+                                    child: _buildWritingPad(
+                                      letter,
+                                      accent,
+                                      practiced,
+                                      maxCanvasHeight: canvasHeight,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 12),
+                    ),
+                  );
+                }
+
+                final canvasHeight = (box.maxHeight - 355).clamp(190.0, 275.0);
+                return ContentFrame(
+                  child: Column(
+                    children: [
                       Expanded(
-                        child: FilledButton.icon(
-                          key: const ValueKey('alphabet-next'),
-                          onPressed: _index + 1 < widget.letters.length
-                              ? () => _go(1)
+                        child: SingleChildScrollView(
+                          physics: _drawing
+                              ? const NeverScrollableScrollPhysics()
                               : null,
-                          iconAlignment: IconAlignment.end,
-                          icon: const Icon(Icons.chevron_right_rounded),
-                          label: const Text('နောက်'),
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildCompactInfoCard(letter, accent),
+                              const SizedBox(height: 8),
+                              _buildWritingPad(
+                                letter,
+                                accent,
+                                practiced,
+                                maxCanvasHeight: canvasHeight,
+                              ),
+                            ],
+                          ),
                         ),
+                      ),
+                      const Divider(height: 1),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                        child: _buildNavButtons(compact: true),
                       ),
                     ],
                   ),
-                ),
-              ],
+                );
+              },
             );
           },
         ),
