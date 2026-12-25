@@ -15,6 +15,7 @@ class ThaiWritingPad extends StatefulWidget {
     required this.onMarkPracticed,
     this.bestStars = 0,
     this.maxCanvasHeight,
+    this.expandCanvas = false,
     this.onDrawingChanged,
     super.key,
   });
@@ -24,6 +25,7 @@ class ThaiWritingPad extends StatefulWidget {
   final bool practiced;
   final int bestStars;
   final double? maxCanvasHeight;
+  final bool expandCanvas;
   final void Function(int stars, int? shapeScore) onCompleted;
   final VoidCallback onMarkPracticed;
   final ValueChanged<bool>? onDrawingChanged;
@@ -188,10 +190,14 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
     setState(() {});
   }
 
-  Offset _toLogical(Offset local, BoxConstraints box) => Offset(
-    local.dx * 400 / max(box.maxWidth, 1),
-    local.dy * 360 / max(box.maxHeight, 1),
-  );
+  Offset _toLogical(Offset local, BoxConstraints box) {
+    final w = max(box.maxWidth, 1.0);
+    final h = max(box.maxHeight, 1.0);
+    final scale = min(w / 400, h / 360);
+    final offsetX = (w - 400 * scale) / 2;
+    final offsetY = (h - 360 * scale) / 2;
+    return Offset((local.dx - offsetX) / scale, (local.dy - offsetY) / scale);
+  }
 
   String get _guidanceText {
     if (_demo.isAnimating) return 'လမ်းကြောင်းအတိုင်း လိုက်ကြည့်ပါ…';
@@ -239,8 +245,110 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
         (_isMaster && _shapeResult != null && !_shapeResult!.passed);
     final progress = _progressPercent;
 
+    final gap = widget.expandCanvas ? 10.0 : 12.0;
+    final canvasBox = Container(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: warningActive
+              ? const Color(0xFFF59E0B)
+              : scheme.outlineVariant,
+          width: warningActive ? 1.8 : 1.0,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (_, box) {
+          return RawGestureDetector(
+            gestures: {
+              EagerGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                    EagerGestureRecognizer.new,
+                    (_) {},
+                  ),
+            },
+            child: Listener(
+              key: const ValueKey('thai-writing-canvas'),
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (e) {
+                if (_activePointer != null || _demo.isAnimating) {
+                  return;
+                }
+                _activePointer = e.pointer;
+                widget.onDrawingChanged?.call(true);
+                final point = _toLogical(e.localPosition, box);
+                if (_isMaster) {
+                  _shapeResult = null;
+                  _lines.add([point]);
+                } else {
+                  if (!_engine.start(point)) {
+                    _triggerPulse();
+                  }
+                }
+                setState(() {});
+              },
+              onPointerMove: (e) {
+                if (_activePointer != e.pointer) return;
+                final point = _toLogical(e.localPosition, box);
+                if (_isMaster) {
+                  if (_lines.isNotEmpty &&
+                      (point - _lines.last.last).distance >= 0.8) {
+                    _lines.last.add(point);
+                    setState(() {});
+                  }
+                } else {
+                  final before = (_engine.stroke, _engine.previous);
+                  final accepted = _engine.move(point);
+                  if (accepted && _engine.done && !_completed) {
+                    _completed = true;
+                    _activePointer = null;
+                    widget.onDrawingChanged?.call(false);
+                    setState(() {});
+                    widget.onCompleted(_engine.stars, null);
+                    return;
+                  }
+                  if (!accepted && _engine.correction != null) {
+                    _triggerPulse();
+                  } else if (before.$1 != _engine.stroke) {
+                    _triggerPulse();
+                  }
+                  setState(() {});
+                }
+              },
+              onPointerUp: _onPointerEnd,
+              onPointerCancel: _onPointerEnd,
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: Listenable.merge([_pulse, _demo]),
+                  builder: (_, _) => CustomPaint(
+                    size: Size.infinite,
+                    painter: _ThaiNotebookPainter(
+                      glyph: widget.glyph,
+                      engine: _engine,
+                      skill: _skill,
+                      lines: _lines,
+                      accentColor: widget.accentColor,
+                      isDark: theme.brightness == Brightness.dark,
+                      guideColor: scheme.outlineVariant.withValues(alpha: 0.65),
+                      watermarkColor: scheme.onSurface.withValues(alpha: 0.11),
+                      roadColor: scheme.onSurface.withValues(alpha: 0.14),
+                      pulse: _pulse.value,
+                      demoProgress: _demo.isAnimating ? _demo.value : null,
+                      retryStroke: _shapeResult?.retryStroke,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: widget.expandCanvas ? MainAxisSize.max : MainAxisSize.min,
       children: [
         // Top stroke counter + animated Demo button
         Row(
@@ -281,7 +389,7 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: gap),
         // 4 Ka Gyi skill level tabs (always 1 single row)
         Row(
           children: [
@@ -297,125 +405,20 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ],
           ],
         ),
-        const SizedBox(height: 12),
-        // Interactive ruled tracing canvas (adaptive bounded height)
-        Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: widget.maxCanvasHeight ?? 340,
-            ),
-            child: AspectRatio(
-              aspectRatio: 400 / 360,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: warningActive
-                        ? const Color(0xFFF59E0B)
-                        : scheme.outlineVariant,
-                    width: warningActive ? 1.8 : 1.0,
-                  ),
-                ),
-                clipBehavior: Clip.antiAlias,
-                child: LayoutBuilder(
-                  builder: (_, box) {
-                    return RawGestureDetector(
-                      gestures: {
-                        EagerGestureRecognizer:
-                            GestureRecognizerFactoryWithHandlers<
-                              EagerGestureRecognizer
-                            >(EagerGestureRecognizer.new, (_) {}),
-                      },
-                      child: Listener(
-                        key: const ValueKey('thai-writing-canvas'),
-                        behavior: HitTestBehavior.opaque,
-                        onPointerDown: (e) {
-                          if (_activePointer != null || _demo.isAnimating) {
-                            return;
-                          }
-                          _activePointer = e.pointer;
-                          widget.onDrawingChanged?.call(true);
-                          final point = _toLogical(e.localPosition, box);
-                          if (_isMaster) {
-                            _shapeResult = null;
-                            _lines.add([point]);
-                          } else {
-                            if (!_engine.start(point)) {
-                              _triggerPulse();
-                            }
-                          }
-                          setState(() {});
-                        },
-                        onPointerMove: (e) {
-                          if (_activePointer != e.pointer) return;
-                          final point = _toLogical(e.localPosition, box);
-                          if (_isMaster) {
-                            if (_lines.isNotEmpty &&
-                                (point - _lines.last.last).distance >= 0.8) {
-                              _lines.last.add(point);
-                              setState(() {});
-                            }
-                          } else {
-                            final before = (_engine.stroke, _engine.previous);
-                            final accepted = _engine.move(point);
-                            if (accepted && _engine.done && !_completed) {
-                              _completed = true;
-                              _activePointer = null;
-                              widget.onDrawingChanged?.call(false);
-                              setState(() {});
-                              widget.onCompleted(_engine.stars, null);
-                              return;
-                            }
-                            if (!accepted && _engine.correction != null) {
-                              _triggerPulse();
-                            } else if (before.$1 != _engine.stroke) {
-                              _triggerPulse();
-                            }
-                            setState(() {});
-                          }
-                        },
-                        onPointerUp: _onPointerEnd,
-                        onPointerCancel: _onPointerEnd,
-                        child: RepaintBoundary(
-                          child: AnimatedBuilder(
-                            animation: Listenable.merge([_pulse, _demo]),
-                            builder: (_, _) => CustomPaint(
-                              size: Size.infinite,
-                              painter: _ThaiNotebookPainter(
-                                glyph: widget.glyph,
-                                engine: _engine,
-                                skill: _skill,
-                                lines: _lines,
-                                accentColor: widget.accentColor,
-                                isDark: theme.brightness == Brightness.dark,
-                                guideColor: scheme.outlineVariant.withValues(
-                                  alpha: 0.65,
-                                ),
-                                watermarkColor: scheme.onSurface.withValues(
-                                  alpha: 0.11,
-                                ),
-                                roadColor: scheme.onSurface.withValues(
-                                  alpha: 0.14,
-                                ),
-                                pulse: _pulse.value,
-                                demoProgress: _demo.isAnimating
-                                    ? _demo.value
-                                    : null,
-                                retryStroke: _shapeResult?.retryStroke,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
+        SizedBox(height: gap),
+        // Interactive ruled tracing canvas (expanded on mobile, bounded on web)
+        if (widget.expandCanvas)
+          Expanded(child: canvasBox)
+        else
+          Center(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: widget.maxCanvasHeight ?? 340,
               ),
+              child: AspectRatio(aspectRatio: 400 / 360, child: canvasBox),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
+        SizedBox(height: gap),
         // Guidance & live percentage banner
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -674,9 +677,15 @@ class _ThaiNotebookPainter extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeJoin = StrokeJoin.round;
 
-  void _drawDashedHorizontal(Canvas canvas, double y, Paint paint) {
-    for (var x = 16.0; x < 384.0; x += 14.0) {
-      canvas.drawLine(Offset(x, y), Offset(min(x + 8.0, 384.0), y), paint);
+  void _drawDashedHorizontal(
+    Canvas canvas,
+    double startX,
+    double endX,
+    double y,
+    Paint paint,
+  ) {
+    for (var x = startX; x < endX; x += 14.0) {
+      canvas.drawLine(Offset(x, y), Offset(min(x + 8.0, endX), y), paint);
     }
   }
 
@@ -702,182 +711,204 @@ class _ThaiNotebookPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 400, size.height / 360);
+    final w = max(size.width, 1.0);
+    final h = max(size.height, 1.0);
+    final scale = min(w / 400, h / 360);
+    final offsetX = (w - 400 * scale) / 2;
+    final offsetY = (h - 360 * scale) / 2;
 
-    // Notebook lines: top (72), middle dashed (180), baseline (288).
+    // Notebook lines stretch across the full canvas card width.
     final linePaint = _strokePaint(guideColor, 1.4);
-    canvas.drawLine(const Offset(16, 72), const Offset(384, 72), linePaint);
-    _drawDashedHorizontal(canvas, 180, linePaint);
-    canvas.drawLine(const Offset(16, 288), const Offset(384, 288), linePaint);
+    final topY = offsetY + 72 * scale;
+    final midY = offsetY + 180 * scale;
+    final baseY = offsetY + 288 * scale;
+    final endX = max(16.0, w - 16.0);
+    canvas.drawLine(Offset(16, topY), Offset(endX, topY), linePaint);
+    _drawDashedHorizontal(canvas, 16, endX, midY, linePaint);
+    canvas.drawLine(Offset(16, baseY), Offset(endX, baseY), linePaint);
 
-    // Master freehand mode (no demo playing).
-    if (skill == TracingSkill.master && demoProgress == null) {
-      for (var i = 0; i < lines.length; i++) {
-        final color = i == retryStroke ? const Color(0xFFF97316) : accentColor;
-        _drawSmoothLine(canvas, lines[i], 16, color);
-      }
-      return;
-    }
-
-    final strokes = engine.strokes;
-    if (strokes.isEmpty) return;
-
-    // Guide layer by skill level.
-    if (skill == TracingSkill.beginner || demoProgress != null) {
-      for (final path in engine.paths) {
-        canvas.drawPath(path, _strokePaint(roadColor, 40));
-      }
-      final dashColor = isDark
-          ? Colors.white.withValues(alpha: 0.6)
-          : Colors.white.withValues(alpha: 0.9);
-      for (final path in engine.guides) {
-        canvas.drawPath(path, _strokePaint(dashColor, 3.6));
-      }
-    } else if (skill == TracingSkill.intermediate) {
-      final dotPaint = Paint()..color = accentColor.withValues(alpha: 0.42);
-      for (final line in strokes) {
-        for (var i = 0; i < line.length; i += 8) {
-          canvas.drawCircle(line[i], 5.5, dotPaint);
+    canvas.save();
+    canvas.translate(offsetX, offsetY);
+    canvas.scale(scale, scale);
+    try {
+      // Master freehand mode (no demo playing).
+      if (skill == TracingSkill.master && demoProgress == null) {
+        for (var i = 0; i < lines.length; i++) {
+          final color = i == retryStroke
+              ? const Color(0xFFF97316)
+              : accentColor;
+          _drawSmoothLine(canvas, lines[i], 16, color);
         }
+        return;
       }
-    } else if (skill == TracingSkill.advanced) {
-      final faint = TextPainter(
-        text: TextSpan(
-          text: glyph,
-          style: TextStyle(
-            fontSize: 230,
-            height: 1.0,
-            fontWeight: FontWeight.w500,
-            color: watermarkColor,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      faint.paint(
-        canvas,
-        Offset(200 - faint.width / 2, 180 - faint.height / 2),
-      );
-      faint.dispose();
-    }
 
-    // Ink layer (either live progress or animated demo).
-    var remaining = demoProgress == null
-        ? 0
-        : (engine.totalPoints * demoProgress!).floor();
-    Offset? demoTip;
-    for (var i = 0; i < strokes.length; i++) {
-      final pts = strokes[i];
-      int count;
-      if (demoProgress != null) {
-        count = remaining.clamp(0, pts.length);
-        remaining -= count;
-      } else {
-        count = i < engine.stroke
-            ? pts.length
-            : (i == engine.stroke && engine.previous > 0
-                  ? engine.previous + 1
-                  : 0);
-      }
-      if (count > 0) {
-        final segment = count == pts.length ? pts : pts.sublist(0, count);
-        _drawSmoothLine(
-          canvas,
-          segment,
-          20,
-          accentColor.withValues(alpha: 0.25),
-        );
-        _drawSmoothLine(canvas, segment, 13, accentColor);
-        demoTip = pts[count - 1];
-      }
-    }
+      final strokes = engine.strokes;
+      if (strokes.isEmpty) return;
 
-    // Animated demo stylus marker.
-    if (demoProgress != null) {
-      final tip = demoTip ?? strokes.first.first;
-      canvas.drawCircle(
-        tip,
-        20,
-        Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.28),
-      );
-      canvas.drawCircle(tip, 11, Paint()..color = const Color(0xFFF59E0B));
-      canvas.drawCircle(tip, 5, Paint()..color = Colors.white);
-      return;
-    }
-
-    if (engine.done) return;
-
-    // Live start / direction cursor dot (Ka Gyi style).
-    final origin = engine.cursor;
-    final currentPts = strokes[engine.stroke];
-    final ahead = engine.ahead;
-    final correcting = engine.correction != null;
-    final pulseWave = sin(pulse * pi);
-
-    if (!correcting && engine.previous == 0 && skill != TracingSkill.advanced) {
-      for (final offsetIdx in [10, 16, 22]) {
-        if (offsetIdx < currentPts.length) {
-          canvas.drawCircle(
-            currentPts[offsetIdx],
-            max(2.5, 5.2 - offsetIdx / 10),
-            Paint()..color = const Color(0xFF14B8A6).withValues(alpha: 0.55),
-          );
+      // Guide layer by skill level.
+      if (skill == TracingSkill.beginner || demoProgress != null) {
+        for (final path in engine.paths) {
+          canvas.drawPath(path, _strokePaint(roadColor, 40));
         }
-      }
-    }
-
-    if (correcting) {
-      final end = min(engine.previous + 32, currentPts.length - 1);
-      final highlight = Path()
-        ..addPolygon(currentPts.sublist(engine.previous, end + 1), false);
-      canvas.drawPath(
-        highlight,
-        _strokePaint(const Color(0xFFF59E0B).withValues(alpha: 0.55), 18),
-      );
-    }
-
-    if (skill != TracingSkill.advanced ||
-        !engine.tracing ||
-        engine.previous == 0 ||
-        correcting) {
-      final badgeColor = correcting
-          ? const Color(0xFFD97706)
-          : const Color(0xFF0D9488);
-      canvas.drawCircle(
-        origin,
-        20 + pulseWave * 7,
-        Paint()..color = badgeColor.withValues(alpha: 0.28),
-      );
-      canvas.drawCircle(origin, 16, Paint()..color = badgeColor);
-      canvas.drawCircle(origin, 16, _strokePaint(Colors.white, 2.2));
-      if (engine.previous == 0 && !correcting) {
-        final label = TextPainter(
+        final dashColor = isDark
+            ? Colors.white.withValues(alpha: 0.6)
+            : Colors.white.withValues(alpha: 0.9);
+        for (final path in engine.guides) {
+          canvas.drawPath(path, _strokePaint(dashColor, 3.6));
+        }
+      } else if (skill == TracingSkill.intermediate) {
+        final dotPaint = Paint()..color = accentColor.withValues(alpha: 0.42);
+        for (final line in strokes) {
+          for (var i = 0; i < line.length; i += 8) {
+            canvas.drawCircle(line[i], 5.5, dotPaint);
+          }
+        }
+      } else if (skill == TracingSkill.advanced) {
+        final faint = TextPainter(
           text: TextSpan(
-            text: '${engine.stroke + 1}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
+            text: glyph,
+            style: TextStyle(
+              fontSize: 230,
+              height: 1.0,
+              fontWeight: FontWeight.w500,
+              color: watermarkColor,
             ),
           ),
           textDirection: TextDirection.ltr,
         )..layout();
-        label.paint(canvas, origin - Offset(label.width / 2, label.height / 2));
-        label.dispose();
-      } else {
-        canvas.save();
-        canvas.translate(origin.dx, origin.dy);
-        canvas.rotate((ahead - origin).direction);
-        canvas.drawPath(
-          Path()
-            ..moveTo(-7, 0)
-            ..lineTo(7, 0)
-            ..moveTo(1, -6)
-            ..lineTo(7, 0)
-            ..lineTo(1, 6),
-          _strokePaint(Colors.white, 3),
+        faint.paint(
+          canvas,
+          Offset(200 - faint.width / 2, 180 - faint.height / 2),
         );
-        canvas.restore();
+        faint.dispose();
       }
+
+      // Ink layer (either live progress or animated demo).
+      var remaining = demoProgress == null
+          ? 0
+          : (engine.totalPoints * demoProgress!).floor();
+      Offset? demoTip;
+      for (var i = 0; i < strokes.length; i++) {
+        final pts = strokes[i];
+        int count;
+        if (demoProgress != null) {
+          count = remaining.clamp(0, pts.length);
+          remaining -= count;
+        } else {
+          count = i < engine.stroke
+              ? pts.length
+              : (i == engine.stroke && engine.previous > 0
+                    ? engine.previous + 1
+                    : 0);
+        }
+        if (count > 0) {
+          final segment = count == pts.length ? pts : pts.sublist(0, count);
+          _drawSmoothLine(
+            canvas,
+            segment,
+            20,
+            accentColor.withValues(alpha: 0.25),
+          );
+          _drawSmoothLine(canvas, segment, 13, accentColor);
+          demoTip = pts[count - 1];
+        }
+      }
+
+      // Animated demo stylus marker.
+      if (demoProgress != null) {
+        final tip = demoTip ?? strokes.first.first;
+        canvas.drawCircle(
+          tip,
+          20,
+          Paint()..color = const Color(0xFFF59E0B).withValues(alpha: 0.28),
+        );
+        canvas.drawCircle(tip, 11, Paint()..color = const Color(0xFFF59E0B));
+        canvas.drawCircle(tip, 5, Paint()..color = Colors.white);
+        return;
+      }
+
+      if (engine.done) return;
+
+      // Live start / direction cursor dot (Ka Gyi style).
+      final origin = engine.cursor;
+      final currentPts = strokes[engine.stroke];
+      final ahead = engine.ahead;
+      final correcting = engine.correction != null;
+      final pulseWave = sin(pulse * pi);
+
+      if (!correcting &&
+          engine.previous == 0 &&
+          skill != TracingSkill.advanced) {
+        for (final offsetIdx in [10, 16, 22]) {
+          if (offsetIdx < currentPts.length) {
+            canvas.drawCircle(
+              currentPts[offsetIdx],
+              max(2.5, 5.2 - offsetIdx / 10),
+              Paint()..color = const Color(0xFF14B8A6).withValues(alpha: 0.55),
+            );
+          }
+        }
+      }
+
+      if (correcting) {
+        final end = min(engine.previous + 32, currentPts.length - 1);
+        final highlight = Path()
+          ..addPolygon(currentPts.sublist(engine.previous, end + 1), false);
+        canvas.drawPath(
+          highlight,
+          _strokePaint(const Color(0xFFF59E0B).withValues(alpha: 0.55), 18),
+        );
+      }
+
+      if (skill != TracingSkill.advanced ||
+          !engine.tracing ||
+          engine.previous == 0 ||
+          correcting) {
+        final badgeColor = correcting
+            ? const Color(0xFFD97706)
+            : const Color(0xFF0D9488);
+        canvas.drawCircle(
+          origin,
+          20 + pulseWave * 7,
+          Paint()..color = badgeColor.withValues(alpha: 0.28),
+        );
+        canvas.drawCircle(origin, 16, Paint()..color = badgeColor);
+        canvas.drawCircle(origin, 16, _strokePaint(Colors.white, 2.2));
+        if (engine.previous == 0 && !correcting) {
+          final label = TextPainter(
+            text: TextSpan(
+              text: '${engine.stroke + 1}',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          label.paint(
+            canvas,
+            origin - Offset(label.width / 2, label.height / 2),
+          );
+          label.dispose();
+        } else {
+          canvas.save();
+          canvas.translate(origin.dx, origin.dy);
+          canvas.rotate((ahead - origin).direction);
+          canvas.drawPath(
+            Path()
+              ..moveTo(-7, 0)
+              ..lineTo(7, 0)
+              ..moveTo(1, -6)
+              ..lineTo(7, 0)
+              ..lineTo(1, 6),
+            _strokePaint(Colors.white, 3),
+          );
+          canvas.restore();
+        }
+      }
+    } finally {
+      canvas.restore();
     }
   }
 

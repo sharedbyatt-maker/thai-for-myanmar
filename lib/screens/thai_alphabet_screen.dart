@@ -651,7 +651,11 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     );
   }
 
-  Widget _buildCompactInfoCard(ThaiLetter letter, Color accent) {
+  Widget _buildCompactInfoCard(
+    ThaiLetter letter,
+    Color accent, {
+    bool showToneNote = false,
+  }) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Card(
@@ -711,6 +715,16 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
+                  ] else if (showToneNote) ...[
+                    const SizedBox(height: 1),
+                    Text(
+                      letter.letterClass.toneNoteMy,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ],
               ),
@@ -766,7 +780,8 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     ThaiLetter letter,
     Color accent,
     bool practiced, {
-    required double maxCanvasHeight,
+    double? maxCanvasHeight,
+    bool expandCanvas = false,
   }) {
     return ThaiWritingPad(
       glyph: letter.glyph,
@@ -774,6 +789,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
       practiced: practiced,
       bestStars: widget.appState.letterStars(letter.glyph),
       maxCanvasHeight: maxCanvasHeight,
+      expandCanvas: expandCanvas,
       onDrawingChanged: (active) {
         if (_drawing != active) {
           setState(() => _drawing = active);
@@ -868,48 +884,75 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                   );
                 }
 
-                final canvasHeight = (box.maxHeight - 385).clamp(210.0, 345.0);
+                final textScale =
+                    MediaQuery.textScalerOf(context).scale(14) / 14;
+                final fitInScreen = box.maxHeight >= 560 && textScale <= 1.35;
+                if (fitInScreen) {
+                  return ContentFrame(
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _buildCompactInfoCard(
+                                  letter,
+                                  accent,
+                                  showToneNote: box.maxHeight >= 660,
+                                ),
+                                const SizedBox(height: 10),
+                                Expanded(
+                                  child: _buildWritingPad(
+                                    letter,
+                                    accent,
+                                    practiced,
+                                    expandCanvas: true,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                          child: _buildNavButtons(compact: true),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                // Scrollable fallback for tiny screens or enlarged text.
                 return ContentFrame(
                   child: Column(
                     children: [
                       Expanded(
-                        child: LayoutBuilder(
-                          builder: (_, innerBox) => SingleChildScrollView(
-                            physics: _drawing
-                                ? const NeverScrollableScrollPhysics()
-                                : null,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 12,
-                            ),
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                minHeight: (innerBox.maxHeight - 24).clamp(
-                                  0.0,
-                                  double.infinity,
-                                ),
+                        child: SingleChildScrollView(
+                          physics: _drawing
+                              ? const NeverScrollableScrollPhysics()
+                              : null,
+                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              _buildCompactInfoCard(letter, accent),
+                              const SizedBox(height: 10),
+                              _buildWritingPad(
+                                letter,
+                                accent,
+                                practiced,
+                                maxCanvasHeight: 230,
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  _buildCompactInfoCard(letter, accent),
-                                  const SizedBox(height: 12),
-                                  _buildWritingPad(
-                                    letter,
-                                    accent,
-                                    practiced,
-                                    maxCanvasHeight: canvasHeight,
-                                  ),
-                                ],
-                              ),
-                            ),
+                            ],
                           ),
                         ),
                       ),
                       const Divider(height: 1),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
                         child: _buildNavButtons(compact: true),
                       ),
                     ],

@@ -385,7 +385,11 @@ void main() {
       );
       addTearDown(playback.dispose);
 
-      for (final size in [const Size(390, 844), const Size(1280, 700)]) {
+      for (final size in [
+        const Size(360, 740),
+        const Size(412, 915),
+        const Size(1280, 700),
+      ]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.resetPhysicalSize);
@@ -445,9 +449,47 @@ void main() {
                 .dx,
             greaterThan(tester.getTopLeft(find.text('กอ ไก่')).dx),
           );
+        } else {
+          // Top info card anchored near AppBar (no top void).
+          expect(tester.getTopLeft(find.text('กอ ไก่')).dy, lessThan(110));
+          // Action buttons sit right above the bottom nav bar (no bottom void).
+          final gapAboveNav =
+              tester
+                  .getTopLeft(find.byKey(const ValueKey('alphabet-prev')))
+                  .dy -
+              tester
+                  .getBottomRight(find.byKey(const ValueKey('alphabet-undo')))
+                  .dy;
+          expect(gapAboveNav, lessThan(40));
+          if (size.height >= 900) {
+            expect(
+              tester
+                  .getSize(find.byKey(const ValueKey('thai-writing-canvas')))
+                  .height,
+              greaterThanOrEqualTo(340),
+            );
+          }
         }
         expect(tester.takeException(), isNull);
       }
+
+      // Tiny phone + 2x text falls back to scrolling safely without overflow.
+      tester.view.physicalSize = const Size(320, 560);
+      tester.view.devicePixelRatio = 1;
+      tester.view.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ThaiLetterPracticeScreen(
+            letters: thaiConsonants,
+            initialIndex: 0,
+            appState: state,
+            playbackService: playback,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     },
   );
 }
