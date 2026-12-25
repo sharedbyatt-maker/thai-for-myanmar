@@ -11,11 +11,9 @@ class LessonSfx {
     final clamped = volume.clamp(0.0, 1.0);
     try {
       final player = _player ??= AudioPlayer();
-      await player.setVolume(clamped).timeout(const Duration(seconds: 2));
-      await player.stop().timeout(const Duration(seconds: 2));
-      await player
-          .play(AssetSource('sfx/chime.wav'))
-          .timeout(const Duration(seconds: 2));
+      await player.setVolume(clamped);
+      await player.stop();
+      await player.play(AssetSource('sfx/chime.wav'));
     } catch (_) {
       // Ignore missing audio channels in tests or browser autoplay blocks.
     } finally {
