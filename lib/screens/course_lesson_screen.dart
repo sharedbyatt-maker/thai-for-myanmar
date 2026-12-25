@@ -13,7 +13,9 @@ import '../widgets/playful_components.dart';
 import '../learning/review_card.dart';
 import '../services/ad_slot.dart';
 import '../services/app_state.dart';
+import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
+import '../widgets/celebration.dart';
 import '../widgets/lesson_preview.dart';
 import '../widgets/bonus_practice.dart';
 
@@ -311,6 +313,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       );
     }
     unawaited(widget.appState.saveCourse());
+    if (correct) {
+      unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume * .45));
+    }
     setState(() {
       _answered = true;
       _correct = correct;
@@ -354,6 +359,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       }
       if (mounted) {
         preloadLessonAds();
+        unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume));
         setState(() {
           _finished = true;
           _moving = false;
@@ -1273,112 +1279,118 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     );
   }
 
-  Widget _summary() => Column(
-    children: [
-      Expanded(
-        child: ListView(
-          key: const ValueKey('course-summary-scroll'),
-          padding: const EdgeInsets.all(24),
-          children: [
-            const Center(
-              child: CourseMascot(pose: CourseMascotPose.celebrate, size: 96),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'ဒီ lesson လေ့ကျင့်ပြီးပါပြီ',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 16),
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: .9, end: 1),
-              duration: Duration(
-                milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 240,
-              ),
-              builder: (context, scale, child) =>
-                  Transform.scale(scale: scale, child: child),
-              child: Text(
-                '+$_earnedXp XP',
-                key: const ValueKey('course-earned-xp'),
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            if (_earnedXp == 0)
-              const Text(
-                'ဒီသင်ခန်းစာရဲ့ XP ကို ရရှိပြီးသားပါ။',
-                textAlign: TextAlign.center,
-              ),
-            const SizedBox(height: 16),
-            _completionDetails(),
-            if (_missedLines.isNotEmpty) ...[
-              FilledButton.tonalIcon(
-                key: const ValueKey('course-mistake-review'),
-                onPressed: _showMistakeReview,
-                icon: const Icon(Icons.replay_rounded),
-                label: Text('မှားခဲ့တာ ${_missedLines.length} ခု ပြန်ကျင့်မယ်'),
-              ),
-              const SizedBox(height: 8),
-            ],
-            if (_bonusLines.length >= 2)
-              AdBonusButton(onReward: _showBonusPractice),
-            if (widget.appState.isXpBoostActive()) ...[
-              const SizedBox(height: 8),
-              Chip(
-                avatar: const Icon(Icons.bolt_rounded, size: 18),
-                label: Text(
-                  'XP ၂ ဆ ဖွင့်ထားပါတယ် (${widget.appState.xpBoostRemaining().inMinutes + 1} မိနစ်ကျန်)',
-                ),
-              ),
-            ] else ...[
-              const SizedBox(height: 8),
-              AdBonusButton(
-                icon: Icons.bolt_rounded,
-                label: 'ကြော်ငြာကြည့်ပြီး ၁၅ မိနစ် XP ၂ ဆ ယူမယ်',
-                onReward: () async {
-                  await widget.appState.activateXpBoost();
-                  if (mounted) setState(() {});
-                },
-              ),
-            ],
-            const SizedBox(height: 12),
-            const Text(
-              'လေ့ကျင့်မှုကို သိမ်းထားပါတယ်။ အသံမစုံသေးတဲ့အပိုင်းတွေရဲ့ နားထောင်စစ်ဆေးမှုကို နောက်မှ ပြန်လုပ်နိုင်ပါတယ်။ စကားပြောကျွမ်းကျင်မှု အတည်ပြုချက် မဟုတ်ပါ။',
-            ),
-          ],
-        ),
-      ),
-      Padding(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-        child: SizedBox(
-          width: double.infinity,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
+  Widget _summary() => Celebration(
+    child: Column(
+      children: [
+        Expanded(
+          child: ListView(
+            key: const ValueKey('course-summary-scroll'),
+            padding: const EdgeInsets.all(24),
             children: [
-              if (_nextTarget != null) ...[
-                Builder(
-                  builder: (anchor) => FilledButton.icon(
-                    key: const ValueKey('course-next-lesson'),
-                    onPressed: () => _continueLesson(anchor),
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                    label: const Text('နောက်သင်ခန်းစာ ဆက်မယ်'),
+              const Center(
+                child: CourseMascot(pose: CourseMascotPose.celebrate, size: 96),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'ဒီ lesson လေ့ကျင့်ပြီးပါပြီ',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 16),
+              TweenAnimationBuilder<double>(
+                tween: Tween(begin: .9, end: 1),
+                duration: Duration(
+                  milliseconds: MediaQuery.disableAnimationsOf(context)
+                      ? 0
+                      : 240,
+                ),
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: Text(
+                  '+$_earnedXp XP',
+                  key: const ValueKey('course-earned-xp'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 12),
+              ),
+              if (_earnedXp == 0)
+                const Text(
+                  'ဒီသင်ခန်းစာရဲ့ XP ကို ရရှိပြီးသားပါ။',
+                  textAlign: TextAlign.center,
+                ),
+              const SizedBox(height: 16),
+              _completionDetails(),
+              if (_missedLines.isNotEmpty) ...[
+                FilledButton.tonalIcon(
+                  key: const ValueKey('course-mistake-review'),
+                  onPressed: _showMistakeReview,
+                  icon: const Icon(Icons.replay_rounded),
+                  label: Text(
+                    'မှားခဲ့တာ ${_missedLines.length} ခု ပြန်ကျင့်မယ်',
+                  ),
+                ),
+                const SizedBox(height: 8),
               ],
-              OutlinedButton(
-                key: const ValueKey('course-done'),
-                onPressed: () => Navigator.pop(context),
-                child: const Text('လမ်းကြောင်းကို ပြန်သွားမယ်'),
+              if (_bonusLines.length >= 2)
+                AdBonusButton(onReward: _showBonusPractice),
+              if (widget.appState.isXpBoostActive()) ...[
+                const SizedBox(height: 8),
+                Chip(
+                  avatar: const Icon(Icons.bolt_rounded, size: 18),
+                  label: Text(
+                    'XP ၂ ဆ ဖွင့်ထားပါတယ် (${widget.appState.xpBoostRemaining().inMinutes + 1} မိနစ်ကျန်)',
+                  ),
+                ),
+              ] else ...[
+                const SizedBox(height: 8),
+                AdBonusButton(
+                  icon: Icons.bolt_rounded,
+                  label: 'ကြော်ငြာကြည့်ပြီး ၁၅ မိနစ် XP ၂ ဆ ယူမယ်',
+                  onReward: () async {
+                    await widget.appState.activateXpBoost();
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ],
+              const SizedBox(height: 12),
+              const Text(
+                'လေ့ကျင့်မှုကို သိမ်းထားပါတယ်။ အသံမစုံသေးတဲ့အပိုင်းတွေရဲ့ နားထောင်စစ်ဆေးမှုကို နောက်မှ ပြန်လုပ်နိုင်ပါတယ်။ စကားပြောကျွမ်းကျင်မှု အတည်ပြုချက် မဟုတ်ပါ။',
               ),
             ],
           ),
         ),
-      ),
-    ],
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+          child: SizedBox(
+            width: double.infinity,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_nextTarget != null) ...[
+                  Builder(
+                    builder: (anchor) => FilledButton.icon(
+                      key: const ValueKey('course-next-lesson'),
+                      onPressed: () => _continueLesson(anchor),
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: const Text('နောက်သင်ခန်းစာ ဆက်မယ်'),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                OutlinedButton(
+                  key: const ValueKey('course-done'),
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text('လမ်းကြောင်းကို ပြန်သွားမယ်'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    ),
   );
 }
