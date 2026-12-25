@@ -281,12 +281,12 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         // 4 Ka Gyi skill level tabs (always 1 single row)
         Row(
           children: [
             for (var i = 0; i < TracingSkill.values.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
+              if (i > 0) const SizedBox(width: 8),
               Expanded(
                 child: _SkillPillButton(
                   skill: TracingSkill.values[i],
@@ -297,19 +297,19 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ],
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         // Interactive ruled tracing canvas (adaptive bounded height)
         Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxHeight: widget.maxCanvasHeight ?? 270,
+              maxHeight: widget.maxCanvasHeight ?? 340,
             ),
             child: AspectRatio(
               aspectRatio: 400 / 360,
               child: Container(
                 decoration: BoxDecoration(
                   color: scheme.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(18),
                   border: Border.all(
                     color: warningActive
                         ? const Color(0xFFF59E0B)
@@ -415,10 +415,10 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         // Guidance & live percentage banner
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: warningActive
                 ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
@@ -455,12 +455,12 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
                   ),
                 ],
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: 6),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: LinearProgressIndicator(
                   value: (progress / 100).clamp(0.0, 1.0),
-                  minHeight: 4,
+                  minHeight: 5,
                   backgroundColor: scheme.surfaceContainerHighest,
                   valueColor: AlwaysStoppedAnimation<Color>(
                     warningActive
@@ -472,65 +472,121 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        // Action buttons
-        Wrap(
-          spacing: 6,
-          runSpacing: 6,
-          alignment: WrapAlignment.center,
+        const SizedBox(height: 12),
+        // Action buttons (full-width flush row matching canvas edges)
+        Row(
           children: [
-            OutlinedButton.icon(
-              key: const ValueKey('alphabet-undo'),
-              style: OutlinedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            Expanded(
+              child: _buildActionButton(
+                key: const ValueKey('alphabet-undo'),
+                icon: Icons.undo_rounded,
+                label: 'နောက်ပြန်',
+                onPressed: _canUndo ? _undo : null,
+                kind: _ActionKind.outlined,
               ),
-              onPressed: _canUndo ? _undo : null,
-              icon: const Icon(Icons.undo_rounded, size: 17),
-              label: const Text('နောက်ပြန်'),
             ),
-            OutlinedButton.icon(
-              key: const ValueKey('alphabet-clear'),
-              style: OutlinedButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildActionButton(
+                key: const ValueKey('alphabet-clear'),
+                icon: Icons.cleaning_services_outlined,
+                label: 'ပြန်ဖျက်',
+                onPressed: _canClear ? _clear : null,
+                kind: _ActionKind.outlined,
               ),
-              onPressed: _canClear ? _clear : null,
-              icon: const Icon(Icons.cleaning_services_outlined, size: 17),
-              label: const Text('ပြန်ဖျက်'),
             ),
-            if (_isMaster)
-              FilledButton.icon(
-                key: const ValueKey('alphabet-check'),
-                style: FilledButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            if (_isMaster) ...[
+              const SizedBox(width: 8),
+              Expanded(
+                child: _buildActionButton(
+                  key: const ValueKey('alphabet-check'),
+                  icon: Icons.fact_check_outlined,
+                  label: 'စစ်မယ်',
+                  onPressed: _lines.isNotEmpty ? _checkMaster : null,
+                  kind: _ActionKind.filled,
                 ),
-                onPressed: _lines.isNotEmpty ? _checkMaster : null,
-                icon: const Icon(Icons.fact_check_outlined, size: 17),
-                label: const Text('စစ်မယ်'),
               ),
-            FilledButton.tonalIcon(
-              key: const ValueKey('alphabet-mark-practiced'),
-              style: FilledButton.styleFrom(
-                visualDensity: VisualDensity.compact,
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              onPressed: widget.onMarkPracticed,
-              icon: Icon(
-                widget.practiced
+            ],
+            const SizedBox(width: 8),
+            Expanded(
+              child: _buildActionButton(
+                key: const ValueKey('alphabet-mark-practiced'),
+                icon: widget.practiced
                     ? Icons.check_circle_rounded
                     : Icons.check_rounded,
-                size: 17,
+                label: widget.practiced ? 'ရေးကျင့်ပြီး' : 'မှတ်ထားမယ်',
+                onPressed: widget.onMarkPracticed,
+                kind: _ActionKind.tonal,
               ),
-              label: Text(widget.practiced ? 'ရေးကျင့်ပြီး' : 'မှတ်ထားမယ်'),
             ),
           ],
         ),
       ],
     );
   }
+
+  Widget _buildActionButton({
+    required Key key,
+    required IconData icon,
+    required String label,
+    required VoidCallback? onPressed,
+    required _ActionKind kind,
+  }) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+    const padding = EdgeInsets.symmetric(horizontal: 6);
+    const minSize = Size(0, 40);
+    final child = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 17),
+          const SizedBox(width: 4),
+          Text(label, maxLines: 1),
+        ],
+      ),
+    );
+    return switch (kind) {
+      _ActionKind.outlined => OutlinedButton(
+        key: key,
+        style: OutlinedButton.styleFrom(
+          shape: shape,
+          padding: padding,
+          minimumSize: minSize,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        onPressed: onPressed,
+        child: child,
+      ),
+      _ActionKind.filled => FilledButton(
+        key: key,
+        style: FilledButton.styleFrom(
+          shape: shape,
+          padding: padding,
+          minimumSize: minSize,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        onPressed: onPressed,
+        child: child,
+      ),
+      _ActionKind.tonal => FilledButton.tonal(
+        key: key,
+        style: FilledButton.styleFrom(
+          shape: shape,
+          padding: padding,
+          minimumSize: minSize,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        onPressed: onPressed,
+        child: child,
+      ),
+    };
+  }
 }
+
+enum _ActionKind { outlined, filled, tonal }
 
 class _SkillPillButton extends StatelessWidget {
   const _SkillPillButton({
@@ -549,7 +605,7 @@ class _SkillPillButton extends StatelessWidget {
     return Material(
       color: selected ? const Color(0xFF0D9488) : scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         side: BorderSide(
           color: selected ? const Color(0xFF0D9488) : scheme.outlineVariant,
         ),
@@ -559,10 +615,10 @@ class _SkillPillButton extends StatelessWidget {
         key: ValueKey('alphabet-skill-${skill.name}'),
         onTap: onTap,
         child: SizedBox(
-          height: 34,
+          height: 38,
           child: Center(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(

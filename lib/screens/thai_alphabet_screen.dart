@@ -653,14 +653,19 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
 
   Widget _buildCompactInfoCard(ThaiLetter letter, Color accent) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return Card(
       margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            _buildGlyphBadge(letter, accent, 48),
+            _buildGlyphBadge(letter, accent, 52),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -805,7 +810,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
               builder: (context, box) {
                 final wide = box.maxWidth >= 820 && box.maxHeight >= 520;
                 if (wide) {
-                  final canvasHeight = (box.maxHeight - 210).clamp(
+                  final canvasHeight = (box.maxHeight - 235).clamp(
                     240.0,
                     360.0,
                   );
@@ -863,34 +868,48 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                   );
                 }
 
-                final canvasHeight = (box.maxHeight - 355).clamp(190.0, 275.0);
+                final canvasHeight = (box.maxHeight - 385).clamp(210.0, 345.0);
                 return ContentFrame(
                   child: Column(
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          physics: _drawing
-                              ? const NeverScrollableScrollPhysics()
-                              : null,
-                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _buildCompactInfoCard(letter, accent),
-                              const SizedBox(height: 8),
-                              _buildWritingPad(
-                                letter,
-                                accent,
-                                practiced,
-                                maxCanvasHeight: canvasHeight,
+                        child: LayoutBuilder(
+                          builder: (_, innerBox) => SingleChildScrollView(
+                            physics: _drawing
+                                ? const NeverScrollableScrollPhysics()
+                                : null,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: (innerBox.maxHeight - 24).clamp(
+                                  0.0,
+                                  double.infinity,
+                                ),
                               ),
-                            ],
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildCompactInfoCard(letter, accent),
+                                  const SizedBox(height: 12),
+                                  _buildWritingPad(
+                                    letter,
+                                    accent,
+                                    practiced,
+                                    maxCanvasHeight: canvasHeight,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
                         ),
                       ),
                       const Divider(height: 1),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
+                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
                         child: _buildNavButtons(compact: true),
                       ),
                     ],
