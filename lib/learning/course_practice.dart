@@ -1,5 +1,6 @@
 import 'connected_practice.dart';
 import 'course_catalog.dart';
+import 'course_teaching_tips.dart';
 import 'unit_one_practice.dart';
 
 /// Guided practice over the authored course, retaining released step bookmarks.
@@ -16,7 +17,9 @@ class CoursePractice {
       return UnitOnePractice.teachingTip(lineId);
     }
     if (!enabled(unit)) return '';
-    return _lineTeachingTip(lineId) ?? unit.tips;
+    return _lineTeachingTip(lineId) ??
+        courseLineTeachingTip(lineId) ??
+        unit.tips;
   }
 
   static String? _lineTeachingTip(String id) => switch (id) {

@@ -7,6 +7,7 @@ import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/course_learning_path.dart';
 import '../widgets/learn_support.dart';
+import '../widgets/unit_guidebook.dart';
 import 'quiz_screen.dart';
 import 'legacy_learn_screen.dart';
 
@@ -177,7 +178,23 @@ class CourseUnitScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(unit.title)),
+    appBar: AppBar(
+      title: Text(unit.title),
+      actions: [
+        TextButton.icon(
+          key: const ValueKey('unit-guidebook-button'),
+          onPressed: () => showUnitGuidebookSheet(
+            context: context,
+            course: course,
+            unit: unit,
+            appState: appState,
+            playbackService: playbackService,
+          ),
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('အနှစ်ချုပ်'),
+        ),
+      ],
+    ),
     body: AnimatedBuilder(
       animation: appState,
       builder: (context, _) {
@@ -200,11 +217,19 @@ class CourseUnitScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 ExpansionTile(
                   title: const Text('ဒီ unit အတွက် လမ်းညွှန်'),
+                  subtitle: Text(
+                    'အဓိက ဝါကျ ${unit.models.length} ကြောင်းနဲ့ အသံထွက်',
+                  ),
                   tilePadding: EdgeInsets.zero,
                   children: [
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(unit.tips),
+                      child: UnitGuidebookContent(
+                        course: course,
+                        unit: unit,
+                        appState: appState,
+                        playbackService: playbackService,
+                      ),
                     ),
                   ],
                 ),

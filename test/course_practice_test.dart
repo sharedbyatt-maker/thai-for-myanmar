@@ -88,8 +88,8 @@ void main() {
     },
   );
 
-  test('Units 2–5 provide distinct line-specific teaching tips', () {
-    for (final unit in course.units.skip(1).take(4)) {
+  test('Units 1–26 provide line-specific teaching tips for all models', () {
+    for (final unit in course.units) {
       final tips = <String>{};
       for (final lineId in unit.models) {
         final tip = CoursePractice.teachingTip(unit, lineId);
@@ -97,7 +97,9 @@ void main() {
         expect(tip, isNot(unit.tips), reason: lineId);
         tips.add(tip);
       }
-      expect(tips.length, unit.models.length, reason: unit.id);
+      if (unit.id != 'u01') {
+        expect(tips.length, unit.models.length, reason: unit.id);
+      }
     }
   });
 
