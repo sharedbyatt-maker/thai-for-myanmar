@@ -22,10 +22,12 @@ class AppState extends ChangeNotifier {
   static const _volumeKey = 'thai_for_myanmar.audio_volume.v1';
   static const _issuesKey = 'thai_for_myanmar.phrase_issues.v1';
   static const _xpBoostKey = 'thai_for_myanmar.xp_boost_until.v1';
+  static const _practicedLettersKey = 'thai_for_myanmar.practiced_letters.v1';
 
   SharedPreferences? _preferences;
   final Set<String> _favorites = <String>{};
   final Set<String> _learned = <String>{};
+  final Set<String> _practicedLetters = <String>{};
   final List<String> _recent = <String>[];
   String _themePreference = 'system';
   String _politeStyle = 'female';
@@ -39,6 +41,9 @@ class AppState extends ChangeNotifier {
 
   Set<String> get favorites => Set<String>.unmodifiable(_favorites);
   Set<String> get learned => Set<String>.unmodifiable(_learned);
+  Set<String> get practicedLetters =>
+      Set<String>.unmodifiable(_practicedLetters);
+  bool isLetterPracticed(String glyph) => _practicedLetters.contains(glyph);
   List<String> get recent => List<String>.unmodifiable(_recent);
   String get themePreference => _themePreference;
   String get politeStyle => _politeStyle;
@@ -93,6 +98,9 @@ class AppState extends ChangeNotifier {
       _learned
         ..clear()
         ..addAll(strings(_learnedKey));
+      _practicedLetters
+        ..clear()
+        ..addAll(strings(_practicedLettersKey));
       _recent
         ..clear()
         ..addAll(strings(_recentKey).take(12));
@@ -160,6 +168,17 @@ class AppState extends ChangeNotifier {
   Future<void> markLearned(String phraseId) async {
     if (_learned.add(phraseId)) {
       await _saveStringList(_learnedKey, _learned.toList()..sort());
+      notifyListeners();
+    }
+  }
+
+  Future<void> markLetterPracticed(String glyph) async {
+    if (glyph.isEmpty) return;
+    if (_practicedLetters.add(glyph)) {
+      await _saveStringList(
+        _practicedLettersKey,
+        _practicedLetters.toList()..sort(),
+      );
       notifyListeners();
     }
   }

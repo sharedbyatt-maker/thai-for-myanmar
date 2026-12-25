@@ -20,6 +20,7 @@ import 'everyday_screen.dart';
 import 'profile_screen.dart';
 import 'quiz_screen.dart';
 import 'search_screen.dart';
+import 'thai_alphabet_screen.dart';
 
 class MainShell extends StatefulWidget {
   const MainShell({
@@ -184,6 +185,19 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     );
   }
 
+  void _openAlphabet() {
+    unawaited(widget.playbackService.stop());
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ThaiAlphabetScreen(
+          appState: widget.appState,
+          playbackService: widget.playbackService,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = <Widget>[
@@ -266,6 +280,12 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                 ],
               ),
               actions: [
+                IconButton(
+                  key: const ValueKey('home-alphabet'),
+                  tooltip: 'ထိုင်းအက္ခရာ (ก–ฮ)',
+                  onPressed: _openAlphabet,
+                  icon: const Icon(Icons.draw_outlined),
+                ),
                 IconButton(
                   key: const ValueKey('home-search'),
                   tooltip: 'စကားစုရှာရန်',
