@@ -15,6 +15,10 @@ abstract interface class ThaiAudioVolumeControl {
   Future<void> setVolume(double volume);
 }
 
+abstract interface class ThaiAudioPreloader {
+  Future<void> preload(String assetPath);
+}
+
 abstract interface class ThaiAudioAssetPlayer {
   Future<void> play(
     String assetPath, {
@@ -43,6 +47,9 @@ class ThaiPlaybackService extends ChangeNotifier {
   ThaiPlaybackState _state = ThaiPlaybackState.idle;
   String? _activePhraseId;
   String? _activeStyle;
+  double? _activeSpeed;
+  double? _appliedVolume;
+  bool _speechActive = false;
   int _requestId = 0;
   bool _disposed = false;
 
@@ -54,20 +61,42 @@ class ThaiPlaybackService extends ChangeNotifier {
     if (!volume.isFinite) return;
     final bounded = volume.clamp(0.0, 1.0);
     _speechService.volume = bounded;
+    if (_appliedVolume == bounded) return;
     if (_assetPlayer case final ThaiAudioVolumeControl player) {
       try {
         await player.setVolume(bounded).timeout(const Duration(seconds: 2));
+        _appliedVolume = bounded;
       } catch (_) {
         // Volume support is optional; normal playback still works.
       }
     }
   }
 
-  bool isActiveFor(String phraseId, String politeStyle) =>
+  Future<void> preload(Phrase phrase, String politeStyle) async {
+    if (_disposed ||
+        _state == ThaiPlaybackState.loading ||
+        _state == ThaiPlaybackState.playing) {
+      return;
+    }
+    final entry = _catalog.match(phrase, politeStyle);
+    if (entry == null) return;
+    if (_assetPlayer case final ThaiAudioPreloader preloader) {
+      try {
+        await preloader
+            .preload(entry.assetPath)
+            .timeout(const Duration(seconds: 4));
+      } catch (_) {
+        // Preloading is strictly best-effort and must never surface errors.
+      }
+    }
+  }
+
+  bool isActiveFor(String phraseId, String politeStyle, {double? speed}) =>
       (_state == ThaiPlaybackState.loading ||
           _state == ThaiPlaybackState.playing) &&
       _activePhraseId == phraseId &&
-      _activeStyle == politeStyle;
+      _activeStyle == politeStyle &&
+      (speed == null || _activeSpeed == speed);
 
   Future<ThaiPlaybackResult> playThai(
     Phrase phrase,
@@ -76,7 +105,7 @@ class ThaiPlaybackService extends ChangeNotifier {
   }) async {
     final rate = speed.isFinite ? speed.clamp(.5, 1.5).toDouble() : 1.0;
     final requestId = ++_requestId;
-    _publish(ThaiPlaybackState.loading, phrase.id, politeStyle);
+    _publish(ThaiPlaybackState.loading, phrase.id, politeStyle, rate);
     await _stopPlayers();
     if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
 
@@ -93,10 +122,11 @@ class ThaiPlaybackService extends ChangeNotifier {
             ThaiPlaybackState.playing,
             phrase.id,
             politeStyle,
+            rate,
           ),
         );
         if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
-        _publish(ThaiPlaybackState.idle, null, null);
+        _publish(ThaiPlaybackState.idle, null, null, null);
         return ThaiPlaybackResult.audioAsset;
       } catch (_) {
         if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
@@ -104,26 +134,33 @@ class ThaiPlaybackService extends ChangeNotifier {
     }
 
     if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
-    final speechResult = await _speechService.speakThai(
-      text,
-      speed: rate,
-      onStarted: () => _publishIfCurrent(
-        requestId,
-        ThaiPlaybackState.playing,
-        phrase.id,
-        politeStyle,
-      ),
-    );
+    _speechActive = true;
+    final SpeechResult speechResult;
+    try {
+      speechResult = await _speechService.speakThai(
+        text,
+        speed: rate,
+        onStarted: () => _publishIfCurrent(
+          requestId,
+          ThaiPlaybackState.playing,
+          phrase.id,
+          politeStyle,
+          rate,
+        ),
+      );
+    } finally {
+      _speechActive = false;
+    }
     if (requestId != _requestId) return ThaiPlaybackResult.cancelled;
     if (speechResult == SpeechResult.cancelled) {
-      _publish(ThaiPlaybackState.idle, null, null);
+      _publish(ThaiPlaybackState.idle, null, null, null);
       return ThaiPlaybackResult.cancelled;
     }
     if (speechResult == SpeechResult.spoken) {
-      _publish(ThaiPlaybackState.idle, null, null);
+      _publish(ThaiPlaybackState.idle, null, null, null);
       return ThaiPlaybackResult.spoken;
     }
-    _publish(ThaiPlaybackState.unavailable, phrase.id, politeStyle);
+    _publish(ThaiPlaybackState.unavailable, phrase.id, politeStyle, null);
     return ThaiPlaybackResult.unavailable;
   }
 
@@ -133,7 +170,7 @@ class ThaiPlaybackService extends ChangeNotifier {
       return;
     }
     ++_requestId;
-    _publish(ThaiPlaybackState.idle, null, null);
+    _publish(ThaiPlaybackState.idle, null, null, null);
     await _stopPlayers();
   }
 
@@ -150,6 +187,8 @@ class ThaiPlaybackService extends ChangeNotifier {
   }
 
   Future<void> _stopSpeech() async {
+    if (!_speechActive) return;
+    _speechActive = false;
     try {
       await _speechService.stop().timeout(const Duration(seconds: 2));
     } catch (_) {
@@ -162,15 +201,25 @@ class ThaiPlaybackService extends ChangeNotifier {
     ThaiPlaybackState state,
     String phraseId,
     String politeStyle,
+    double? speed,
   ) {
-    if (requestId == _requestId) _publish(state, phraseId, politeStyle);
+    if (requestId == _requestId) _publish(state, phraseId, politeStyle, speed);
   }
 
-  void _publish(ThaiPlaybackState state, String? phraseId, String? style) {
+  void _publish(
+    ThaiPlaybackState state,
+    String? phraseId,
+    String? style,
+    double? speed,
+  ) {
     if (_disposed) return;
     _state = state;
     _activePhraseId = phraseId;
     _activeStyle = style;
+    _activeSpeed =
+        state == ThaiPlaybackState.loading || state == ThaiPlaybackState.playing
+        ? speed
+        : null;
     notifyListeners();
   }
 
@@ -178,22 +227,66 @@ class ThaiPlaybackService extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     ++_requestId;
-    unawaited(_speechService.stop());
+    if (_speechActive) {
+      _speechActive = false;
+      unawaited(_speechService.stop());
+    }
     unawaited(_assetPlayer.dispose());
     super.dispose();
   }
 }
 
 class AudioPlayersThaiAssetPlayer
-    implements ThaiAudioAssetPlayer, ThaiAudioVolumeControl {
+    implements
+        ThaiAudioAssetPlayer,
+        ThaiAudioVolumeControl,
+        ThaiAudioPreloader {
   AudioPlayersThaiAssetPlayer({AudioPlayer? player})
     : _player = player ?? AudioPlayer();
 
   final AudioPlayer _player;
   _PendingAssetPlayback? _pending;
+  bool _releaseModeConfigured = false;
+  bool _isPlaying = false;
+  double _lastPlaybackRate = 1.0;
+  String? _preparedAssetPath;
+  int _preloadGeneration = 0;
+
+  Source _sourceFor(String assetPath) {
+    final uri = Uri.tryParse(assetPath);
+    return switch (uri?.scheme) {
+      'file' => DeviceFileSource(uri!.toFilePath()),
+      'https' => UrlSource(assetPath),
+      _ => AssetSource(assetPath),
+    };
+  }
+
+  Future<void> _ensureReleaseMode() async {
+    if (_releaseModeConfigured) return;
+    await _player.setReleaseMode(ReleaseMode.stop);
+    _releaseModeConfigured = true;
+  }
 
   @override
   Future<void> setVolume(double volume) => _player.setVolume(volume);
+
+  @override
+  Future<void> preload(String assetPath) async {
+    if (_pending != null || _isPlaying || _preparedAssetPath == assetPath) {
+      return;
+    }
+    final gen = ++_preloadGeneration;
+    try {
+      await _ensureReleaseMode();
+      if (gen != _preloadGeneration || _pending != null || _isPlaying) return;
+      await _player.setSource(_sourceFor(assetPath));
+      if (gen == _preloadGeneration && _pending == null && !_isPlaying) {
+        _preparedAssetPath = assetPath;
+      }
+    } catch (_) {
+      // Best-effort preload only.
+    }
+  }
 
   @override
   Future<void> play(
@@ -201,9 +294,13 @@ class AudioPlayersThaiAssetPlayer
     required double playbackRate,
     required void Function() onStarted,
   }) async {
-    await stop();
+    ++_preloadGeneration;
+    if (_pending != null || _isPlaying) {
+      await stop();
+    }
     final pending = _PendingAssetPlayback();
     _pending = pending;
+    _isPlaying = true;
     final stateSubscription = _player.onPlayerStateChanged.listen(
       (state) {
         if (state == PlayerState.playing) {
@@ -225,25 +322,33 @@ class AudioPlayersThaiAssetPlayer
     );
 
     try {
-      final uri = Uri.tryParse(assetPath);
-      final source = switch (uri?.scheme) {
-        'file' => DeviceFileSource(uri!.toFilePath()),
-        'https' => UrlSource(assetPath),
-        _ => AssetSource(assetPath),
-      };
-      await _player.play(source);
+      await _ensureReleaseMode();
+      if (pending.cancelled) throw const _AssetPlaybackCancelled();
+      // Set playback rate before starting playback to avoid a 1.0x -> slow jump.
+      if (playbackRate != _lastPlaybackRate) {
+        await _player.setPlaybackRate(playbackRate);
+        _lastPlaybackRate = playbackRate;
+      }
+      if (pending.cancelled) throw const _AssetPlaybackCancelled();
+      if (_preparedAssetPath == assetPath) {
+        await _player.resume();
+      } else {
+        await _player.play(_sourceFor(assetPath));
+        _preparedAssetPath = assetPath;
+      }
       await pending.started.future.timeout(const Duration(seconds: 5));
       pending.throwIfFailed();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
-      // audioplayers requires the rate to be set after play() has started.
-      await _player.setPlaybackRate(playbackRate);
       await pending.completed.future.timeout(const Duration(seconds: 20));
       pending.throwIfFailed();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
     } catch (_) {
+      _preparedAssetPath = null;
+      _lastPlaybackRate = 1.0;
       if (!pending.cancelled) await _stopPlatformPlayer();
       rethrow;
     } finally {
+      _isPlaying = false;
       await stateSubscription.cancel();
       await completeSubscription.cancel();
       if (identical(_pending, pending)) _pending = null;
@@ -253,12 +358,16 @@ class AudioPlayersThaiAssetPlayer
   @override
   Future<void> stop() async {
     final pending = _pending;
+    final hadActive = pending != null || _isPlaying;
     if (pending != null && !pending.cancelled) {
       pending.cancelled = true;
       if (!pending.started.isCompleted) pending.started.complete();
       if (!pending.completed.isCompleted) pending.completed.complete();
     }
-    await _stopPlatformPlayer();
+    _isPlaying = false;
+    if (hadActive) {
+      await _stopPlatformPlayer();
+    }
   }
 
   Future<void> _stopPlatformPlayer() async {

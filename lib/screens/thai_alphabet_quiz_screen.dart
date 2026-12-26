@@ -97,6 +97,12 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
         _scope.pool.where((l) => l.glyph != target.glyph).toList()
           ..shuffle(_rng);
     _choices = [target, ...distractors.take(3)]..shuffle(_rng);
+    unawaited(
+      widget.playbackService.preload(
+        _phraseFor(target),
+        widget.appState.politeStyle,
+      ),
+    );
   }
 
   void _selectScope(AlphabetQuizScope scope) {
@@ -428,12 +434,28 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
           ),
         ],
         const SizedBox(height: 18),
-        ThaiPlaybackButton(
-          phrase: _phraseFor(target),
-          appState: widget.appState,
-          playbackService: widget.playbackService,
-          label: 'အသံနားထောင်',
-          outlined: true,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            ThaiPlaybackButton(
+              phrase: _phraseFor(target),
+              appState: widget.appState,
+              playbackService: widget.playbackService,
+              label: 'အသံနားထောင်',
+              outlined: true,
+            ),
+            ThaiPlaybackButton(
+              phrase: _phraseFor(target),
+              appState: widget.appState,
+              playbackService: widget.playbackService,
+              label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+              speed: 0.75,
+              compact: true,
+            ),
+          ],
         ),
       ],
     );

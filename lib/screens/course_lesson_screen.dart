@@ -208,6 +208,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
           ..shuffle();
       }
       _order = List.generate(line.parts(_style).length, (i) => i)..shuffle();
+      unawaited(widget.playbackService.preload(line.phrase(_style), _style));
     }
   }
 

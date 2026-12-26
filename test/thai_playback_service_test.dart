@@ -228,7 +228,7 @@ void main() {
       expect(await first, ThaiPlaybackResult.cancelled);
       expect(await second, ThaiPlaybackResult.spoken);
       expect(speechEngine.spokenTexts, ['สวัสดีค่ะ', 'ขอบคุณครับ']);
-      expect(speechEngine.stopCalls, greaterThan(1));
+      expect(speechEngine.stopCalls, 1);
       expect(service.state, ThaiPlaybackState.idle);
     });
 

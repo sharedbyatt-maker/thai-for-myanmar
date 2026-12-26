@@ -15,6 +15,7 @@ class ThaiPlaybackButton extends StatefulWidget {
     this.outlined = false,
     this.compact = false,
     this.hero = false,
+    this.speed = 1.0,
     super.key,
   });
 
@@ -25,6 +26,7 @@ class ThaiPlaybackButton extends StatefulWidget {
   final bool outlined;
   final bool compact;
   final bool hero;
+  final double speed;
 
   @override
   State<ThaiPlaybackButton> createState() => _ThaiPlaybackButtonState();
@@ -66,7 +68,11 @@ class _ThaiPlaybackButtonState extends State<ThaiPlaybackButton> {
   Future<void> _toggle(String politeStyle) async {
     final service = widget.playbackService;
     final phrase = widget.phrase;
-    if (service.isActiveFor(widget.phrase.id, politeStyle)) {
+    if (service.isActiveFor(
+      widget.phrase.id,
+      politeStyle,
+      speed: widget.speed,
+    )) {
       await service.stop();
       return;
     }
@@ -90,7 +96,11 @@ class _ThaiPlaybackButtonState extends State<ThaiPlaybackButton> {
         widget.appState.politeStyle != politeStyle) {
       return;
     }
-    final result = await service.playThai(phrase, politeStyle);
+    final result = await service.playThai(
+      phrase,
+      politeStyle,
+      speed: widget.speed,
+    );
     if (!mounted ||
         generation != _generation ||
         widget.appState.politeStyle != politeStyle) {
@@ -127,6 +137,7 @@ class _ThaiPlaybackButtonState extends State<ThaiPlaybackButton> {
             final active = widget.playbackService.isActiveFor(
               widget.phrase.id,
               politeStyle,
+              speed: widget.speed,
             );
             final loading =
                 active &&
@@ -150,6 +161,8 @@ class _ThaiPlaybackButtonState extends State<ThaiPlaybackButton> {
                         ? Icons.stop_rounded
                         : failed
                         ? Icons.refresh_rounded
+                        : widget.speed < 1.0
+                        ? Icons.slow_motion_video_rounded
                         : Icons.volume_up_rounded,
                   );
             final label = loading

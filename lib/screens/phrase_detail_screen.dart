@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../widgets/content_frame.dart';
@@ -12,7 +14,7 @@ import '../widgets/speaker_dialog.dart';
 import 'phrase_issue_screen.dart';
 import 'study_session_screen.dart';
 
-class PhraseDetailScreen extends StatelessWidget {
+class PhraseDetailScreen extends StatefulWidget {
   const PhraseDetailScreen({
     required this.phrase,
     required this.repository,
@@ -25,6 +27,22 @@ class PhraseDetailScreen extends StatelessWidget {
   final PhraseRepository repository;
   final AppState appState;
   final ThaiPlaybackService playbackService;
+
+  @override
+  State<PhraseDetailScreen> createState() => _PhraseDetailScreenState();
+}
+
+class _PhraseDetailScreenState extends State<PhraseDetailScreen> {
+  Phrase get phrase => widget.phrase;
+  PhraseRepository get repository => widget.repository;
+  AppState get appState => widget.appState;
+  ThaiPlaybackService get playbackService => widget.playbackService;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(playbackService.preload(phrase, appState.politeStyle));
+  }
 
   void _showToSpeaker(BuildContext context) {
     showDialog<void>(
@@ -137,6 +155,14 @@ class PhraseDetailScreen extends StatelessWidget {
                           playbackService: playbackService,
                           label: 'အသံနားထောင်',
                         );
+                        final slow = ThaiPlaybackButton(
+                          phrase: phrase,
+                          appState: appState,
+                          playbackService: playbackService,
+                          label: 'ဖြည်းဖြည်း',
+                          speed: 0.75,
+                          outlined: true,
+                        );
                         final show = OutlinedButton.icon(
                           onPressed: () => _showToSpeaker(context),
                           icon: const Icon(Icons.open_in_full_rounded),
@@ -146,14 +172,27 @@ class PhraseDetailScreen extends StatelessWidget {
                             MediaQuery.textScalerOf(context).scale(250)) {
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [listen, const SizedBox(height: 8), show],
+                            children: [
+                              listen,
+                              const SizedBox(height: 8),
+                              slow,
+                              const SizedBox(height: 8),
+                              show,
+                            ],
                           );
                         }
-                        return Row(
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Expanded(child: listen),
-                            const SizedBox(width: 8),
-                            Expanded(child: show),
+                            Row(
+                              children: [
+                                Expanded(child: listen),
+                                const SizedBox(width: 8),
+                                Expanded(child: slow),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            show,
                           ],
                         );
                       },

@@ -641,6 +641,12 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
   void initState() {
     super.initState();
     _index = widget.initialIndex.clamp(0, widget.letters.length - 1);
+    unawaited(
+      widget.playbackService.preload(
+        _phraseFor(_letter),
+        widget.appState.politeStyle,
+      ),
+    );
   }
 
   ThaiLetter get _letter => widget.letters[_index];
@@ -662,6 +668,12 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     if (next < 0 || next >= widget.letters.length) return;
     unawaited(widget.playbackService.stop());
     setState(() => _index = next);
+    unawaited(
+      widget.playbackService.preload(
+        _phraseFor(_letter),
+        widget.appState.politeStyle,
+      ),
+    );
   }
 
   void _completeLetter(ThaiLetter letter, int stars, int? shapeScore) {
@@ -895,12 +907,26 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
               ),
             ],
             const SizedBox(height: 10),
-            ThaiPlaybackButton(
-              phrase: _phraseFor(letter),
-              appState: widget.appState,
-              playbackService: widget.playbackService,
-              label: 'အသံနားထောင်မယ်',
-              compact: true,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ThaiPlaybackButton(
+                  phrase: _phraseFor(letter),
+                  appState: widget.appState,
+                  playbackService: widget.playbackService,
+                  label: 'အသံနားထောင်မယ်',
+                  compact: true,
+                ),
+                const SizedBox(width: 6),
+                ThaiPlaybackButton(
+                  phrase: _phraseFor(letter),
+                  appState: widget.appState,
+                  playbackService: widget.playbackService,
+                  label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+                  speed: 0.75,
+                  compact: true,
+                ),
+              ],
             ),
           ],
         ),
@@ -987,12 +1013,26 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
               ),
             ),
             const SizedBox(width: 6),
-            ThaiPlaybackButton(
-              phrase: _phraseFor(letter),
-              appState: widget.appState,
-              playbackService: widget.playbackService,
-              label: 'အသံနားထောင်မယ်',
-              compact: true,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ThaiPlaybackButton(
+                  phrase: _phraseFor(letter),
+                  appState: widget.appState,
+                  playbackService: widget.playbackService,
+                  label: 'အသံနားထောင်မယ်',
+                  compact: true,
+                ),
+                const SizedBox(width: 4),
+                ThaiPlaybackButton(
+                  phrase: _phraseFor(letter),
+                  appState: widget.appState,
+                  playbackService: widget.playbackService,
+                  label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+                  speed: 0.75,
+                  compact: true,
+                ),
+              ],
             ),
           ],
         ),

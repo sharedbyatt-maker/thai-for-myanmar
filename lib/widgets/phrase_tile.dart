@@ -88,6 +88,14 @@ class PhraseTile extends StatelessWidget {
                     label: 'ထိုင်းအသံ နားထောင်ရန်',
                     compact: true,
                   ),
+                  ThaiPlaybackButton(
+                    phrase: phrase,
+                    appState: appState,
+                    playbackService: playbackService,
+                    label: 'ဖြည်းဖြည်း နားထောင်ရန်',
+                    speed: 0.75,
+                    compact: true,
+                  ),
                   AnimatedBuilder(
                     animation: appState,
                     builder: (context, _) {

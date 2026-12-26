@@ -62,6 +62,19 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
     _finished = false;
     _recorded = false;
     _wrongIndices.clear();
+    _preloadCurrent();
+  }
+
+  void _preloadCurrent() {
+    if (_questions.isEmpty || _index >= _questions.length) return;
+    final q = _questions[_index];
+    final target = q.set.words[q.targetIndex];
+    unawaited(
+      widget.playbackService.preload(
+        _phraseFor('tone_q_$_index', target.thai, target.myanmar, target.roman),
+        widget.appState.politeStyle,
+      ),
+    );
   }
 
   Phrase _phraseFor(String id, String thai, String myanmar, String roman) =>
@@ -110,6 +123,7 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
       _answeredCorrect = false;
       _wrongIndices.clear();
     });
+    _preloadCurrent();
   }
 
   @override
@@ -320,16 +334,37 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          ThaiPlaybackButton(
-            phrase: _phraseFor(
-              'tone_q_$_index',
-              target.thai,
-              target.myanmar,
-              target.roman,
-            ),
-            appState: widget.appState,
-            playbackService: widget.playbackService,
-            label: 'အသံနားထောင်မယ်',
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              ThaiPlaybackButton(
+                phrase: _phraseFor(
+                  'tone_q_$_index',
+                  target.thai,
+                  target.myanmar,
+                  target.roman,
+                ),
+                appState: widget.appState,
+                playbackService: widget.playbackService,
+                label: 'အသံနားထောင်မယ်',
+              ),
+              ThaiPlaybackButton(
+                phrase: _phraseFor(
+                  'tone_q_$_index',
+                  target.thai,
+                  target.myanmar,
+                  target.roman,
+                ),
+                appState: widget.appState,
+                playbackService: widget.playbackService,
+                label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+                speed: 0.75,
+                compact: true,
+              ),
+            ],
           ),
         ],
       );
@@ -748,17 +783,36 @@ Widget _buildToneGuideCard(
                   ],
                 ),
               ),
-              ThaiPlaybackButton(
-                phrase: _tonePhraseFor(
-                  'tone_${tone.id.name}',
-                  tone.exampleThai,
-                  tone.exampleMy,
-                  tone.exampleRoman,
-                ),
-                appState: appState,
-                playbackService: playbackService,
-                label: 'အသံနားထောင်မယ်',
-                compact: true,
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ThaiPlaybackButton(
+                    phrase: _tonePhraseFor(
+                      'tone_${tone.id.name}',
+                      tone.exampleThai,
+                      tone.exampleMy,
+                      tone.exampleRoman,
+                    ),
+                    appState: appState,
+                    playbackService: playbackService,
+                    label: 'အသံနားထောင်မယ်',
+                    compact: true,
+                  ),
+                  const SizedBox(width: 4),
+                  ThaiPlaybackButton(
+                    phrase: _tonePhraseFor(
+                      'tone_${tone.id.name}',
+                      tone.exampleThai,
+                      tone.exampleMy,
+                      tone.exampleRoman,
+                    ),
+                    appState: appState,
+                    playbackService: playbackService,
+                    label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+                    speed: 0.75,
+                    compact: true,
+                  ),
+                ],
               ),
             ],
           ),
@@ -858,17 +912,36 @@ Widget _buildToneMinimalPairCard(
                           ],
                         ),
                       ),
-                      ThaiPlaybackButton(
-                        phrase: _tonePhraseFor(
-                          'pair_${pair.id}_$i',
-                          word.thai,
-                          word.myanmar,
-                          word.roman,
-                        ),
-                        appState: appState,
-                        playbackService: playbackService,
-                        label: 'အသံနားထောင်မယ်',
-                        compact: true,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ThaiPlaybackButton(
+                            phrase: _tonePhraseFor(
+                              'pair_${pair.id}_$i',
+                              word.thai,
+                              word.myanmar,
+                              word.roman,
+                            ),
+                            appState: appState,
+                            playbackService: playbackService,
+                            label: 'အသံနားထောင်မယ်',
+                            compact: true,
+                          ),
+                          const SizedBox(width: 4),
+                          ThaiPlaybackButton(
+                            phrase: _tonePhraseFor(
+                              'pair_${pair.id}_$i',
+                              word.thai,
+                              word.myanmar,
+                              word.roman,
+                            ),
+                            appState: appState,
+                            playbackService: playbackService,
+                            label: 'ဖြည်းဖြည်း နားထောင်မယ်',
+                            speed: 0.75,
+                            compact: true,
+                          ),
+                        ],
                       ),
                     ],
                   ),

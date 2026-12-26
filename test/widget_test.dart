@@ -1234,7 +1234,9 @@ void main() {
         expect(find.text('ထိုင်းစာ Copy ကူးပြီးပါပြီ'), findsOneWidget);
 
         await tester.tap(find.byKey(const ValueKey('speaker-slow-play')));
-        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 3));
+        await playback.stop();
+        await tester.pump(const Duration(seconds: 3));
         expect(tester.takeException(), isNull);
       }
     },

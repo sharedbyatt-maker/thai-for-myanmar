@@ -212,6 +212,112 @@ void main() {
     expect(speechEngine.voiceLookups, greaterThanOrEqualTo(2));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'normal and slow buttons track active state independently and pass exact playbackRate',
+    (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final appState = AppState();
+      await appState.load();
+      final player = WaitingThaiAssetPlayer()..releaseInitialStop();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(
+          engine: NoopSpeechEngine(),
+          voiceLookupWindow: Duration.zero,
+        ),
+        catalog: _catalog(),
+        assetPlayer: player,
+      );
+      addTearDown(playback.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Row(
+              children: [
+                ThaiPlaybackButton(
+                  phrase: _phrase,
+                  appState: appState,
+                  playbackService: playback,
+                  label: 'အသံနားထောင်',
+                ),
+                ThaiPlaybackButton(
+                  phrase: _phrase,
+                  appState: appState,
+                  playbackService: playback,
+                  label: 'ဖြည်းဖြည်း',
+                  speed: 0.75,
+                  outlined: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('ဖြည်းဖြည်း'));
+      await tester.pump();
+      await tester.pump();
+      expect(player.lastPlaybackRate, 0.75);
+      expect(playback.isActiveFor(_phrase.id, 'female', speed: 0.75), isTrue);
+      expect(playback.isActiveFor(_phrase.id, 'female', speed: 1.0), isFalse);
+      expect(find.text('အသံရပ်ရန်'), findsOneWidget);
+      expect(find.text('အသံနားထောင်'), findsOneWidget);
+      expect(find.byIcon(Icons.stop_rounded), findsOneWidget);
+
+      await tester.tap(find.text('အသံနားထောင်'));
+      await tester.pump();
+      await tester.pump();
+      expect(player.lastPlaybackRate, 1.0);
+      expect(playback.isActiveFor(_phrase.id, 'female', speed: 1.0), isTrue);
+      expect(playback.isActiveFor(_phrase.id, 'female', speed: 0.75), isFalse);
+      expect(find.text('ဖြည်းဖြည်း'), findsOneWidget);
+      expect(find.byIcon(Icons.slow_motion_video_rounded), findsOneWidget);
+      await playback.stop();
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test(
+    'setVolume skips duplicate calls, skips idle speech stop, and preload is best-effort only when idle',
+    () async {
+      final speechEngine = CountingSpeechEngine();
+      final player = RecordingPreloadPlayer();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(
+          engine: speechEngine,
+          voiceLookupWindow: Duration.zero,
+        ),
+        catalog: _catalog(),
+        assetPlayer: player,
+      );
+      addTearDown(playback.dispose);
+
+      await playback.setVolume(0.8);
+      await playback.setVolume(0.8);
+      await playback.setVolume(0.5);
+      expect(player.volumeCalls, [0.8, 0.5]);
+
+      await playback.preload(_phrase, 'female');
+      expect(player.preloadCalls, ['audio/thai/greet_hello_female.mp3']);
+
+      // Preload swallows errors silently.
+      player.throwOnPreload = true;
+      await playback.preload(_phrase, 'female');
+      expect(player.preloadCalls.length, 2);
+
+      // Bundled MP3 playback does not call TTS stop when TTS was not active.
+      final future = playback.playThai(_phrase, 'female', speed: 0.75);
+      await Future<void>.delayed(Duration.zero);
+      await playback.preload(_phrase, 'female');
+      expect(player.preloadCalls.length, 2);
+      expect(speechEngine.stopCalls, 0);
+      player.completePlayback();
+      expect(await future, ThaiPlaybackResult.audioAsset);
+      expect(speechEngine.stopCalls, 0);
+    },
+  );
 }
 
 const _phrase = Phrase(
@@ -242,6 +348,7 @@ ThaiAudioCatalog _catalog() => ThaiAudioCatalog.fromJson({
 class WaitingThaiAssetPlayer implements ThaiAudioAssetPlayer {
   final _initialStop = Completer<void>();
   Completer<void>? _playback;
+  double? lastPlaybackRate;
 
   void releaseInitialStop() => _initialStop.complete();
 
@@ -251,6 +358,7 @@ class WaitingThaiAssetPlayer implements ThaiAudioAssetPlayer {
     required double playbackRate,
     required void Function() onStarted,
   }) async {
+    lastPlaybackRate = playbackRate;
     _playback = Completer<void>();
     onStarted();
     await _playback!.future;
@@ -302,6 +410,60 @@ class NoopSpeechEngine implements SpeechEngine {
 
   @override
   void setErrorHandler(void Function(dynamic error) handler) {}
+}
+
+class RecordingPreloadPlayer
+    implements
+        ThaiAudioAssetPlayer,
+        ThaiAudioVolumeControl,
+        ThaiAudioPreloader {
+  final volumeCalls = <double>[];
+  final preloadCalls = <String>[];
+  bool throwOnPreload = false;
+  Completer<void>? _playback;
+
+  void completePlayback() {
+    final playback = _playback;
+    if (playback != null && !playback.isCompleted) playback.complete();
+  }
+
+  @override
+  Future<void> setVolume(double volume) async {
+    volumeCalls.add(volume);
+  }
+
+  @override
+  Future<void> preload(String assetPath) async {
+    preloadCalls.add(assetPath);
+    if (throwOnPreload) throw StateError('simulated preload failure');
+  }
+
+  @override
+  Future<void> play(
+    String assetPath, {
+    required double playbackRate,
+    required void Function() onStarted,
+  }) async {
+    _playback = Completer<void>();
+    onStarted();
+    await _playback!.future;
+  }
+
+  @override
+  Future<void> stop() async => completePlayback();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+class CountingSpeechEngine extends NoopSpeechEngine {
+  int stopCalls = 0;
+
+  @override
+  Future<dynamic> stop() async {
+    stopCalls++;
+    return 1;
+  }
 }
 
 class NoThaiSpeechEngine implements SpeechEngine {
