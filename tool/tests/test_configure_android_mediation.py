@@ -71,13 +71,31 @@ class ConfigureAndroidMediationTests(unittest.TestCase):
             for coord in mod.MEDIATION_ADAPTERS:
                 self.assertEqual(second.count(coord), 1)
 
-    def test_configure_release_keep_rules_includes_mediation_and_is_idempotent(self):
+    def test_default_release_keep_rules_exclude_mediation(self):
         with tempfile.TemporaryDirectory() as folder:
             app_dir = Path(folder)
             mod.configure_release_keep_rules(app_dir)
             proguard = app_dir / "proguard-rules.pro"
+            lines = proguard.read_text(encoding="utf-8").splitlines()
+
+            self.assertEqual(
+                lines,
+                [
+                    "-keep class androidx.work.impl.WorkDatabase { *; }",
+                    "-keep class androidx.work.impl.WorkDatabase_Impl { *; }",
+                ],
+            )
+            joined = "\n".join(lines).lower()
+            self.assertNotIn("applovin", joined)
+            self.assertNotIn("facebook", joined)
+
+    def test_configure_release_keep_rules_includes_mediation_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as folder:
+            app_dir = Path(folder)
+            mod.configure_release_keep_rules(app_dir, include_mediation=True)
+            proguard = app_dir / "proguard-rules.pro"
             first = proguard.read_text(encoding="utf-8")
-            mod.configure_release_keep_rules(app_dir)
+            mod.configure_release_keep_rules(app_dir, include_mediation=True)
             second = proguard.read_text(encoding="utf-8")
 
             self.assertEqual(first, second)

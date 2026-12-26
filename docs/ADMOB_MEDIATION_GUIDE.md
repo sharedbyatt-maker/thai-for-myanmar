@@ -17,9 +17,11 @@ google.com, pub-7351657203026829, DIRECT, f08c47fec0942fa0
 
 ---
 
-## 2. Bundled Android Mediation Adapters (Done in Code)
+## 2. Opt-In Android Mediation Adapters (`CHANG_THAI_ENABLE_MEDIATION=1`)
 
-`tool/configure_android.py` သည် Release AAB build တိုင်းတွင် အောက်ပါ Bidding Mediation adapters ၂ ခုကို အလိုအလျောက် ထည့်သွင်းပေးပါသည်:
+**Default build (Option 1 — pure Google AdMob only):** ပုံမှန်အတိုင်း build ထုတ်ရင် **Google AdMob တစ်ခုတည်း** သန့်သန့်ပဲ ပါဝင်ပါသည် (APK အသေးဆုံး၊ third-party ad SDK အပိုမပါ၊ Play Data Safety အသစ်ပြင်စရာမလို)။
+
+Weekly traffic **`~15K–20K+` queries/week** ကျော်လာချိန်တွင် `CHANG_THAI_ENABLE_MEDIATION=1` environment variable သတ်မှတ်ပြီး `tool/configure_android.py` (သို့ `tool/build_release_aab.ps1`) ကို run လိုက်ပါက အောက်ပါ GMA **`24.9.0`**-compatible Bidding Mediation adapters ၂ ခုနှင့် ၎င်းတို့၏ R8 rules များကို အလိုအလျောက် ထည့်သွင်းပေးပါသည်:
 
 ```kotlin
 dependencies {

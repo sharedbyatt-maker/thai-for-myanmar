@@ -2,6 +2,7 @@
 """Apply the app's safe Android defaults after Flutter creates platform files."""
 
 import json
+import os
 import re
 import shutil
 import xml.etree.ElementTree as ET
@@ -99,28 +100,33 @@ def configure_brand_resources() -> None:
         tree.write(versioned / "styles.xml", encoding="utf-8")
 
 
-def configure_release_keep_rules(app: Path) -> None:
+def configure_release_keep_rules(app: Path, include_mediation: bool = False) -> None:
     # WorkManager's Room database is created by reflection during Android startup.
     # Flutter automatically includes app/proguard-rules.pro in the release build.
-    rules = (
+    rules = [
         "-keep class androidx.work.impl.WorkDatabase { *; }",
         "-keep class androidx.work.impl.WorkDatabase_Impl { *; }",
-        "-keep class com.google.ads.mediation.** { *; }",
-        "-keep class com.facebook.ads.** { *; }",
-        "-keep class com.applovin.** { *; }",
-        "-dontwarn com.google.ads.mediation.**",
-        "-dontwarn com.google.android.gms.ads.**",
-        "-dontwarn com.google.android.gms.appset.**",
-        "-dontwarn com.facebook.ads.**",
-        "-dontwarn com.applovin.**",
-        "-dontwarn com.amazon.**",
-        "-dontwarn com.huawei.**",
-        "-dontwarn com.iab.omid.**",
-        "-dontwarn androidx.browser.**",
-        "-dontwarn com.fasterxml.jackson.**",
-        "-dontwarn java.beans.**",
-        "-dontwarn sun.misc.**",
-    )
+    ]
+    if include_mediation:
+        rules.extend(
+            (
+                "-keep class com.google.ads.mediation.** { *; }",
+                "-keep class com.facebook.ads.** { *; }",
+                "-keep class com.applovin.** { *; }",
+                "-dontwarn com.google.ads.mediation.**",
+                "-dontwarn com.google.android.gms.ads.**",
+                "-dontwarn com.google.android.gms.appset.**",
+                "-dontwarn com.facebook.ads.**",
+                "-dontwarn com.applovin.**",
+                "-dontwarn com.amazon.**",
+                "-dontwarn com.huawei.**",
+                "-dontwarn com.iab.omid.**",
+                "-dontwarn androidx.browser.**",
+                "-dontwarn com.fasterxml.jackson.**",
+                "-dontwarn java.beans.**",
+                "-dontwarn sun.misc.**",
+            )
+        )
     proguard = app / "proguard-rules.pro"
     existing = proguard.read_text(encoding="utf-8") if proguard.is_file() else ""
     missing = [rule for rule in rules if rule not in existing.splitlines()]
@@ -246,7 +252,8 @@ def main() -> int:
             "Android platform files are missing. Run flutter create for Android first."
         )
 
-    configure_release_keep_rules(gradle.parent)
+    enable_mediation = os.environ.get("CHANG_THAI_ENABLE_MEDIATION") == "1"
+    configure_release_keep_rules(gradle.parent, include_mediation=enable_mediation)
 
     gradle_text = gradle.read_text(encoding="utf-8")
     gradle_text = gradle_text.replace(OLD_PACKAGE, APP_PACKAGE)
@@ -359,7 +366,8 @@ def main() -> int:
         '''
         manifest_text = manifest_text.replace("</application>", startup_activity + "</application>", 1)
     manifest_text = configure_android_controls(manifest_text, gradle)
-    configure_admob_mediation(gradle)
+    if enable_mediation:
+        configure_admob_mediation(gradle)
     manifest.write_text(manifest_text, encoding="utf-8")
     configure_brand_resources()
     print(f"Android defaults configured: {APP_PACKAGE}; production ads require explicit build flags and published settings.")
