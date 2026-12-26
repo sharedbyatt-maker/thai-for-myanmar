@@ -16,6 +16,7 @@ import '../widgets/lesson_preview.dart';
 import '../learning/sentence_chunks.dart';
 import '../models/phrase.dart';
 import '../quiz/quiz_logic.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/thai_playback_button.dart';
@@ -169,6 +170,7 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
   void _finish() {
     if (_finished) return;
     setState(() => _finished = true);
+    AppHaptics.celebrate();
     unawaited(widget.playbackService.stop());
     final before = LearnerRank(
       widget.repository,
@@ -249,6 +251,11 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
       _selectedAnswer = option.id;
       _answered = true;
     });
+    if (correct) {
+      AppHaptics.success();
+    } else {
+      AppHaptics.error();
+    }
     if (_guided) {
       if (correct) {
         _record(_phrase, _mistakes == 0 ? 5 : 3);
@@ -275,11 +282,17 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
         _sentenceFeedback = 'အစီအစဉ်ကို ပြန်စမ်းကြည့်ပါ။';
       }
     });
-    if (correct) _record(_phrase, max(2, 5 - _mistakes));
+    if (correct) {
+      AppHaptics.success();
+      _record(_phrase, max(2, 5 - _mistakes));
+    } else {
+      AppHaptics.error();
+    }
   }
 
   void _match(String id, bool left) {
     if (_matched.contains(id)) return;
+    AppHapticKind? matchFeedback;
     setState(() {
       if (left) {
         _leftSelection = id;
@@ -292,15 +305,29 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
           _matched.add(id);
           _record(phrase, max(2, 5 - (_matchMistakes[id] ?? 0)));
           _sentenceFeedback = 'မှန်ပါတယ်။';
+          matchFeedback = AppHapticKind.success;
         } else {
           final key = _leftSelection!;
           _matchMistakes[key] = (_matchMistakes[key] ?? 0) + 1;
           _sentenceFeedback = 'မကိုက်သေးပါ။ ပြန်ရွေးပါ။';
+          matchFeedback = AppHapticKind.error;
         }
         _leftSelection = null;
         _rightSelection = null;
+      } else {
+        matchFeedback = AppHapticKind.selection;
       }
     });
+    switch (matchFeedback) {
+      case AppHapticKind.success:
+        AppHaptics.success();
+      case AppHapticKind.error:
+        AppHaptics.error();
+      case AppHapticKind.selection:
+        AppHaptics.selection();
+      default:
+        break;
+    }
     if (_matched.length == widget.phrases.length) _finish();
   }
 
@@ -649,7 +676,10 @@ class _StudySessionScreenState extends State<StudySessionScreen> {
                           ),
                           onPressed: _answered || !canChoose
                               ? null
-                              : () => setState(() => _selectedAnswer = p.id),
+                              : () {
+                                  AppHaptics.selection();
+                                  setState(() => _selectedAnswer = p.id);
+                                },
                           child: Row(
                             children: [
                               Text(

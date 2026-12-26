@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../data/phrase_repository.dart';
 import '../models/phrase.dart';
 import '../services/ad_slot.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/thai_playback_button.dart';
@@ -146,6 +147,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
 
   void _selectCategory(String? next) {
     if (next == _categoryId) return;
+    AppHaptics.selection();
     unawaited(widget.playbackService.stop());
     setState(() {
       _categoryId = next;
@@ -159,6 +161,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
 
   void _setStyle(String nextStyle, Phrase currentPhrase, List<Phrase> phrases) {
     if (widget.appState.politeStyle == nextStyle) return;
+    AppHaptics.selection();
     unawaited(widget.playbackService.stop());
     unawaited(widget.appState.setPoliteStyle(nextStyle));
     unawaited(widget.playbackService.preload(currentPhrase, nextStyle));
@@ -166,6 +169,11 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
     if (nextIdx < phrases.length) {
       unawaited(widget.playbackService.preload(phrases[nextIdx], nextStyle));
     }
+  }
+
+  void _toggleFavorite(String phraseId) {
+    AppHaptics.light();
+    unawaited(widget.appState.toggleFavorite(phraseId));
   }
 
   void _onPageChanged(
@@ -185,6 +193,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
       }
       return;
     }
+    AppHaptics.selection();
     final phraseIdx = layout
         .phraseIndexForPage(nextPage)
         .clamp(0, phrases.length - 1);
@@ -297,7 +306,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
               const SingleActivator(LogicalKeyboardKey.keyS): () =>
                   _playShortcut(currentPhrase, speed: 0.75),
               const SingleActivator(LogicalKeyboardKey.keyF): () =>
-                  unawaited(widget.appState.toggleFavorite(currentPhrase.id)),
+                  _toggleFavorite(currentPhrase.id),
             },
           },
         };
@@ -841,9 +850,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
                                   : Icons.favorite_border_rounded,
                               label: 'သိမ်း',
                               color: isFav ? const Color(0xFFEC4899) : null,
-                              onPressed: () => unawaited(
-                                widget.appState.toggleFavorite(phrase.id),
-                              ),
+                              onPressed: () => _toggleFavorite(phrase.id),
                             ),
                             _compactActionButton(
                               context,
@@ -911,8 +918,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
                       label: 'သိမ်း',
                       size: 40,
                       iconColor: isFav ? const Color(0xFFEC4899) : null,
-                      onPressed: () =>
-                          unawaited(widget.appState.toggleFavorite(phrase.id)),
+                      onPressed: () => _toggleFavorite(phrase.id),
                     ),
                     const SizedBox(height: 10),
                     _railCircle(
@@ -1101,7 +1107,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
           label: 'သိမ်း',
           size: 48,
           iconColor: isFav ? const Color(0xFFEC4899) : null,
-          onPressed: () => unawaited(widget.appState.toggleFavorite(phrase.id)),
+          onPressed: () => _toggleFavorite(phrase.id),
         ),
         const SizedBox(height: 12),
         _railCircle(

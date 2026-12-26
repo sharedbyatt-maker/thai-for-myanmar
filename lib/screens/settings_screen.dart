@@ -6,6 +6,7 @@ import '../widgets/daily_reminder_tile.dart';
 import '../widgets/push_preference_tile.dart';
 
 import '../services/ad_slot.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../data/phrase_repository.dart';
 import '../services/thai_playback_service.dart';
@@ -65,6 +66,20 @@ class SettingsScreen extends StatelessWidget {
                           label: const Text('စက်ရဲ့ ဆက်တင်အတိုင်း'),
                         ),
                       ),
+                    ),
+                    const Divider(height: 1),
+                    SwitchListTile(
+                      key: const ValueKey('settings-haptics-toggle'),
+                      secondary: const Icon(Icons.vibration_rounded),
+                      title: const Text('တုန်ခါမှု (Haptic Feedback)'),
+                      subtitle: const Text(
+                        'ခလုတ်နှိပ်ချိန်နဲ့ လေ့ကျင့်ချိန်မှာ ခပ်ဖွဖွ တုန်ခါပေးမည်',
+                      ),
+                      value: appState.hapticsEnabled,
+                      onChanged: (enabled) async {
+                        await appState.setHapticsEnabled(enabled);
+                        if (enabled) AppHaptics.selection();
+                      },
                     ),
                   ],
                 ),

@@ -6,12 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../learning/learning_progress.dart';
 import '../models/phrase_issue.dart';
+import 'app_haptics.dart';
 
 class AppState extends ChangeNotifier {
   static const _favoritesKey = 'thai_for_myanmar.favorites.v1';
   static const _learnedKey = 'thai_for_myanmar.learned.v1';
   static const _recentKey = 'thai_for_myanmar.recent.v1';
   static const _themeKey = 'thai_for_myanmar.theme.v1';
+  static const _hapticsKey = 'thai_for_myanmar.haptics.v1';
   static const _politeKey = 'thai_for_myanmar.polite.v1';
   static const _quizKey = 'thai_for_myanmar.quiz_count.v1';
   static const _learningKey = 'thai_for_myanmar.learning.v1';
@@ -42,6 +44,7 @@ class AppState extends ChangeNotifier {
   int _toneQuizCount = 0;
   final List<String> _recent = <String>[];
   String _themePreference = 'system';
+  bool _hapticsEnabled = true;
   String _politeStyle = 'female';
   int _quizCount = 0;
   LearningProgress _learning = LearningProgress();
@@ -67,6 +70,7 @@ class AppState extends ChangeNotifier {
       _learning.streakFreezes < LearningProgress.maxStreakFreezes;
   List<String> get recent => List<String>.unmodifiable(_recent);
   String get themePreference => _themePreference;
+  bool get hapticsEnabled => _hapticsEnabled;
   String get politeStyle => _politeStyle;
   int get quizCount => _quizCount;
   LearningProgress get learning => _learning;
@@ -150,6 +154,9 @@ class AppState extends ChangeNotifier {
       _themePreference = const {'system', 'light', 'dark'}.contains(theme)
           ? theme as String
           : 'system';
+      final haptics = read(_hapticsKey);
+      _hapticsEnabled = haptics is bool ? haptics : true;
+      AppHaptics.enabled = _hapticsEnabled;
       final polite = read(_politeKey);
       _politeStyle = const {'male', 'female'}.contains(polite)
           ? polite as String
@@ -267,6 +274,16 @@ class AppState extends ChangeNotifier {
     _themePreference = value;
     await _saveValue(() async {
       await _preferences?.setString(_themeKey, value);
+    });
+    notifyListeners();
+  }
+
+  Future<void> setHapticsEnabled(bool value) async {
+    if (_hapticsEnabled == value) return;
+    _hapticsEnabled = value;
+    AppHaptics.enabled = value;
+    await _saveValue(() async {
+      await _preferences?.setBool(_hapticsKey, value);
     });
     notifyListeners();
   }

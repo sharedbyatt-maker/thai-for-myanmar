@@ -6,6 +6,7 @@ import '../data/alphabet_tones_audio.dart';
 import '../data/thai_alphabet.dart';
 import '../data/thai_alphabet_guide.dart';
 import '../models/phrase.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -499,6 +500,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                       key: ValueKey('alphabet-seg-${section.name}'),
                       onTap: () {
                         if (_section == section) return;
+                        AppHaptics.selection();
                         unawaited(widget.playbackService.stop());
                         setState(() => _section = section);
                       },
@@ -763,7 +765,10 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         key: key,
-        onTap: onSelected,
+        onTap: () {
+          if (!selected) AppHaptics.selection();
+          onSelected();
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
@@ -961,7 +966,11 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                 key: const ValueKey('consonant-view-order'),
                 label: 'အက္ခရာစဉ် (ก–ฮ)',
                 selected: !_consonantSoundGroupView,
-                onTap: () => setState(() => _consonantSoundGroupView = false),
+                onTap: () {
+                  if (!_consonantSoundGroupView) return;
+                  AppHaptics.selection();
+                  setState(() => _consonantSoundGroupView = false);
+                },
               ),
             ),
             const SizedBox(width: 4),
@@ -971,7 +980,11 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                 key: const ValueKey('consonant-view-sound'),
                 label: 'အသံအုပ်စုလိုက်',
                 selected: _consonantSoundGroupView,
-                onTap: () => setState(() => _consonantSoundGroupView = true),
+                onTap: () {
+                  if (_consonantSoundGroupView) return;
+                  AppHaptics.selection();
+                  setState(() => _consonantSoundGroupView = true);
+                },
               ),
             ),
           ],
@@ -1906,6 +1919,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
       onCompleted: (stars, shapeScore) =>
           _completeLetter(letter, stars, shapeScore),
       onMarkPracticed: () {
+        AppHaptics.light();
         unawaited(widget.appState.markLetterPracticed(letter.glyph));
         unawaited(
           LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6),
@@ -1946,7 +1960,11 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                 icon: Icons.menu_book_rounded,
                 label: 'လေ့လာမယ်',
                 selected: _mode == LetterPracticeMode.learn,
-                onTap: () => setState(() => _mode = LetterPracticeMode.learn),
+                onTap: () {
+                  if (_mode == LetterPracticeMode.learn) return;
+                  AppHaptics.selection();
+                  setState(() => _mode = LetterPracticeMode.learn);
+                },
               ),
             ),
             const SizedBox(width: 4),
@@ -1957,7 +1975,11 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                 icon: Icons.edit_rounded,
                 label: 'ရေးကျင့်မယ်',
                 selected: _mode == LetterPracticeMode.write,
-                onTap: () => setState(() => _mode = LetterPracticeMode.write),
+                onTap: () {
+                  if (_mode == LetterPracticeMode.write) return;
+                  AppHaptics.selection();
+                  setState(() => _mode = LetterPracticeMode.write);
+                },
               ),
             ),
           ],
@@ -2381,8 +2403,10 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                           borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      onPressed: () =>
-                          setState(() => _mode = LetterPracticeMode.write),
+                      onPressed: () {
+                        AppHaptics.selection();
+                        setState(() => _mode = LetterPracticeMode.write);
+                      },
                       icon: const Icon(Icons.edit_rounded, size: 18),
                       label: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -2474,7 +2498,11 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                         key: ValueKey(
                           'combiner-c-${combinerConsonants[i].glyph}',
                         ),
-                        onTap: () => setState(() => _combinerIndex = i),
+                        onTap: () {
+                          if (i == _combinerIndex) return;
+                          AppHaptics.selection();
+                          setState(() => _combinerIndex = i);
+                        },
                         child: Padding(
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           child: Center(

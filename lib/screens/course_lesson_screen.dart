@@ -12,6 +12,7 @@ import '../widgets/lesson_answer_feedback.dart';
 import '../widgets/playful_components.dart';
 import '../learning/review_card.dart';
 import '../services/ad_slot.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -315,7 +316,10 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
     }
     unawaited(widget.appState.saveCourse());
     if (correct) {
+      AppHaptics.success();
       unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume * .45));
+    } else {
+      AppHaptics.error();
     }
     setState(() {
       _answered = true;
@@ -360,6 +364,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
       }
       if (mounted) {
         preloadLessonAds();
+        AppHaptics.celebrate();
         unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume));
         setState(() {
           _finished = true;
@@ -703,7 +708,10 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
             key: ValueKey('course-option-${option.id}'),
             onPressed: _answered || (_kind == 'reply' && !_heard && !_text)
                 ? null
-                : () => setState(() => _selected = option.id),
+                : () {
+                    AppHaptics.selection();
+                    setState(() => _selected = option.id);
+                  },
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.all(16),
               backgroundColor: _selected == option.id
@@ -947,9 +955,12 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                                     ),
                                     onPressed: _answered || (!_heard && !_text)
                                         ? null
-                                        : () => setState(
-                                            () => _selected = option.id,
-                                          ),
+                                        : () {
+                                            AppHaptics.selection();
+                                            setState(
+                                              () => _selected = option.id,
+                                            );
+                                          },
                                     child: Text(option.myFor(_style)),
                                   ),
                                 ),
@@ -982,10 +993,13 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                                           ),
                                           onDeleted: _answered
                                               ? null
-                                              : () => setState(
-                                                  () =>
-                                                      _selectedParts.remove(i),
-                                                ),
+                                              : () {
+                                                  AppHaptics.selection();
+                                                  setState(
+                                                    () => _selectedParts
+                                                        .remove(i),
+                                                  );
+                                                },
                                         ),
                                     ],
                                   ),
@@ -1005,6 +1019,7 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                                               _selectedParts.contains(i)
                                           ? null
                                           : () {
+                                              AppHaptics.selection();
                                               setState(
                                                 () => _selectedParts.add(i),
                                               );

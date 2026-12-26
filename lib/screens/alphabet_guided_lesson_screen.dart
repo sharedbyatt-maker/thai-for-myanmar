@@ -8,6 +8,7 @@ import '../data/thai_alphabet.dart';
 import '../data/thai_alphabet_guide.dart';
 import '../models/phrase.dart';
 import '../services/ad_slot.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -172,6 +173,7 @@ class _AlphabetGuidedLessonScreenState
             widget.appState.markLetterPracticed(letter.glyph, stars: target),
           );
         }
+        AppHaptics.celebrate();
         unawaited(
           LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6),
         );
@@ -196,8 +198,10 @@ class _AlphabetGuidedLessonScreenState
         _answeredCorrect = true;
         if (_firstTry) _quizScore += 1;
       });
+      AppHaptics.success();
       unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6));
     } else {
+      AppHaptics.error();
       setState(() {
         _firstTry = false;
         _wrongIndices.add(index);

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../data/thai_letter_strokes.dart';
 import '../learning/thai_tracing_engine.dart';
+import '../services/app_haptics.dart';
 
 class ThaiWritingPad extends StatefulWidget {
   const ThaiWritingPad({
@@ -114,6 +115,7 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
 
   void _toggleDemo() {
     if (_engine.strokes.isEmpty) return;
+    AppHaptics.selection();
     if (_demo.isAnimating) {
       _demo.reset();
       setState(() {});
@@ -128,6 +130,7 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
 
   void _selectSkill(TracingSkill next) {
     if (next == _skill) return;
+    AppHaptics.selection();
     _stopInteractions();
     setState(() {
       _skill = next;
@@ -140,6 +143,7 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
   }
 
   void _undo() {
+    AppHaptics.selection();
     _stopInteractions();
     setState(() {
       _shapeResult = null;
@@ -153,6 +157,7 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
   }
 
   void _clear() {
+    AppHaptics.selection();
     _stopInteractions();
     setState(() {
       _shapeResult = null;
@@ -173,12 +178,15 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
     setState(() => _shapeResult = match);
     if (match.passed && !_completed) {
       _completed = true;
+      AppHaptics.celebrate();
       final stars = match.score >= 88
           ? 3
           : match.score >= 76
           ? 2
           : 1;
       widget.onCompleted(stars, match.score);
+    } else if (!match.passed) {
+      AppHaptics.error();
     }
   }
 
@@ -282,7 +290,10 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
                   _shapeResult = null;
                   _lines.add([point]);
                 } else {
-                  if (!_engine.start(point)) {
+                  if (_engine.start(point)) {
+                    AppHaptics.selection();
+                  } else {
+                    AppHaptics.error();
                     _triggerPulse();
                   }
                 }
@@ -299,18 +310,22 @@ class _ThaiWritingPadState extends State<ThaiWritingPad>
                   }
                 } else {
                   final before = (_engine.stroke, _engine.previous);
+                  final hadCorrection = _engine.correction != null;
                   final accepted = _engine.move(point);
                   if (accepted && _engine.done && !_completed) {
                     _completed = true;
                     _activePointer = null;
+                    AppHaptics.celebrate();
                     widget.onDrawingChanged?.call(false);
                     setState(() {});
                     widget.onCompleted(_engine.stars, null);
                     return;
                   }
                   if (!accepted && _engine.correction != null) {
+                    if (!hadCorrection) AppHaptics.error();
                     _triggerPulse();
                   } else if (before.$1 != _engine.stroke) {
+                    AppHaptics.light();
                     _triggerPulse();
                   }
                   setState(() {});

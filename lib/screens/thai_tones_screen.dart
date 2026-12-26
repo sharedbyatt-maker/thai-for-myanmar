@@ -7,6 +7,7 @@ import '../data/alphabet_tones_audio.dart';
 import '../data/thai_tones.dart';
 import '../models/phrase.dart';
 import '../services/ad_slot.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -99,8 +100,10 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
         _answeredCorrect = true;
         if (_firstTry) _score += 1;
       });
+      AppHaptics.success();
       unawaited(LessonSfx.playChime(volume: widget.appState.audioVolume * 0.6));
     } else {
+      AppHaptics.error();
       setState(() {
         _firstTry = false;
         _wrongIndices.add(choiceIndex);
@@ -115,6 +118,7 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
         _recorded = true;
         unawaited(widget.appState.recordToneQuiz(_score));
       }
+      AppHaptics.celebrate();
       setState(() => _finished = true);
       unawaited(showQuizCompletionAd());
       return;

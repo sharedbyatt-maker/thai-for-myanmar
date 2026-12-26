@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/phrase.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import 'thai_playback_button.dart';
@@ -48,14 +49,14 @@ class _SpeakerDialogState extends State<SpeakerDialog> {
   }
 
   void _adjustFont(double delta) {
-    unawaited(HapticFeedback.selectionClick());
+    AppHaptics.selection();
     setState(() {
       _fontSize = (_fontSize + delta).clamp(18.0, 52.0);
     });
   }
 
   Future<void> _copyThai(BuildContext context, String thai) async {
-    unawaited(HapticFeedback.lightImpact());
+    AppHaptics.light();
     await Clipboard.setData(ClipboardData(text: thai));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)

@@ -10,6 +10,7 @@ import '../widgets/remote_notices.dart';
 import '../services/ad_slot.dart';
 import '../services/remote_controls.dart';
 import '../widgets/playful_components.dart';
+import '../services/app_haptics.dart';
 import '../services/app_state.dart';
 import '../services/in_app_review_prompt.dart';
 import '../services/thai_playback_service.dart';
@@ -171,7 +172,10 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   }
 
   void _select(int i) {
-    if (i != _selectedIndex) unawaited(widget.playbackService.stop());
+    if (i != _selectedIndex) {
+      AppHaptics.selection();
+      unawaited(widget.playbackService.stop());
+    }
     setState(() {
       _selectedIndex = i;
       _visitedTabs.add(i);
@@ -181,6 +185,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   void _selectLearnSubTab(int index) {
     if (index == _learnSubTab && _selectedIndex == 0) return;
+    AppHaptics.selection();
     unawaited(widget.playbackService.stop());
     setState(() {
       _selectedIndex = 0;
@@ -192,6 +197,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
 
   void _selectEverydaySubTab(int index) {
     if (index == _everydaySubTab && _selectedIndex == 1) return;
+    AppHaptics.selection();
     unawaited(widget.playbackService.stop());
     setState(() {
       _selectedIndex = 1;
