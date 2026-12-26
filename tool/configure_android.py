@@ -105,6 +105,21 @@ def configure_release_keep_rules(app: Path) -> None:
     rules = (
         "-keep class androidx.work.impl.WorkDatabase { *; }",
         "-keep class androidx.work.impl.WorkDatabase_Impl { *; }",
+        "-keep class com.google.ads.mediation.** { *; }",
+        "-keep class com.facebook.ads.** { *; }",
+        "-keep class com.applovin.** { *; }",
+        "-dontwarn com.google.ads.mediation.**",
+        "-dontwarn com.google.android.gms.ads.**",
+        "-dontwarn com.google.android.gms.appset.**",
+        "-dontwarn com.facebook.ads.**",
+        "-dontwarn com.applovin.**",
+        "-dontwarn com.amazon.**",
+        "-dontwarn com.huawei.**",
+        "-dontwarn com.iab.omid.**",
+        "-dontwarn androidx.browser.**",
+        "-dontwarn com.fasterxml.jackson.**",
+        "-dontwarn java.beans.**",
+        "-dontwarn sun.misc.**",
     )
     proguard = app / "proguard-rules.pro"
     existing = proguard.read_text(encoding="utf-8") if proguard.is_file() else ""
