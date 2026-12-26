@@ -195,24 +195,340 @@ def build_bundle(plan, voices, cache, output, synthesize, verify=verify_mp3, max
     return report
 
 
+def make_course_plan(root=ROOT):
+    """Compute unique missing course audio recordings relative to phrases.json."""
+    root = Path(root)
+    course = json.loads((root / "assets/data/course_v2.json").read_text(encoding="utf-8"))
+    phrases = json.loads((root / "assets/data/phrases.json").read_text(encoding="utf-8"))
+    base_available = set()
+    for p in phrases:
+        male = p.get("thaiMale") or p["thai"]
+        female = p.get("thaiFemale") or p["thai"]
+        if male == female:
+            base_available.add((p["id"], "shared", male))
+        else:
+            base_available.add((p["id"], "male", male))
+            base_available.add((p["id"], "female", female))
+    pending = {}
+    for lid, line in course["lines"].items():
+        forms = (
+            [("shared", line["male"])]
+            if line["male"] == line["female"]
+            else [(s, line[s]) for s in ("male", "female")]
+        )
+        for form, thai in forms:
+            styles = ("male", "female") if form == "shared" else (form,)
+            if all(
+                any((line["sources"].get(s) or lid, fm, thai) in base_available for fm in (s, "shared"))
+                for s in styles
+            ):
+                continue
+            key = (form, thai)
+            row = pending.setdefault(
+                key, {"phraseId": lid, "form": form, "thai": thai, "targets": []}
+            )
+            row["targets"].append({"phraseId": lid, "form": form})
+    return sorted(pending.values(), key=lambda r: (r["phraseId"], r["form"]))
+
+
+def _pick_dart_field(block, field, default=""):
+    match = re.search(rf"{field}:\s*'([^']*)'", block)
+    return match.group(1) if match else default
+
+
+def make_alphabet_tones_plan(root=ROOT):
+    """Canonical ASCII-safe IDs matching lib/data/alphabet_tones_audio.dart 1-to-1."""
+    root = Path(root)
+    alpha_src = (root / "lib/data/thai_alphabet.dart").read_text(encoding="utf-8")
+    consonants, vowels, numerals = [], [], []
+    for block in re.findall(r"\n  ThaiLetter\((.*?)\n  \),", alpha_src, re.S):
+        if "glyph:" not in block or "this.glyph" in block:
+            continue
+        cls_m = re.search(r"letterClass:\s*ThaiLetterClass\.(\w+)", block)
+        if not cls_m:
+            continue
+        cls = cls_m.group(1)
+        name_thai = _pick_dart_field(block, "nameThai")
+        spoken = _pick_dart_field(block, "spokenThai") or name_thai
+        row = {"form": "shared", "thai": spoken, "label": _pick_dart_field(block, "glyph")}
+        if cls in ("mid", "high", "low"):
+            consonants.append(row)
+        elif cls in ("vowelShort", "vowelLong", "vowelSpecial"):
+            vowels.append(row)
+        elif cls == "numeral":
+            numerals.append(row)
+
+    plan = []
+    for prefix, rows in (("alpha_c", consonants), ("alpha_v", vowels), ("alpha_n", numerals)):
+        for i, row in enumerate(rows, 1):
+            plan.append(
+                {
+                    "phraseId": f"{prefix}_{i:02d}",
+                    "form": "shared",
+                    "thai": row["thai"],
+                    "label": row["label"],
+                }
+            )
+
+    tones_src = (root / "lib/data/thai_tones.dart").read_text(encoding="utf-8")
+    seen_words = set()
+    tone_idx = 1
+    for block in re.findall(r"ThaiMinimalPairSet\((.*?)\n  \),", tones_src, re.S):
+        if "id: '" not in block:
+            continue
+        for wb in re.findall(r"ThaiMinimalWord\((.*?)\),", block, re.S):
+            thai = _pick_dart_field(wb, "thai")
+            if not thai or thai in seen_words:
+                continue
+            seen_words.add(thai)
+            plan.append(
+                {
+                    "phraseId": f"tone_w_{tone_idx:02d}",
+                    "form": "shared",
+                    "thai": thai,
+                    "label": thai,
+                }
+            )
+            tone_idx += 1
+    return plan
+
+
+def _write_alphabet_preview_html(output, entries, voices):
+    """Self-contained HTML listening sheet for Alphabet & Tones review inside the ZIP."""
+    import html as _html
+
+    cards = []
+    for e in entries:
+        pid = _html.escape(e["phraseId"])
+        thai = _html.escape(e["thai"])
+        asset = _html.escape(e["asset"])
+        cards.append(
+            f'<div class="card"><div class="id">{pid}</div>'
+            f'<div class="th">{thai}</div>'
+            f'<audio controls preload="none" src="{asset}"></audio></div>'
+        )
+    doc = (
+        "<!DOCTYPE html><html lang='my'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>Chang Thai — Chirp 3 HD Alphabet &amp; Tones Review</title>"
+        "<style>body{margin:0;padding:20px;background:#141320;color:#f3f2fa;font-family:sans-serif}"
+        ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}"
+        ".card{background:#232134;border:1px solid #35324e;border-radius:12px;padding:12px}"
+        ".id{font-size:11px;color:#5eead4}.th{font-size:20px;margin:4px 0 8px}"
+        "audio{width:100%;height:34px}</style></head><body>"
+        f"<h2>Chang Thai — Alphabet &amp; Tones ({len(entries)} files, voice={_html.escape(voices['shared'])})</h2>"
+        f"<div class='grid'>{''.join(cards)}</div></body></html>\n"
+    )
+    (output / "preview-alphabet-tones.html").write_text(doc, encoding="utf-8")
+
+
+def build_multi_pack_bundle(
+    packs,
+    voices,
+    cache,
+    output,
+    synthesize,
+    verify=verify_mp3,
+    max_characters=100000,
+):
+    """Synthesize and cache unique audio across packs, emitting exact app manifests."""
+    if output.exists():
+        raise ValueError("Output already exists; choose a fresh output directory")
+    cache.mkdir(parents=True, exist_ok=True)
+    audio_dir = output / "assets/audio/thai"
+    audio_dir.mkdir(parents=True)
+    data_dir = output / "assets/data"
+    data_dir.mkdir(parents=True, exist_ok=True)
+
+    unique_rows = []
+    seen_cache = {}
+    for pack_name, rows in packs.items():
+        for row in rows:
+            cache_key = (voices[row["form"]], row["thai"])
+            if cache_key not in seen_cache:
+                req = {"phraseId": row["phraseId"], "form": row["form"], "thai": row["thai"]}
+                seen_cache[cache_key] = req
+                unique_rows.append(req)
+
+    requested_characters = sum(len(r["thai"]) for r in unique_rows)
+    if requested_characters > max_characters:
+        raise ValueError("Character safety limit exceeded before synthesis")
+
+    resolved_files = {}
+    generated, reused = 0, 0
+    error = None
+    missing = []
+    try:
+        for index, req in enumerate(unique_rows):
+            digest = fingerprint(req, voices)
+            filename = f'{req["phraseId"]}_{req["form"]}_{digest[:16]}.mp3'
+            cached = cache / f"{digest}.mp3"
+            receipt = cache / f"{digest}.json"
+            valid = False
+            if cached.is_file() and receipt.is_file():
+                try:
+                    saved = json.loads(receipt.read_text(encoding="utf-8"))
+                    valid = saved.get("sha256") == hashlib.sha256(cached.read_bytes()).hexdigest()
+                    if valid:
+                        verify(cached)
+                except (ValueError, OSError, subprocess.SubprocessError):
+                    valid = False
+            if valid:
+                reused += 1
+            else:
+                audio = synthesize(req)
+                temp = cache / f"{digest}.tmp.mp3"
+                temp.write_bytes(audio)
+                verify(temp)
+                temp.replace(cached)
+                write_json(
+                    receipt,
+                    {
+                        "fingerprint": digest,
+                        "voice": voices[req["form"]],
+                        "sha256": hashlib.sha256(audio).hexdigest(),
+                    },
+                )
+                generated += 1
+            shutil.copyfile(cached, audio_dir / filename)
+            resolved_files[(voices[req["form"]], req["thai"])] = f"audio/thai/{filename}"
+            print(f"Audio {index + 1}/{len(unique_rows)} ready", flush=True)
+    except Exception as exc:
+        error = (
+            str(exc)
+            if isinstance(exc, ValueError)
+            else "Request or audio verification failed; inspect cloud setup and retry"
+        )
+        missing = unique_rows[len(resolved_files):]
+
+    manifest_names = {
+        "everyday": "thai_audio_manifest.json",
+        "course": "course_audio_manifest.json",
+        "alphabet_tones": "alphabet_tones_audio_manifest.json",
+    }
+    pack_counts = {}
+    alpha_entries = []
+    for pack_name, rows in packs.items():
+        entries = []
+        for row in rows:
+            asset = resolved_files.get((voices[row["form"]], row["thai"]))
+            if not asset:
+                continue
+            targets = row.get("targets") or [{"phraseId": row["phraseId"], "form": row["form"]}]
+            for target in targets:
+                entries.append(
+                    {
+                        "phraseId": target["phraseId"],
+                        "form": target["form"],
+                        "thai": row["thai"],
+                        "asset": asset,
+                    }
+                )
+        write_json(data_dir / manifest_names[pack_name], {"schemaVersion": 1, "entries": entries})
+        pack_counts[pack_name] = len(entries)
+        if pack_name == "alphabet_tones":
+            alpha_entries = entries
+
+    if alpha_entries:
+        _write_alphabet_preview_html(output, alpha_entries, voices)
+
+    report = {
+        "status": "incomplete" if error else "complete",
+        "humanReview": "pending",
+        "requestedForms": len(unique_rows),
+        "readyForms": len(resolved_files),
+        "generated": generated,
+        "reused": reused,
+        "sourceCharacters": requested_characters,
+        "voices": voices,
+        "packBindings": pack_counts,
+        "missing": missing,
+        "error": error,
+    }
+    write_json(output / "generation-report.json", report)
+    (output / "REVIEW_BEFORE_IMPORT.txt").write_text(
+        "Generated Thai audio; human listening review is pending.\n"
+        "Check generation-report.json status and listen to tones/alphabet via preview-alphabet-tones.html.\n"
+        "Copy assets/ into the repository root only after review; then validate, build and test.\n",
+        encoding="utf-8",
+    )
+    if error:
+        raise ValueError(error)
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--scope", choices=["sample", "all"], default="all")
+    parser.add_argument(
+        "--scope",
+        choices=["sample", "all", "alphabet_tones", "full_app"],
+        default="all",
+    )
     parser.add_argument("--generate", action="store_true", help="Allow billable Google Cloud requests")
     parser.add_argument("--output", type=Path, default=ROOT / "build/thai-audio")
     parser.add_argument("--cache", type=Path, default=ROOT / "build/thai-audio-cache")
     parser.add_argument("--max-characters", type=int, default=100000)
     args = parser.parse_args()
-    phrases = json.loads((ROOT / "assets/data/phrases.json").read_text(encoding="utf-8"))
-    plan = make_plan(phrases, args.scope)
     voices = {"male": MALE, "female": FEMALE, "shared": FEMALE}
-    characters = sum(len(r["thai"]) for r in plan)
-    print(f"Plan: {len(plan)} files; {characters} source characters; scope={args.scope}")
+
+    if args.scope in ("sample", "all"):
+        phrases = json.loads((ROOT / "assets/data/phrases.json").read_text(encoding="utf-8"))
+        plan = make_plan(phrases, args.scope)
+        characters = sum(len(r["thai"]) for r in plan)
+        print(f"Plan: {len(plan)} files; {characters} source characters; scope={args.scope}")
+        if characters > args.max_characters:
+            raise ValueError("Character safety limit exceeded")
+        if not args.generate:
+            args.output.mkdir(parents=True, exist_ok=True)
+            write_json(args.output / "generation-plan.json", {"voices": voices, "sourceCharacters": characters, "entries": plan})
+            print("Plan only. No credentials used and no paid synthesis requested.")
+            return
+        if not shutil.which("ffmpeg"):
+            raise ValueError("Install ffmpeg before generating audio")
+        if args.output.exists():
+            raise ValueError("Output already exists; choose a fresh output directory")
+        synthesize = cloud_synthesizer(voices)
+        report = build_bundle(plan, voices, args.cache, args.output, synthesize, max_characters=args.max_characters)
+        print(f'Complete: {report["readyForms"]} files; generated={report["generated"]}; reused={report["reused"]}')
+        return
+
+    packs = {}
+    if args.scope == "full_app":
+        phrases = json.loads((ROOT / "assets/data/phrases.json").read_text(encoding="utf-8"))
+        packs["everyday"] = make_plan(phrases, "all")
+        packs["course"] = make_course_plan(ROOT)
+    packs["alphabet_tones"] = [
+        {"phraseId": r["phraseId"], "form": r["form"], "thai": r["thai"]}
+        for r in make_alphabet_tones_plan(ROOT)
+    ]
+
+    unique_keys = {}
+    for rows in packs.values():
+        for r in rows:
+            unique_keys.setdefault((voices[r["form"]], r["thai"]), r)
+    characters = sum(len(r["thai"]) for r in unique_keys.values())
+    print(
+        f"Plan: {len(unique_keys)} unique files across {list(packs.keys())}; "
+        f"{characters} source characters; scope={args.scope}"
+    )
     if characters > args.max_characters:
         raise ValueError("Character safety limit exceeded")
     if not args.generate:
         args.output.mkdir(parents=True, exist_ok=True)
-        write_json(args.output / "generation-plan.json", {"voices": voices, "sourceCharacters": characters, "entries": plan})
+        write_json(
+            args.output / "generation-plan.json",
+            {
+                "scope": args.scope,
+                "voices": voices,
+                "uniqueFiles": len(unique_keys),
+                "sourceCharacters": characters,
+                "packs": {k: len(v) for k, v in packs.items()},
+                "entries": [
+                    {"phraseId": r["phraseId"], "form": r["form"], "thai": r["thai"]}
+                    for r in unique_keys.values()
+                ],
+            },
+        )
         print("Plan only. No credentials used and no paid synthesis requested.")
         return
     if not shutil.which("ffmpeg"):
@@ -220,8 +536,14 @@ def main():
     if args.output.exists():
         raise ValueError("Output already exists; choose a fresh output directory")
     synthesize = cloud_synthesizer(voices)
-    report = build_bundle(plan, voices, args.cache, args.output, synthesize, max_characters=args.max_characters)
-    print(f'Complete: {report["readyForms"]} files; generated={report["generated"]}; reused={report["reused"]}')
+    report = build_multi_pack_bundle(
+        packs, voices, args.cache, args.output, synthesize, max_characters=args.max_characters
+    )
+    print(
+        f'Complete: {report["readyForms"]} unique files; '
+        f'generated={report["generated"]}; reused={report["reused"]}; '
+        f'packs={report["packBindings"]}'
+    )
 
 
 if __name__ == "__main__":

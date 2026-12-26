@@ -88,6 +88,87 @@ class AudioGenerationTests(unittest.TestCase):
             manifest = json.loads((root / "out/assets/data/thai_audio_manifest.json").read_text())
             self.assertEqual(manifest["entries"], [])
 
+    def test_course_and_alphabet_tones_plans_have_exact_counts(self):
+        course = g.make_course_plan()
+        self.assertEqual(len(course), 426)
+        self.assertEqual(sum(len(r["targets"]) for r in course), 482)
+
+        alpha_tones = g.make_alphabet_tones_plan()
+        self.assertEqual(len(alpha_tones), 109)
+        ids = [r["phraseId"] for r in alpha_tones]
+        self.assertEqual(len(ids), len(set(ids)))
+        for expected in (
+            "alpha_c_01",
+            "alpha_c_44",
+            "alpha_v_01",
+            "alpha_v_32",
+            "alpha_n_01",
+            "alpha_n_10",
+            "tone_w_01",
+            "tone_w_23",
+        ):
+            self.assertIn(expected, ids)
+
+    def test_multi_pack_bundle_deduplicates_and_writes_all_manifests(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            calls = []
+
+            def synth(row):
+                calls.append(row)
+                return b"test-audio"
+
+            packs = {
+                "everyday": [
+                    {"phraseId": "p1", "form": "shared", "thai": "มา"},
+                ],
+                "course": [
+                    {
+                        "phraseId": "c1",
+                        "form": "shared",
+                        "thai": "มา",
+                        "targets": [
+                            {"phraseId": "c1", "form": "shared"},
+                            {"phraseId": "c2", "form": "shared"},
+                        ],
+                    }
+                ],
+                "alphabet_tones": [
+                    {"phraseId": "tone_w_01", "form": "shared", "thai": "มา"},
+                ],
+            }
+            report = g.build_multi_pack_bundle(
+                packs, self.voices, root / "cache", root / "out", synth, self.verify
+            )
+            self.assertEqual(report["status"], "complete")
+            self.assertEqual(report["requestedForms"], 1)
+            self.assertEqual(report["readyForms"], 1)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(
+                report["packBindings"],
+                {"everyday": 1, "course": 2, "alphabet_tones": 1},
+            )
+            self.assertTrue((root / "out/preview-alphabet-tones.html").is_file())
+            for name in (
+                "thai_audio_manifest.json",
+                "course_audio_manifest.json",
+                "alphabet_tones_audio_manifest.json",
+            ):
+                data = json.loads((root / "out/assets/data" / name).read_text())
+                self.assertEqual(data["schemaVersion"], 1)
+                self.assertTrue(data["entries"])
+
+            with self.assertRaises(ValueError):
+                g.build_multi_pack_bundle(
+                    packs,
+                    self.voices,
+                    root / "cache2",
+                    root / "out2",
+                    synth,
+                    self.verify,
+                    max_characters=1,
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

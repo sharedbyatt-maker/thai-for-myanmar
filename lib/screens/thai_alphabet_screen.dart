@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/alphabet_tones_audio.dart';
 import '../data/thai_alphabet.dart';
 import '../models/phrase.dart';
 import '../services/app_state.dart';
@@ -653,6 +654,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
     english: '',
     keywords: const [],
     tags: const [],
+    audioSources: sharedAudioSources(alphabetAudioId(letter)),
   );
 
   void _go(int delta) {

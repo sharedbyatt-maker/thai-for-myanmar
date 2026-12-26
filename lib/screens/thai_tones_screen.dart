@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/alphabet_tones_audio.dart';
 import '../data/thai_tones.dart';
 import '../models/phrase.dart';
 import '../services/app_state.dart';
@@ -73,6 +74,7 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
         english: '',
         keywords: const [],
         tags: const [],
+        audioSources: sharedAudioSources(toneAudioId(thai)),
       );
 
   void _choose(int choiceIndex) {
@@ -637,6 +639,7 @@ Phrase _tonePhraseFor(String id, String thai, String myanmar, String roman) =>
       english: '',
       keywords: const [],
       tags: const [],
+      audioSources: sharedAudioSources(toneAudioId(thai)),
     );
 
 /// Builds the 5 Thai Tone pitch-curve cards and minimal pair comparisons

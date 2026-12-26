@@ -96,10 +96,13 @@ class ThaiAudioCatalog {
     final files = await Future.wait([
       bundle.loadString(manifestAsset),
       bundle.loadString('assets/data/course_audio_manifest.json'),
+      bundle
+          .loadString('assets/data/alphabet_tones_audio_manifest.json')
+          .catchError((_) => '{"schemaVersion":1,"entries":[]}'),
     ]);
     final merged = kReleaseMode || kProfileMode
-        ? await compute(_decodeAudioManifests, (files[0], files[1]))
-        : _decodeAudioManifests((files[0], files[1]));
+        ? await compute(_decodeAudioManifests, (files[0], files[1], files[2]))
+        : _decodeAudioManifests((files[0], files[1], files[2]));
     return ThaiAudioCatalog.fromJson(merged);
   }
 
@@ -144,16 +147,21 @@ class ThaiAudioCatalog {
   }
 }
 
-Map<String, dynamic> _decodeAudioManifests((String, String) raw) {
-  final (contents, courseContents) = raw;
+Map<String, dynamic> _decodeAudioManifests((String, String, String) raw) {
+  final (contents, courseContents, alphabetContents) = raw;
   final decoded = jsonDecode(contents);
   if (decoded is! Map) {
     throw const FormatException('Thai audio manifest must be a JSON object.');
   }
   final base = Map<String, dynamic>.from(decoded);
   final course = jsonDecode(courseContents) as Map;
+  final alphabet = jsonDecode(alphabetContents) as Map;
   return {
     'schemaVersion': 1,
-    'entries': [...base['entries'] as List, ...course['entries'] as List],
+    'entries': [
+      ...base['entries'] as List,
+      ...course['entries'] as List,
+      ...alphabet['entries'] as List,
+    ],
   };
 }

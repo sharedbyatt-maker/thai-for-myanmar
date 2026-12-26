@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import '../data/alphabet_tones_audio.dart';
 import '../data/thai_alphabet.dart';
 import '../models/phrase.dart';
 import '../services/app_state.dart';
@@ -153,6 +154,7 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
     english: '',
     keywords: const [],
     tags: const [],
+    audioSources: sharedAudioSources(alphabetAudioId(letter)),
   );
 
   @override

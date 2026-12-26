@@ -77,6 +77,32 @@ def validate_course_manifest(course, manifest, base_keys=()):
     return paths
 
 
+def validate_alphabet_tones_manifest(manifest, base_keys=()):
+    """Validate optional Alphabet & 5-Tone Lab shared audio mappings."""
+    import re as _re
+
+    if not isinstance(manifest, dict) or manifest.get('schemaVersion') != 1 or not isinstance(manifest.get('entries'), list):
+        fail('alphabet/tones audio manifest must contain schemaVersion 1 and entries')
+    keys, paths = set(base_keys), set()
+    id_re = _re.compile(r'^(alpha_[cvn]_\d{2}|tone_w_\d{2})$')
+    for entry in manifest['entries']:
+        if not isinstance(entry, dict):
+            fail('alphabet/tones audio entry must be an object')
+        pid, form, thai, asset = (entry.get(k) for k in ('phraseId', 'form', 'thai', 'asset'))
+        if not isinstance(pid, str) or not id_re.match(pid) or form != 'shared':
+            fail(f'invalid alphabet/tones audio ID or form: {pid!r}/{form!r}')
+        if (pid, form) in keys:
+            fail(f'duplicate alphabet/tones audio mapping for {pid}/{form}')
+        if not isinstance(thai, str) or not thai.strip():
+            fail(f'empty Thai text for {pid}/{form}')
+        path = safe_asset_path(asset)
+        if not path.is_file() or path.stat().st_size == 0:
+            fail(f'missing or empty alphabet/tones MP3: {asset}')
+        keys.add((pid, form))
+        paths.add(asset)
+    return paths
+
+
 def main() -> int:
     phrases = read_json(PHRASES_PATH)
     categories = read_json(CATEGORIES_PATH)
@@ -136,6 +162,11 @@ def main() -> int:
     if course_path.is_file():
         course_paths = validate_course_manifest(read_json(ROOT / 'assets/data/course_v2.json'), read_json(course_path), entries)
         mapped_paths.update(course_paths)
+    alpha_path = ROOT / 'assets/data/alphabet_tones_audio_manifest.json'
+    alpha_paths = set()
+    if alpha_path.is_file():
+        alpha_paths = validate_alphabet_tones_manifest(read_json(alpha_path), entries)
+        mapped_paths.update(alpha_paths)
     actual_audio_files = set()
     if AUDIO_ROOT.exists():
         for path in AUDIO_ROOT.rglob("*"):
@@ -239,6 +270,8 @@ def main() -> int:
     )
     if course_paths:
         print(f'Course audio: {len(course_paths)} unique MP3s; exact aliases validated')
+    if alpha_paths:
+        print(f'Alphabet & Tones audio: {len(alpha_paths)} unique MP3s validated')
     return 0
 
 

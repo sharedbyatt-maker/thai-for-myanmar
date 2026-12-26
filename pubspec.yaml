@@ -44,3 +44,4 @@ flutter:
     - assets/data/course_v2.json
     - assets/data/course_pronunciation.json
     - assets/data/course_audio_manifest.json
+    - assets/data/alphabet_tones_audio_manifest.json

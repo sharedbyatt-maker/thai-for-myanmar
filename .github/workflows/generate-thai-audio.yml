@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       scope:
-        description: 'all = every phrase; sample = first five phrases'
+        description: 'full_app = all 1,525 MP3s (Everyday + Course + Alphabet/Tones); alphabet_tones = 109 MP3s; all = 990 Everyday; sample = 5 phrases'
         type: choice
-        options: [all, sample]
-        default: all
+        options: [full_app, alphabet_tones, all, sample]
+        default: full_app
       generate:
         description: 'Generate audio using Google Cloud (may incur charges). Unchecked = free plan only.'
         type: boolean
@@ -60,13 +60,17 @@ jobs:
           AUDIO_SCOPE: ${{ inputs.scope }}
         run: python tool/generate_thai_audio.py --scope "$AUDIO_SCOPE" --generate
       - name: Validate proposed app manifest in an isolated copy
-        if: inputs.generate && success()
+        if: inputs.generate && success() && (inputs.scope == 'full_app' || inputs.scope == 'all')
         run: |
           mkdir -p build/audio-validation/tool build/audio-validation/assets/data
           cp tool/validate_audio_manifest.py build/audio-validation/tool/
-          cp assets/data/phrases.json assets/data/phrase_categories.json build/audio-validation/assets/data/
+          cp assets/data/phrases.json assets/data/phrase_categories.json assets/data/course_v2.json build/audio-validation/assets/data/
           cp -R build/thai-audio/assets/. build/audio-validation/assets/
           python build/audio-validation/tool/validate_audio_manifest.py
+      - name: Validate Alphabet & Tones manifest in isolation
+        if: inputs.generate && success() && inputs.scope == 'alphabet_tones'
+        run: |
+          python -c "import json, pathlib; p = pathlib.Path('build/thai-audio/assets/data/alphabet_tones_audio_manifest.json'); d = json.loads(p.read_text(encoding='utf-8')); assert d['schemaVersion'] == 1 and len(d['entries']) == 109, len(d['entries']); print('Alphabet & Tones manifest OK:', len(d['entries']))"
       - name: Save checkpoints even after partial failure
         if: always() && inputs.generate
         uses: actions/cache/save@v4
