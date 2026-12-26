@@ -38,6 +38,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _selectedIndex = 0;
   int _learnSubTab = 0;
+  int _everydaySubTab = 0;
   bool _leagueOpen = false;
   DateTime? _lastPaused;
   StreamSubscription<Uri>? _links;
@@ -183,6 +184,16 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     if (index == 0) _maybePromptReview();
   }
 
+  void _selectEverydaySubTab(int index) {
+    if (index == _everydaySubTab && _selectedIndex == 1) return;
+    unawaited(widget.playbackService.stop());
+    setState(() {
+      _selectedIndex = 1;
+      _everydaySubTab = index;
+      _visitedTabs.add(1);
+    });
+  }
+
   void _search() {
     unawaited(widget.playbackService.stop());
     Navigator.push(
@@ -218,6 +229,9 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         appState: widget.appState,
         playbackService: widget.playbackService,
         onSearch: _search,
+        showSubTabs: !wide,
+        subTab: _everydaySubTab,
+        onSubTabChanged: _selectEverydaySubTab,
       ),
       QuizScreen(
         active: _selectedIndex == 2,
@@ -241,13 +255,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     ];
     final title = wide && _selectedIndex == 0 && _learnSubTab == 1
         ? 'အက္ခရာ'
+        : wide && _selectedIndex == 1 && _everydaySubTab == 1
+        ? 'အမြန်ဆွဲ နားထောင် (Reels)'
         : _labels[_selectedIndex];
     final content = IndexedStack(
       index: _selectedIndex,
       children: List.generate(
         pages.length,
         (i) => _visitedTabs.contains(i)
-            ? (i == 0 ? pages[i] : ContentFrame(child: pages[i]))
+            ? (i == 0 || i == 1 ? pages[i] : ContentFrame(child: pages[i]))
             : const SizedBox.shrink(),
       ),
     );
@@ -302,14 +318,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                   NavigationRail(
                     selectedIndex: _selectedIndex == 0
                         ? _learnSubTab
-                        : _selectedIndex + 1,
+                        : _selectedIndex == 1
+                        ? 2 + _everydaySubTab
+                        : _selectedIndex + 2,
                     onDestinationSelected: (i) {
                       if (i == 0) {
                         _selectLearnSubTab(0);
                       } else if (i == 1) {
                         _selectLearnSubTab(1);
+                      } else if (i == 2) {
+                        _selectEverydaySubTab(0);
+                      } else if (i == 3) {
+                        _selectEverydaySubTab(1);
                       } else {
-                        _select(i - 1);
+                        _select(i - 2);
                       }
                     },
                     leading: const Padding(
@@ -346,7 +368,15 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                         icon: Icon(Icons.draw_outlined),
                         label: Text('အက္ခရာ'),
                       ),
-                      for (var i = 1; i < _labels.length; i++)
+                      NavigationRailDestination(
+                        icon: Icon(_icons[1]),
+                        label: Text(_labels[1]),
+                      ),
+                      const NavigationRailDestination(
+                        icon: Icon(Icons.play_circle_outline_rounded),
+                        label: Text('Reels'),
+                      ),
+                      for (var i = 2; i < _labels.length; i++)
                         NavigationRailDestination(
                           icon: Icon(_icons[i]),
                           label: Text(_labels[i]),

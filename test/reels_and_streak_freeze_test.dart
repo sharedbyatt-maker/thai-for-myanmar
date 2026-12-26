@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thai_for_myanmar/data/phrase_repository.dart';
 import 'package:thai_for_myanmar/learning/learning_progress.dart';
 import 'package:thai_for_myanmar/screens/everyday_screen.dart';
+import 'package:thai_for_myanmar/screens/main_shell.dart';
 import 'package:thai_for_myanmar/screens/quests_screen.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
 import 'package:thai_for_myanmar/services/speech_service.dart';
@@ -173,4 +174,83 @@ void main() {
     expect(find.text('စုံလင်တဲ့ လေ့လာမှု မစ်ရှင်'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Reels sub-tab, polite toggle, 320x560 2x scale, and desktop sidebar work cleanly',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      tester.view.physicalSize = const Size(320, 560);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final state = AppState();
+      await state.load();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(voiceLookupWindow: Duration.zero),
+        catalog: ThaiAudioCatalog.empty(),
+      );
+      addTearDown(playback.dispose);
+
+      // Mobile 320x560 at 2x text scale: sub-tab opens Reels cleanly without overflow.
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 560),
+              textScaler: TextScaler.linear(2.0),
+            ),
+            child: Scaffold(
+              body: EverydayScreen(
+                repository: repo,
+                appState: state,
+                playbackService: playback,
+                onSearch: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('everyday-subtab-reels')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reels-pageview')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // 1-tap polite style toggle switches between female and male live.
+      await tester.tap(find.byKey(const ValueKey('reels-style-male')));
+      await tester.pumpAndSettle();
+      expect(state.politeStyle, 'male');
+      await tester.tap(find.byKey(const ValueKey('reels-style-female')));
+      await tester.pumpAndSettle();
+      expect(state.politeStyle, 'female');
+      expect(tester.takeException(), isNull);
+
+      // Wide Desktop (1280x800): dedicated sidebar Reels menu item (8 items total).
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MainShell(
+            repository: repo,
+            appState: state,
+            playbackService: playback,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<NavigationRail>(find.byType(NavigationRail)).destinations,
+        hasLength(8),
+      );
+      expect(find.byKey(const ValueKey('everyday-subtab-reels')), findsNothing);
+      await tester.tap(find.byIcon(Icons.play_circle_outline_rounded));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('reels-pageview')), findsOneWidget);
+      expect(find.byKey(const ValueKey('everyday-subtab-reels')), findsNothing);
+      expect(find.byKey(const ValueKey('reels-prev')), findsOneWidget);
+      expect(find.byKey(const ValueKey('reels-next')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -354,7 +354,7 @@ void main() {
       expect(find.byKey(const ValueKey('course-main-path')), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      // Wide web/desktop: 7 sidebar items, no redundant Learn sub-tabs.
+      // Wide web/desktop: 8 sidebar items, no redundant Learn sub-tabs.
       for (final size in [const Size(1280, 800), const Size(1000, 600)]) {
         tester.view.physicalSize = size;
         tester.view.devicePixelRatio = 1;
@@ -365,7 +365,7 @@ void main() {
           tester
               .widget<NavigationRail>(find.byType(NavigationRail))
               .destinations,
-          hasLength(7),
+          hasLength(8),
         );
         expect(
           find.byKey(const ValueKey('learn-subtab-alphabet')),

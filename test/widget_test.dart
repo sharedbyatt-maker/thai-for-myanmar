@@ -450,7 +450,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
     expect(
       tester.widget<NavigationRail>(find.byType(NavigationRail)).destinations,
-      hasLength(7),
+      hasLength(8),
     );
     await tester.tap(find.byIcon(Icons.published_with_changes_rounded));
     await tester.pumpAndSettle();
@@ -985,6 +985,12 @@ void main() {
     await tester.ensureVisible(find.text('သိမ်းထားတာ'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('သိမ်းထားတာ'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('everyday-search')),
+      -200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('ဖျက်ရန်'));
     await tester.pumpAndSettle();
