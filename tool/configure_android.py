@@ -13,6 +13,11 @@ OLD_PACKAGE = "com.sharedbyatt.thai_for_myanmar"
 APP_PACKAGE = "com.sharedbyatt.thaiformyanmar"
 ADMOB_APP_ID = "ca-app-pub-7351657203026829~5088783830"
 TEST_ADMOB_APP_ID = "ca-app-pub-3940256099942544~3347511713"
+# Pinned for google_mobile_ads ^7.0.0 (GMA Android SDK 24.9.0).
+MEDIATION_ADAPTERS = (
+    "com.google.ads.mediation:facebook:6.21.0.1",
+    "com.google.ads.mediation:applovin:13.5.1.0",
+)
 
 
 def configure_brand_resources() -> None:
@@ -171,6 +176,20 @@ def configure_android_controls(manifest_text: str, gradle: Path) -> str:
     return manifest_text
 
 
+def configure_admob_mediation(gradle: Path) -> None:
+    """Bundle GMA 24.9.0-compatible bidding mediation adapters idempotently."""
+    text = gradle.read_text(encoding="utf-8")
+    missing = [coord for coord in MEDIATION_ADAPTERS if coord not in text]
+    if not missing:
+        return
+    lines = "\n".join(f'    implementation("{coord}")' for coord in missing)
+    if "dependencies {" in text:
+        text = text.replace("dependencies {", f"dependencies {{\n{lines}", 1)
+    else:
+        text += f"\ndependencies {{\n{lines}\n}}\n"
+    gradle.write_text(text, encoding="utf-8")
+
+
 def configure_release_shrinking(gradle_text: str) -> str:
     if "isMinifyEnabled" not in gradle_text:
         gradle_text, changed = re.subn(
@@ -325,6 +344,7 @@ def main() -> int:
         '''
         manifest_text = manifest_text.replace("</application>", startup_activity + "</application>", 1)
     manifest_text = configure_android_controls(manifest_text, gradle)
+    configure_admob_mediation(gradle)
     manifest.write_text(manifest_text, encoding="utf-8")
     configure_brand_resources()
     print(f"Android defaults configured: {APP_PACKAGE}; production ads require explicit build flags and published settings.")
