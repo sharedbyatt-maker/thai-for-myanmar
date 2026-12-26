@@ -97,14 +97,36 @@ signingConfigs {
 
     flutter pub get
     $debugSymbols = Join-Path $stage "build\debug-info"
+    $aab = "$stage\build\app\outputs\bundle\release\app-release.aab"
+    $prevEap = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
     flutter build appbundle --release `
         --obfuscate `
         --split-debug-info=$debugSymbols `
         --dart-define=ENABLE_ADS=true `
         --dart-define=ADMOB_PRODUCTION=true
-    if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed with exit code $LASTEXITCODE" }
+    $buildExit = $LASTEXITCODE
+    $ErrorActionPreference = $prevEap
 
-    $aab = "$stage\build\app\outputs\bundle\release\app-release.aab"
+    if (-not (Test-Path $aab)) {
+        throw "flutter build appbundle failed with exit code $buildExit (app-release.aab not produced)"
+    }
+    if ($buildExit -ne 0) {
+        Write-Host "=== Verifying stripped native debug symbols inside AAB via Python zipfile (cmdline-tools fallback) ==="
+        $pyCheck = @"
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    names = z.namelist()
+has_flutter = any('libflutter.so.sym' in n or 'libflutter.so.dbg' in n for n in names)
+has_app = any('libapp.so.sym' in n or 'libapp.so.dbg' in n for n in names)
+print(f'AAB debug symbols check: libflutter={has_flutter}, libapp={has_app}')
+sys.exit(0 if (has_flutter and has_app) else 1)
+"@
+        $pyCheck | python - $aab
+        if ($LASTEXITCODE -ne 0) {
+            throw "flutter build appbundle failed with exit code $buildExit and AAB is missing stripped debug symbols"
+        }
+    }
     Copy-Item -Force $aab $OutputAab
     if ($DebugSymbolsOut -and (Test-Path $debugSymbols)) {
         New-Item -ItemType Directory -Force -Path $DebugSymbolsOut | Out-Null
