@@ -217,183 +217,361 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
 
     final q = _questions[_index];
     final target = q.set.words[q.targetIndex];
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      'မေးခွန်း ${_index + 1} / ${_questions.length}',
-                      maxLines: 1,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '⭐ $_score',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: (_index + (_answeredCorrect ? 1 : 0)) / _questions.length,
-              minHeight: 6,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
-                  Text(
-                    'ဘယ်စကားလုံး အသံလဲ?',
-                    style: theme.textTheme.titleMedium?.copyWith(
+    final isDark = theme.brightness == Brightness.dark;
+    final scoreFg = isDark ? const Color(0xFFFDE68A) : const Color(0xFFB45309);
+
+    Widget buildHeader() => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'မေးခွန်း ${_index + 1} / ${_questions.length}',
+                    maxLines: 1,
+                    style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    q.set.titleMy,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: const Color(0xFFF59E0B).withValues(alpha: 0.35),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 14,
+                    color: Color(0xFFF59E0B),
                   ),
-                  const SizedBox(height: 14),
-                  ThaiPlaybackButton(
-                    phrase: _phraseFor(
-                      'tone_q_$_index',
-                      target.thai,
-                      target.myanmar,
-                      target.roman,
+                  const SizedBox(width: 3),
+                  Text(
+                    '$_score',
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: scoreFg,
                     ),
-                    appState: widget.appState,
-                    playbackService: widget.playbackService,
-                    label: 'အသံနားထောင်မယ်',
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 14),
-          for (var i = 0; i < q.set.words.length; i++) ...[
-            if (i > 0) const SizedBox(height: 10),
-            Builder(
-              builder: (context) {
-                final word = q.set.words[i];
-                final info = toneInfoFor(word.toneId);
-                final isWrong = _wrongIndices.contains(i);
-                final isCorrect = _answeredCorrect && i == q.targetIndex;
-                return Material(
-                  color: isCorrect
-                      ? const Color(0xFF0D9488).withValues(alpha: 0.18)
-                      : isWrong
-                      ? const Color(0xFFEF4444).withValues(alpha: 0.14)
-                      : scheme.surfaceContainerLow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    side: BorderSide(
-                      color: isCorrect
-                          ? const Color(0xFF0D9488)
-                          : isWrong
-                          ? const Color(0xFFEF4444)
-                          : scheme.outlineVariant,
-                      width: isCorrect ? 2 : 1,
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    key: ValueKey('tone-quiz-choice-$i'),
-                    onTap: () => _choose(i),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  word.myanmar,
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                Text(
-                                  _answeredCorrect
-                                      ? '${word.thai} · ${info.shortMy}'
-                                      : word.thai,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: _answeredCorrect
-                                        ? info.color
-                                        : scheme.onSurfaceVariant,
-                                    fontWeight: _answeredCorrect
-                                        ? FontWeight.w700
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (isCorrect)
-                            const Icon(
-                              Icons.check_circle_rounded,
-                              color: Color(0xFF0D9488),
-                            )
-                          else if (isWrong)
-                            const Icon(
-                              Icons.cancel_rounded,
-                              color: Color(0xFFEF4444),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
           ],
-          const SizedBox(height: 16),
-          if (_answeredCorrect)
-            FilledButton.icon(
-              key: const ValueKey('tone-quiz-next'),
-              onPressed: _nextQuestion,
-              icon: const Icon(Icons.arrow_forward_rounded),
-              label: Text(
-                _index + 1 >= _questions.length
-                    ? 'ရလဒ်ကြည့်မယ်'
-                    : 'နောက်မေးခွန်း',
+        ),
+        const SizedBox(height: 8),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(99),
+          child: LinearProgressIndicator(
+            value: (_index + (_answeredCorrect ? 1 : 0)) / _questions.length,
+            minHeight: 6,
+            backgroundColor: scheme.surfaceContainerHighest,
+            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF14B8A6)),
+          ),
+        ),
+      ],
+    );
+
+    Widget buildHeroCard({required bool expandContent}) {
+      final inner = Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(
+                0xFF0D9488,
+              ).withValues(alpha: isDark ? 0.18 : 0.12),
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(
+                color: const Color(0xFF14B8A6).withValues(alpha: 0.42),
               ),
-            )
-          else if (_wrongIndices.isNotEmpty)
-            Text(
-              'အသံကို ပြန်နားထောင်ပြီး ထပ်ရွေးကြည့်ပါ',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: const Color(0xFFEF4444),
+            ),
+            child: Text(
+              q.set.titleMy,
+              style: theme.textTheme.labelMedium?.copyWith(
+                color: isDark
+                    ? const Color(0xFF5EEAD4)
+                    : const Color(0xFF0F766E),
                 fontWeight: FontWeight.w700,
               ),
             ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'ဘယ်စကားလုံး အသံလဲ?',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleLarge?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 18),
+          ThaiPlaybackButton(
+            phrase: _phraseFor(
+              'tone_q_$_index',
+              target.thai,
+              target.myanmar,
+              target.roman,
+            ),
+            appState: widget.appState,
+            playbackService: widget.playbackService,
+            label: 'အသံနားထောင်မယ်',
+          ),
         ],
+      );
+      return Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment.topCenter,
+            radius: 1.15,
+            colors: [
+              const Color(0xFF0D9488).withValues(alpha: isDark ? 0.14 : 0.08),
+              scheme.surfaceContainerLow,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: const Color(0xFF14B8A6).withValues(alpha: 0.32),
+          ),
+        ),
+        child: expandContent
+            ? Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 16,
+                  ),
+                  child: inner,
+                ),
+              )
+            : Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 20,
+                ),
+                child: inner,
+              ),
+      );
+    }
+
+    Widget buildChoices() => Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < q.set.words.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          Builder(
+            builder: (context) {
+              final word = q.set.words[i];
+              final info = toneInfoFor(word.toneId);
+              final isWrong = _wrongIndices.contains(i);
+              final isCorrect = _answeredCorrect && i == q.targetIndex;
+              return Material(
+                color: isCorrect
+                    ? const Color(0xFF0D9488).withValues(alpha: 0.18)
+                    : isWrong
+                    ? const Color(0xFFEF4444).withValues(alpha: 0.14)
+                    : scheme.surfaceContainerLow,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  side: BorderSide(
+                    color: isCorrect
+                        ? const Color(0xFF0D9488)
+                        : isWrong
+                        ? const Color(0xFFEF4444)
+                        : scheme.outlineVariant,
+                    width: isCorrect ? 2 : 1,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  key: ValueKey('tone-quiz-choice-$i'),
+                  onTap: () => _choose(i),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                word.myanmar,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                _answeredCorrect
+                                    ? '${word.thai} · ${info.shortMy}'
+                                    : word.thai,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: _answeredCorrect
+                                      ? info.color
+                                      : scheme.onSurfaceVariant,
+                                  fontWeight: _answeredCorrect
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isCorrect)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: Color(0xFF0D9488),
+                          )
+                        else if (isWrong)
+                          const Icon(
+                            Icons.cancel_rounded,
+                            color: Color(0xFFEF4444),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ],
+    );
+
+    Widget buildFooterSlot() {
+      if (_answeredCorrect) {
+        return SizedBox(
+          height: 52,
+          child: FilledButton.icon(
+            key: const ValueKey('tone-quiz-next'),
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFF0D9488),
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+            onPressed: _nextQuestion,
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                _index + 1 >= _questions.length
+                    ? 'ရလဒ်ကြည့်မယ်'
+                    : 'နောက်မေးခွန်း',
+                maxLines: 1,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+        );
+      }
+      if (_wrongIndices.isNotEmpty) {
+        return Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEF4444).withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: const Color(0xFFEF4444).withValues(alpha: 0.55),
+            ),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                'အသံကို ပြန်နားထောင်ပြီး ထပ်ရွေးကြည့်ပါ',
+                maxLines: 1,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: const Color(0xFFEF4444),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      return Container(
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow.withValues(alpha: 0.65),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.65),
+          ),
+        ),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'အသံနားထောင်ပြီး မှန်တဲ့စကားလုံး ရွေးပါ',
+              maxLines: 1,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return SizedBox.expand(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
+          final minHeight = q.set.words.length >= 4 ? 660 : 580;
+          final useScrollFallback =
+              constraints.maxHeight < minHeight || textScale > 1.35;
+          if (useScrollFallback) {
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  buildHeader(),
+                  const SizedBox(height: 14),
+                  buildHeroCard(expandContent: false),
+                  const SizedBox(height: 14),
+                  buildChoices(),
+                  const SizedBox(height: 12),
+                  buildFooterSlot(),
+                ],
+              ),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                buildHeader(),
+                const SizedBox(height: 14),
+                Expanded(child: buildHeroCard(expandContent: true)),
+                const SizedBox(height: 14),
+                buildChoices(),
+                const SizedBox(height: 12),
+                buildFooterSlot(),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

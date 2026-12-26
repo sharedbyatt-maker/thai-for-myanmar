@@ -274,4 +274,85 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'Alphabet quiz fills viewport cleanly without top/bottom voids or overflow',
+    (tester) async {
+      final state = AppState();
+      await state.load();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(voiceLookupWindow: Duration.zero),
+        catalog: ThaiAudioCatalog.empty(),
+      );
+      addTearDown(playback.dispose);
+
+      for (final size in [
+        const Size(360, 740),
+        const Size(412, 915),
+        const Size(1280, 800),
+      ]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey('quiz_vp_$size'),
+            home: ThaiAlphabetQuizScreen(
+              appState: state,
+              playbackService: playback,
+              random: Random(3),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final scopeTop = tester
+            .getTopLeft(
+              find.byKey(const ValueKey('alpha-quiz-scope-consonants')),
+            )
+            .dy;
+        expect(scopeTop, lessThan(110), reason: 'top void at $size');
+
+        for (var i = 0; i < 4; i++) {
+          final choice = find.byKey(ValueKey('alpha-quiz-choice-$i'));
+          expect(choice, findsOneWidget);
+          expect(
+            tester.getBottomRight(choice).dy,
+            lessThanOrEqualTo(size.height),
+          );
+        }
+
+        final footer = find.text('မှန်ကန်တဲ့ ထိုင်းအက္ခရာကို ရွေးပါ');
+        expect(footer, findsOneWidget);
+        final footerBottom = tester.getBottomRight(footer).dy;
+        expect(footerBottom, lessThanOrEqualTo(size.height));
+        expect(
+          size.height - footerBottom,
+          lessThan(48),
+          reason: 'bottom void at $size',
+        );
+        expect(tester.takeException(), isNull);
+      }
+
+      // Tiny phone + 2x text falls back to scrolling safely.
+      tester.view.physicalSize = const Size(320, 560);
+      tester.view.devicePixelRatio = 1;
+      tester.view.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        MaterialApp(
+          key: const ValueKey('quiz_tiny_2x'),
+          home: ThaiAlphabetQuizScreen(
+            appState: state,
+            playbackService: playback,
+            random: Random(3),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
