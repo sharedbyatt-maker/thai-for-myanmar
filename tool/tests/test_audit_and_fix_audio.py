@@ -15,7 +15,7 @@ SPEC.loader.exec_module(a)
 class AuditAndFixAudioTests(unittest.TestCase):
     def test_load_inventory_counts_and_known_bad_items_in_phase1(self):
         inventory = a.load_inventory(ROOT)
-        self.assertEqual(len(inventory), 1510)
+        self.assertEqual(len(inventory), 1524)
         phase1 = [item for item in inventory if item["isPhase1Neural2"]]
         self.assertEqual(len(phase1), 322)
 

@@ -44,6 +44,12 @@
       "asset": "audio/thai/greet_no_problem_shared_71a24734bf863158.mp3"
     },
     {
+      "phraseId": "greet_no_problem",
+      "form": "male",
+      "thai": "ไม่เป็นไร",
+      "asset": "audio/thai/greet_no_problem_male_fe98e3250df8ba66.mp3"
+    },
+    {
       "phraseId": "intro_name",
       "form": "male",
       "thai": "ผมชื่อ…ครับ",
@@ -74,16 +80,34 @@
       "asset": "audio/thai/numbers_one_shared_655a483aeb45f314.mp3"
     },
     {
+      "phraseId": "numbers_one",
+      "form": "male",
+      "thai": "หนึ่ง",
+      "asset": "audio/thai/numbers_one_male_abc17947fcc637ab.mp3"
+    },
+    {
       "phraseId": "numbers_two",
       "form": "shared",
       "thai": "สอง",
       "asset": "audio/thai/numbers_two_shared_0b1d97dc8ba67f2b.mp3"
     },
     {
+      "phraseId": "numbers_two",
+      "form": "male",
+      "thai": "สอง",
+      "asset": "audio/thai/numbers_two_male_84cde13f6fd2a4da.mp3"
+    },
+    {
       "phraseId": "numbers_three",
       "form": "shared",
       "thai": "สาม",
       "asset": "audio/thai/numbers_three_shared_882487970ecc6aca.mp3"
+    },
+    {
+      "phraseId": "numbers_three",
+      "form": "male",
+      "thai": "สาม",
+      "asset": "audio/thai/numbers_three_male_fb7631eba16955d3.mp3"
     },
     {
       "phraseId": "numbers_how_many",
@@ -1112,10 +1136,22 @@
       "asset": "audio/thai/numbers_0_shared_248a841dfc2a4d76.mp3"
     },
     {
+      "phraseId": "numbers_0",
+      "form": "male",
+      "thai": "ศูนย์",
+      "asset": "audio/thai/numbers_0_male_2c0cae31ab4f0d7e.mp3"
+    },
+    {
       "phraseId": "numbers_4",
       "form": "shared",
       "thai": "สี่",
       "asset": "audio/thai/numbers_4_shared_d9b0de1b733ffe8d.mp3"
+    },
+    {
+      "phraseId": "numbers_4",
+      "form": "male",
+      "thai": "สี่",
+      "asset": "audio/thai/numbers_4_male_0002465ada430d0f.mp3"
     },
     {
       "phraseId": "numbers_5",
@@ -1124,10 +1160,22 @@
       "asset": "audio/thai/numbers_5_shared_bf063996e23dee7d.mp3"
     },
     {
+      "phraseId": "numbers_5",
+      "form": "male",
+      "thai": "ห้า",
+      "asset": "audio/thai/numbers_5_male_1cdde2302b580080.mp3"
+    },
+    {
       "phraseId": "numbers_6",
       "form": "shared",
       "thai": "หก",
       "asset": "audio/thai/numbers_6_shared_93a6245f580b7263.mp3"
+    },
+    {
+      "phraseId": "numbers_6",
+      "form": "male",
+      "thai": "หก",
+      "asset": "audio/thai/numbers_6_male_fde80b20566e73b9.mp3"
     },
     {
       "phraseId": "numbers_7",
@@ -1136,16 +1184,34 @@
       "asset": "audio/thai/numbers_7_shared_311b8d48b3f6a120.mp3"
     },
     {
+      "phraseId": "numbers_7",
+      "form": "male",
+      "thai": "เจ็ด",
+      "asset": "audio/thai/numbers_7_male_0fdf36c85773169a.mp3"
+    },
+    {
       "phraseId": "numbers_8",
       "form": "shared",
       "thai": "แปด",
       "asset": "audio/thai/numbers_8_shared_1988a02928400121.mp3"
     },
     {
+      "phraseId": "numbers_8",
+      "form": "male",
+      "thai": "แปด",
+      "asset": "audio/thai/numbers_8_male_d09747792a07aaa7.mp3"
+    },
+    {
       "phraseId": "numbers_9",
       "form": "shared",
       "thai": "เก้า",
       "asset": "audio/thai/numbers_9_shared_ffb1590cfabc1a92.mp3"
+    },
+    {
+      "phraseId": "numbers_9",
+      "form": "male",
+      "thai": "เก้า",
+      "asset": "audio/thai/numbers_9_male_70ddc41904f30a23.mp3"
     },
     {
       "phraseId": "money_total",
@@ -1584,6 +1650,12 @@
       "form": "shared",
       "thai": "ขอดูก่อนนะ",
       "asset": "audio/thai/shopping_just_looking_shared_71bf7c9907f82a77.mp3"
+    },
+    {
+      "phraseId": "shopping_just_looking",
+      "form": "male",
+      "thai": "ขอดูก่อนนะ",
+      "asset": "audio/thai/shopping_just_looking_male_a9b27250ed61f9de.mp3"
     },
     {
       "phraseId": "shopping_exchange",
@@ -2348,6 +2420,12 @@
       "asset": "audio/thai/street_no_chili_shared_a5e8cc54540f7da8.mp3"
     },
     {
+      "phraseId": "street_no_chili",
+      "form": "male",
+      "thai": "ไม่ใส่พริก",
+      "asset": "audio/thai/street_no_chili_male_b203948c2e6dadef.mp3"
+    },
+    {
       "phraseId": "street_less_sweet",
       "form": "male",
       "thai": "หวานน้อยได้ไหมครับ",
@@ -2412,6 +2490,12 @@
       "form": "shared",
       "thai": "ขอน้ำจิ้มไม่เผ็ด",
       "asset": "audio/thai/street_sauce_not_spicy_shared_a2fec7df155c174e.mp3"
+    },
+    {
+      "phraseId": "street_sauce_not_spicy",
+      "form": "male",
+      "thai": "ขอน้ำจิ้มไม่เผ็ด",
+      "asset": "audio/thai/street_sauce_not_spicy_male_4f66aa31669caa1a.mp3"
     },
     {
       "phraseId": "taxi_go_to_place",

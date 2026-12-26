@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_for_myanmar/data/alphabet_tones_audio.dart';
@@ -272,6 +274,54 @@ void main() {
             femaleMatch?.assetPath,
             allOf(startsWith('audio/thai/'), endsWith('.mp3')),
             reason: 'Missing female match for tone $word ($cid)',
+          );
+        }
+      },
+    );
+
+    test(
+      'bundled manifests resolve distinct male and female audio for all 502 everyday phrases',
+      () async {
+        TestWidgetsFlutterBinding.ensureInitialized();
+        final raw = await rootBundle.loadString('assets/data/phrases.json');
+        final phrases = (jsonDecode(raw) as List<dynamic>)
+            .map((e) => Phrase.fromJson(e as Map<String, dynamic>))
+            .toList();
+        expect(phrases.length, 502);
+
+        final catalog = await ThaiAudioCatalog.load(rootBundle);
+        for (final phrase in phrases) {
+          final maleMatch = catalog.match(phrase, 'male');
+          final femaleMatch = catalog.match(phrase, 'female');
+          expect(
+            maleMatch,
+            isNotNull,
+            reason: 'Missing male audio for ${phrase.id}',
+          );
+          expect(
+            maleMatch!.form,
+            ThaiAudioForm.male,
+            reason: 'Expected dedicated male audio for ${phrase.id}',
+          );
+          expect(
+            maleMatch.assetPath,
+            allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+            reason: 'Invalid male asset path for ${phrase.id}',
+          );
+          expect(
+            femaleMatch,
+            isNotNull,
+            reason: 'Missing female audio for ${phrase.id}',
+          );
+          expect(
+            femaleMatch!.assetPath,
+            allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+            reason: 'Invalid female asset path for ${phrase.id}',
+          );
+          expect(
+            maleMatch.assetPath,
+            isNot(femaleMatch.assetPath),
+            reason: 'Male and female audio must be distinct for ${phrase.id}',
           );
         }
       },
