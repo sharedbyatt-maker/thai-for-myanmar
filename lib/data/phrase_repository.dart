@@ -126,6 +126,8 @@ class PhraseRepository {
   static String normalize(String input) => input
       .toLowerCase()
       .replaceAll('\u200b', '')
+      .replaceAll('\u103a\u1037', '\u1037\u103a')
+      .replaceAll('\u1036\u102f', '\u102f\u1036')
       .replaceAll('စျ', 'ဈ')
       .trim()
       .replaceAll(_spaces, ' ');

@@ -19,6 +19,7 @@ import 'package:thai_for_myanmar/screens/speech_setup_screen.dart';
 import 'package:thai_for_myanmar/screens/study_session_screen.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
 import 'package:thai_for_myanmar/widgets/thai_playback_button.dart';
+import 'package:thai_for_myanmar/widgets/speaker_dialog.dart';
 import 'package:thai_for_myanmar/widgets/daily_goal_card.dart';
 import 'package:thai_for_myanmar/widgets/rank_card.dart';
 import 'package:thai_for_myanmar/learning/study_catalog.dart';
@@ -1154,6 +1155,90 @@ void main() {
     expect(find.byType(SavedPhraseIssuesScreen), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'SpeakerDialog supports font resize, copy, and slow playback without '
+    'overflow',
+    (tester) async {
+      for (final size in [const Size(320, 760), const Size(1280, 800)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+
+        final state = AppState();
+        await state.load();
+        final playback = _playbackService();
+        addTearDown(playback.dispose);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            key: ValueKey('speaker_$size'),
+            home: Scaffold(
+              body: SpeakerDialog(
+                phrase: repository.phrases.first,
+                appState: state,
+                playbackService: playback,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final textFinder = find.byKey(const ValueKey('speaker-thai-text'));
+        expect(textFinder, findsOneWidget);
+        expect(find.byKey(const ValueKey('speaker-font-up')), findsOneWidget);
+        expect(find.byKey(const ValueKey('speaker-font-down')), findsOneWidget);
+        expect(find.byKey(const ValueKey('speaker-copy')), findsOneWidget);
+        expect(find.byKey(const ValueKey('speaker-slow-play')), findsOneWidget);
+        expect(find.text('ထိုင်းအသံ နားထောင်ရန်'), findsOneWidget);
+
+        final initialSize = tester
+            .widget<SelectableText>(textFinder)
+            .style!
+            .fontSize!;
+        await tester.tap(find.byKey(const ValueKey('speaker-font-up')));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<SelectableText>(textFinder).style!.fontSize,
+          initialSize + 4,
+        );
+
+        await tester.tap(find.byKey(const ValueKey('speaker-font-down')));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<SelectableText>(textFinder).style!.fontSize,
+          initialSize,
+        );
+
+        final copied = <String>[];
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData') {
+              copied.add('${(call.arguments as Map)['text']}');
+            }
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+
+        await tester.tap(find.byKey(const ValueKey('speaker-copy')));
+        await tester.pumpAndSettle();
+        expect(copied, [repository.phrases.first.thaiFor(state.politeStyle)]);
+        expect(find.text('ထိုင်းစာ Copy ကူးပြီးပါပြီ'), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('speaker-slow-play')));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
 }
 
 Future<void> _pumpUi(WidgetTester tester) async {

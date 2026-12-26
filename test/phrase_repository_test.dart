@@ -86,4 +86,25 @@ void main() {
       contains(callback.id),
     );
   });
+
+  test('normalizes Myanmar Unicode combining-mark ordering in search', () {
+    expect(
+      PhraseRepository.normalize('မုန\u103a\u1037'),
+      PhraseRepository.normalize('မုန\u1037\u103a'),
+    );
+    expect(
+      PhraseRepository.normalize('ဆေးရ\u1036\u102f'),
+      PhraseRepository.normalize('ဆေးရ\u102f\u1036'),
+    );
+    final variantA = repository
+        .search('ဆေးရ\u1036\u102f')
+        .map((p) => p.id)
+        .toList();
+    final variantB = repository
+        .search('ဆေးရ\u102f\u1036')
+        .map((p) => p.id)
+        .toList();
+    expect(variantA, isNotEmpty);
+    expect(variantA, variantB);
+  });
 }
