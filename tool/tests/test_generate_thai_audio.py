@@ -1,8 +1,12 @@
 import importlib.util
 import json
+import os
 from pathlib import Path
+import sys
 import tempfile
+import types
 import unittest
+from unittest import mock
 
 SPEC = importlib.util.spec_from_file_location("generator", Path(__file__).parents[1] / "generate_thai_audio.py")
 g = importlib.util.module_from_spec(SPEC)
@@ -168,6 +172,98 @@ class AudioGenerationTests(unittest.TestCase):
                     self.verify,
                     max_characters=1,
                 )
+
+    def _fake_google_modules(self, default_fn=None, from_info_fn=None):
+        google_pkg = types.ModuleType("google")
+        google_auth = types.ModuleType("google.auth")
+        google_auth.default = default_fn or (lambda scopes=None: (object(), "default-proj"))
+        google_oauth2 = types.ModuleType("google.oauth2")
+        service_account = types.ModuleType("google.oauth2.service_account")
+
+        class FakeCredentials:
+            from_service_account_info = staticmethod(
+                from_info_fn or (lambda info, scopes=None: ("sa-creds", info, scopes))
+            )
+
+        service_account.Credentials = FakeCredentials
+        google_pkg.auth = google_auth
+        google_pkg.oauth2 = google_oauth2
+        google_oauth2.service_account = service_account
+        return {
+            "google": google_pkg,
+            "google.auth": google_auth,
+            "google.oauth2": google_oauth2,
+            "google.oauth2.service_account": service_account,
+        }
+
+    def test_resolve_cloud_credentials_uses_json_secret_when_set(self):
+        fake_creds = object()
+        seen = {}
+
+        def from_info(info, scopes=None):
+            seen["info"] = info
+            seen["scopes"] = scopes
+            return fake_creds
+
+        payload = json.dumps({"project_id": "secret-proj", "type": "service_account"})
+        with mock.patch.dict(sys.modules, self._fake_google_modules(from_info_fn=from_info)):
+            with mock.patch.dict(os.environ, {"GOOGLE_TTS_CREDENTIALS_JSON": payload}, clear=True):
+                creds, project = g.resolve_cloud_credentials()
+        self.assertIs(creds, fake_creds)
+        self.assertEqual(project, "secret-proj")
+        self.assertEqual(seen["scopes"], ["https://www.googleapis.com/auth/cloud-platform"])
+
+    def test_resolve_cloud_credentials_adc_project_precedence(self):
+        fake_creds = types.SimpleNamespace(quota_project_id="quota-proj")
+        default_fn = lambda scopes=None: (fake_creds, "default-proj")
+        modules = self._fake_google_modules(default_fn=default_fn)
+
+        with mock.patch.dict(sys.modules, modules):
+            with mock.patch.dict(
+                os.environ,
+                {"GOOGLE_CLOUD_PROJECT": "env-proj", "DEVSHELL_PROJECT_ID": "shell-proj"},
+                clear=True,
+            ):
+                creds, project = g.resolve_cloud_credentials()
+                self.assertIs(creds, fake_creds)
+                self.assertEqual(project, "env-proj")
+
+            with mock.patch.dict(os.environ, {"DEVSHELL_PROJECT_ID": "shell-proj"}, clear=True):
+                _, project = g.resolve_cloud_credentials()
+                self.assertEqual(project, "shell-proj")
+
+            with mock.patch.dict(os.environ, {}, clear=True):
+                _, project = g.resolve_cloud_credentials()
+                self.assertEqual(project, "quota-proj")
+
+        no_quota_creds = object()
+        modules_default = self._fake_google_modules(
+            default_fn=lambda scopes=None: (no_quota_creds, "default-proj")
+        )
+        with mock.patch.dict(sys.modules, modules_default):
+            with mock.patch.dict(os.environ, {}, clear=True):
+                _, project = g.resolve_cloud_credentials()
+                self.assertEqual(project, "default-proj")
+
+    def test_resolve_cloud_credentials_errors_on_adc_failure_or_missing_project(self):
+        def failing_default(scopes=None):
+            raise RuntimeError("no creds")
+
+        with mock.patch.dict(sys.modules, self._fake_google_modules(default_fn=failing_default)):
+            with mock.patch.dict(os.environ, {}, clear=True):
+                with self.assertRaises(ValueError) as ctx:
+                    g.resolve_cloud_credentials()
+                self.assertIn("Cloud Shell", str(ctx.exception))
+
+        modules_no_project = self._fake_google_modules(
+            default_fn=lambda scopes=None: (object(), None)
+        )
+        with mock.patch.dict(sys.modules, modules_no_project):
+            with mock.patch.dict(os.environ, {}, clear=True):
+                with mock.patch.object(g.shutil, "which", return_value=None):
+                    with self.assertRaises(ValueError) as ctx:
+                        g.resolve_cloud_credentials()
+                    self.assertIn("GOOGLE_CLOUD_PROJECT", str(ctx.exception))
 
 
 if __name__ == "__main__":

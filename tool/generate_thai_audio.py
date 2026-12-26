@@ -67,25 +67,65 @@ def verify_mp3(path):
         raise ValueError("MP3 decode failed")
 
 
+def resolve_cloud_credentials():
+    """Return (credentials, project_id) using JSON secret or Application Default Credentials."""
+    scopes = ["https://www.googleapis.com/auth/cloud-platform"]
+    raw = os.environ.get("GOOGLE_TTS_CREDENTIALS_JSON", "").strip()
+    if raw:
+        from google.oauth2 import service_account
+
+        try:
+            info = json.loads(raw)
+            if not isinstance(info, dict):
+                raise ValueError("JSON credential must be an object")
+            credentials = service_account.Credentials.from_service_account_info(
+                info, scopes=scopes
+            )
+        except Exception:
+            raise ValueError("Invalid Google service-account JSON secret") from None
+        project = (info.get("project_id") or "").strip()
+        if not project:
+            raise ValueError("Service-account JSON has no project_id")
+        return credentials, project
+
+    import google.auth
+
+    try:
+        credentials, default_project = google.auth.default(scopes=scopes)
+    except Exception:
+        raise ValueError(
+            "No Google Cloud credentials found. Run inside Google Cloud Shell, "
+            "use `gcloud auth application-default login`, or set GOOGLE_TTS_CREDENTIALS_JSON."
+        ) from None
+
+    project = (
+        os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip()
+        or os.environ.get("DEVSHELL_PROJECT_ID", "").strip()
+        or (getattr(credentials, "quota_project_id", None) or "").strip()
+        or (default_project or "").strip()
+    )
+    if not project and shutil.which("gcloud"):
+        probe = subprocess.run(
+            ["gcloud", "config", "get-value", "project"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=False,
+        )
+        candidate = (probe.stdout or "").strip()
+        if probe.returncode == 0 and candidate and candidate != "(unset)":
+            project = candidate
+    if not project:
+        raise ValueError("Set GOOGLE_CLOUD_PROJECT to your Google Cloud project ID")
+    return credentials, project
+
+
 def cloud_synthesizer(voices):
     # Credentials are read only here: planning and unit tests need no cloud packages.
     from google.auth.transport.requests import AuthorizedSession
-    from google.oauth2 import service_account
 
-    raw = os.environ.get("GOOGLE_TTS_CREDENTIALS_JSON", "")
-    if not raw:
-        raise ValueError("Set the GOOGLE_TTS_CREDENTIALS_JSON GitHub secret")
-    try:
-        info = json.loads(raw)
-        credentials = service_account.Credentials.from_service_account_info(
-            info, scopes=["https://www.googleapis.com/auth/cloud-platform"]
-        )
-    except Exception:
-        raise ValueError("Invalid Google service-account JSON secret") from None
+    credentials, project = resolve_cloud_credentials()
     session = AuthorizedSession(credentials)
-    project = info.get("project_id")
-    if not project:
-        raise ValueError("Service-account JSON has no project_id")
     headers = {"x-goog-user-project": project}
     # Validate both selected voices before the first billable synthesis call.
     response = session.get(
@@ -104,7 +144,7 @@ def cloud_synthesizer(voices):
             "voice": {"languageCode": "th-TH", "name": voices[row["form"]]},
             "audioConfig": {"audioEncoding": "MP3"},
         }
-        for attempt in range(4):
+        for attempt in range(6):
             response = session.post(
                 "https://texttospeech.googleapis.com/v1/text:synthesize",
                 json=payload, headers=headers, timeout=90,
@@ -117,10 +157,19 @@ def cloud_synthesizer(voices):
                     return audio
                 except Exception:
                     raise ValueError("Google returned invalid audioContent") from None
-            if response.status_code not in {429, 500, 502, 503, 504} or attempt == 3:
+            if response.status_code not in {429, 500, 502, 503, 504} or attempt == 5:
                 # Never print response bodies, request headers or credentials.
                 raise ValueError(f"Synthesis failed (HTTP {response.status_code}); partial bundle preserved")
-            time.sleep(2 ** (attempt + 1))
+            retry_after = response.headers.get("Retry-After") if hasattr(response, "headers") else None
+            delay = None
+            if retry_after is not None:
+                try:
+                    delay = max(1, min(60, int(str(retry_after).strip())))
+                except ValueError:
+                    delay = None
+            if delay is None:
+                delay = min(30, 2 ** (attempt + 1))
+            time.sleep(delay)
         raise AssertionError("unreachable")
 
     return synthesize

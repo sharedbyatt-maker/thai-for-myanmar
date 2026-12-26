@@ -9,8 +9,26 @@ Current corpus: 502 phrases, 488 paired male/female phrases and 14 neutral phras
 1. Merge the audio-generation pull request into `main`. GitHub only lists a new `workflow_dispatch` workflow after it exists on the default branch.
 2. In [Google Cloud Console](https://console.cloud.google.com/), create or select a project, attach an active billing account, and enable **Cloud Text-to-Speech API** (`texttospeech.googleapis.com`). Generation can incur charges. Review [current pricing](https://cloud.google.com/text-to-speech/pricing), set a project budget alert, and review API quotas. Budget alerts are notifications, not a hard spending cap.
 3. Under **IAM & Admin → Service Accounts**, create a dedicated service account for this project. Grant **Service Usage Consumer** (`roles/serviceusage.serviceUsageConsumer`) on the billing/quota project. Do not grant Owner or Editor just for this workflow. The workflow uses that same project's ID from the credential JSON as the quota project.
-4. On that service account, use **Keys → Add key → Create new key → JSON**. Keep this file private. If organization policy prevents JSON keys, use an administrator-approved Workload Identity Federation setup instead; do not disable the organization's policy. The checked-in workflow currently expects JSON authentication.
+4. On that service account, use **Keys → Add key → Create new key → JSON**. Keep this file private. If organization policy prevents JSON keys, use the keyless **Google Cloud Shell** option below or an administrator-approved Workload Identity Federation setup; do not disable the organization's policy. The checked-in GitHub Actions workflow expects JSON authentication.
 5. In this GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret**. Name it **`GOOGLE_TTS_CREDENTIALS_JSON`**. Paste the entire JSON file contents as the value. Do not paste the key into chat, source files, issues or pull requests. Delete the downloaded local copy when you have securely stored the secret and no longer need it. Revoke the key when the generation project is finished.
+
+### Keyless option: Google Cloud Shell (when JSON keys are blocked)
+
+If your Google Cloud organization enforces `iam.disableServiceAccountKeyCreation`, you do **not** need to disable the policy or create any JSON key. `tool/generate_thai_audio.py` automatically falls back to Google Cloud **Application Default Credentials (ADC)** when `GOOGLE_TTS_CREDENTIALS_JSON` is unset:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), make sure **Cloud Text-to-Speech API** is enabled and open **Activate Cloud Shell** (`>_` icon in the top bar).
+2. Run:
+   ```bash
+   export GOOGLE_CLOUD_PROJECT="<your-project-id>"
+   git clone --depth 1 https://github.com/sharedbyatt-maker/thai-for-myanmar.git ~/thai-for-myanmar
+   cd ~/thai-for-myanmar
+   python3 -m pip install -q --user -r tool/requirements-audio.txt
+   command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+   python3 tool/generate_thai_audio.py --scope full_app --generate
+   zip -r ~/chang-thai-chirp3-hd.zip build/thai-audio
+   cloudshell download ~/chang-thai-chirp3-hd.zip
+   ```
+3. To test five phrases first, replace `--scope full_app` with `--scope sample`. Reruns reuse verified files inside `build/thai-audio-cache`.
 
 ## Generate everything
 
