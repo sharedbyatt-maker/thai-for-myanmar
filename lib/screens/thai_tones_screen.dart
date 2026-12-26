@@ -432,13 +432,22 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
         children: [
           Row(
             children: [
-              Text(
-                'မေးခွန်း ${_index + 1} / ${_questions.length}',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'မေးခွန်း ${_index + 1} / ${_questions.length}',
+                      maxLines: 1,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(width: 8),
               Text(
                 '⭐ $_score',
                 style: theme.textTheme.titleSmall?.copyWith(

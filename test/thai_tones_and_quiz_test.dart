@@ -1,15 +1,22 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thai_for_myanmar/data/thai_alphabet.dart';
 import 'package:thai_for_myanmar/data/thai_tones.dart';
+import 'package:thai_for_myanmar/screens/thai_alphabet_quiz_screen.dart';
 import 'package:thai_for_myanmar/screens/thai_alphabet_screen.dart';
 import 'package:thai_for_myanmar/services/app_state.dart';
 import 'package:thai_for_myanmar/services/lesson_sfx.dart';
 import 'package:thai_for_myanmar/services/speech_service.dart';
 import 'package:thai_for_myanmar/services/thai_audio_catalog.dart';
 import 'package:thai_for_myanmar/services/thai_playback_service.dart';
+import 'package:thai_for_myanmar/widgets/celebration.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     LessonSfx.enabled = false;
@@ -203,4 +210,66 @@ void main() {
     expect(state.toneQuizCount, 1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Alphabet quiz renders streak badge and celebration without overflow at '
+    '320px',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 760);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final state = AppState();
+      await state.load();
+      final playback = ThaiPlaybackService(
+        speechService: SpeechService(voiceLookupWindow: Duration.zero),
+        catalog: ThaiAudioCatalog.empty(),
+      );
+      addTearDown(playback.dispose);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ThaiAlphabetQuizScreen(
+            appState: state,
+            playbackService: playback,
+            random: Random(7),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      for (var q = 0; q < 10; q++) {
+        final target = thaiConsonants.firstWhere(
+          (l) =>
+              find.text(l.nameMy).evaluate().isNotEmpty &&
+              find.text('အသံ: ${l.soundMy}').evaluate().isNotEmpty,
+        );
+        final choice = find.descendant(
+          of: find.byType(InkWell),
+          matching: find.text(target.glyph),
+        );
+        await tester.ensureVisible(choice.first);
+        await tester.pumpAndSettle();
+        await tester.tap(choice.first);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        if (q == 9) {
+          expect(find.text('🔥 10'), findsOneWidget);
+        }
+
+        final next = find.byKey(const ValueKey('alpha-quiz-next'));
+        await tester.ensureVisible(next);
+        await tester.pumpAndSettle();
+        await tester.tap(next);
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.byType(Celebration), findsOneWidget);
+      expect(find.byKey(const ValueKey('alpha-quiz-replay')), findsOneWidget);
+      expect(state.alphabetQuizBest, 10);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

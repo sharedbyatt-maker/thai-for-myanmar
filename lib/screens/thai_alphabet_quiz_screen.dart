@@ -199,13 +199,22 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
       children: [
         Row(
           children: [
-            Text(
-              'မေးခွန်း ${_questionIndex + 1} / $totalQuestions',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w700,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'မေးခွန်း ${_questionIndex + 1} / $totalQuestions',
+                    maxLines: 1,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
               ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             if (_streak >= 2) ...[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -460,7 +469,10 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('ပြန်သွားမယ်'),
+                    child: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('ပြန်သွားမယ်', maxLines: 1),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -469,7 +481,10 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
                     key: const ValueKey('alpha-quiz-replay'),
                     onPressed: () => setState(() => _startRound(_scope)),
                     icon: const Icon(Icons.replay_rounded, size: 18),
-                    label: const Text('ထပ်ကစားမယ်'),
+                    label: const FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('ထပ်ကစားမယ်', maxLines: 1),
+                    ),
                   ),
                 ),
               ],

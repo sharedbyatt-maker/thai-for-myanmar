@@ -4,6 +4,7 @@ import '../data/phrase_repository.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/playful_components.dart';
+import '../widgets/achievement_badges_card.dart';
 import '../widgets/daily_goal_card.dart';
 import '../widgets/rank_card.dart';
 import '../learning/learner_rank.dart';
@@ -96,6 +97,8 @@ class ProfileScreen extends StatelessWidget {
           ],
           const SizedBox(height: 16),
           DailyGoalCard(appState: appState),
+          const SizedBox(height: 16),
+          AchievementBadgesCard(repository: repository, appState: appState),
           const SizedBox(height: 20),
           Text(
             'နောက်ဆုံး ၇ ရက်',
