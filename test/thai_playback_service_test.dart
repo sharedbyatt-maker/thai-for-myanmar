@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_for_myanmar/models/phrase.dart';
 import 'package:thai_for_myanmar/services/speech_service.dart';
@@ -243,6 +244,129 @@ void main() {
       expect(speechEngine.stopCalls, 0);
     });
   });
+
+  group('AudioPlayersThaiAssetPlayer', () {
+    test(
+      'sets playback rate after setSource when slow is pressed first',
+      () async {
+        final fake = _RecordingAudioPlayer();
+        final assetPlayer = AudioPlayersThaiAssetPlayer(player: fake);
+        addTearDown(assetPlayer.dispose);
+
+        await assetPlayer.play(
+          'audio/thai/first.mp3',
+          playbackRate: 0.75,
+          onStarted: () {},
+        );
+
+        expect(fake.calls, [
+          'setReleaseMode:stop',
+          'setSource:audio/thai/first.mp3',
+          'setPlaybackRate:0.75',
+          'resume',
+        ]);
+      },
+    );
+
+    test(
+      're-applies slow rate after preload loads a new asset even at same rate',
+      () async {
+        final fake = _RecordingAudioPlayer();
+        final assetPlayer = AudioPlayersThaiAssetPlayer(player: fake);
+        addTearDown(assetPlayer.dispose);
+
+        await assetPlayer.play(
+          'audio/thai/first.mp3',
+          playbackRate: 0.75,
+          onStarted: () {},
+        );
+        fake.calls.clear();
+
+        await assetPlayer.preload('audio/thai/second.mp3');
+        await assetPlayer.play(
+          'audio/thai/second.mp3',
+          playbackRate: 0.75,
+          onStarted: () {},
+        );
+
+        expect(fake.calls, [
+          'setSource:audio/thai/second.mp3',
+          'setPlaybackRate:0.75',
+          'resume',
+        ]);
+      },
+    );
+
+    test(
+      'normal after slow on same asset skips setSource and resets rate',
+      () async {
+        final fake = _RecordingAudioPlayer();
+        final assetPlayer = AudioPlayersThaiAssetPlayer(player: fake);
+        addTearDown(assetPlayer.dispose);
+
+        await assetPlayer.play(
+          'audio/thai/first.mp3',
+          playbackRate: 0.75,
+          onStarted: () {},
+        );
+        fake.calls.clear();
+
+        await assetPlayer.play(
+          'audio/thai/first.mp3',
+          playbackRate: 1.0,
+          onStarted: () {},
+        );
+
+        expect(fake.calls, ['setPlaybackRate:1.0', 'resume']);
+      },
+    );
+  });
+}
+
+class _RecordingAudioPlayer extends Fake implements AudioPlayer {
+  final _stateController = StreamController<PlayerState>.broadcast();
+  final _completeController = StreamController<void>.broadcast();
+  final List<String> calls = [];
+
+  @override
+  Stream<PlayerState> get onPlayerStateChanged => _stateController.stream;
+
+  @override
+  Stream<void> get onPlayerComplete => _completeController.stream;
+
+  @override
+  Future<void> setReleaseMode(ReleaseMode releaseMode) async {
+    calls.add('setReleaseMode:${releaseMode.name}');
+  }
+
+  @override
+  Future<void> setSource(Source source) async {
+    final label = source is AssetSource ? source.path : source.toString();
+    calls.add('setSource:$label');
+  }
+
+  @override
+  Future<void> setPlaybackRate(double playbackRate) async {
+    calls.add('setPlaybackRate:$playbackRate');
+  }
+
+  @override
+  Future<void> resume() async {
+    calls.add('resume');
+    _stateController.add(PlayerState.playing);
+    scheduleMicrotask(() => _completeController.add(null));
+  }
+
+  @override
+  Future<void> stop() async {
+    calls.add('stop');
+  }
+
+  @override
+  Future<void> dispose() async {
+    await _stateController.close();
+    await _completeController.close();
+  }
 }
 
 ThaiAudioCatalog _catalog(

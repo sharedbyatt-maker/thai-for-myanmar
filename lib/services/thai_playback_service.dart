@@ -248,7 +248,7 @@ class AudioPlayersThaiAssetPlayer
   _PendingAssetPlayback? _pending;
   bool _releaseModeConfigured = false;
   bool _isPlaying = false;
-  double _lastPlaybackRate = 1.0;
+  double? _appliedPlaybackRate;
   String? _preparedAssetPath;
   int _preloadGeneration = 0;
 
@@ -282,6 +282,7 @@ class AudioPlayersThaiAssetPlayer
       await _player.setSource(_sourceFor(assetPath));
       if (gen == _preloadGeneration && _pending == null && !_isPlaying) {
         _preparedAssetPath = assetPath;
+        _appliedPlaybackRate = null;
       }
     } catch (_) {
       // Best-effort preload only.
@@ -324,18 +325,20 @@ class AudioPlayersThaiAssetPlayer
     try {
       await _ensureReleaseMode();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
-      // Set playback rate before starting playback to avoid a 1.0x -> slow jump.
-      if (playbackRate != _lastPlaybackRate) {
-        await _player.setPlaybackRate(playbackRate);
-        _lastPlaybackRate = playbackRate;
+      if (_preparedAssetPath != assetPath) {
+        await _player.setSource(_sourceFor(assetPath));
+        _preparedAssetPath = assetPath;
+        _appliedPlaybackRate = null;
       }
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
-      if (_preparedAssetPath == assetPath) {
-        await _player.resume();
-      } else {
-        await _player.play(_sourceFor(assetPath));
-        _preparedAssetPath = assetPath;
+      // Apply playback rate AFTER setSource so HTMLAudioElement.load() /
+      // MediaPlayer.reset() cannot wipe a 0.75x slow rate back to 1.0x.
+      if (_appliedPlaybackRate != playbackRate) {
+        await _player.setPlaybackRate(playbackRate);
+        _appliedPlaybackRate = playbackRate;
       }
+      if (pending.cancelled) throw const _AssetPlaybackCancelled();
+      await _player.resume();
       await pending.started.future.timeout(const Duration(seconds: 5));
       pending.throwIfFailed();
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
@@ -344,7 +347,7 @@ class AudioPlayersThaiAssetPlayer
       if (pending.cancelled) throw const _AssetPlaybackCancelled();
     } catch (_) {
       _preparedAssetPath = null;
-      _lastPlaybackRate = 1.0;
+      _appliedPlaybackRate = null;
       if (!pending.cancelled) await _stopPlatformPlayer();
       rethrow;
     } finally {
