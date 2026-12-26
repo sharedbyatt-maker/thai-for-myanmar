@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -61,6 +62,9 @@ class AppState extends ChangeNotifier {
   int get alphabetQuizCount => _alphabetQuizCount;
   int get toneQuizBest => _toneQuizBest;
   int get toneQuizCount => _toneQuizCount;
+  int get streakFreezes => _learning.streakFreezes;
+  bool get canAddStreakFreeze =>
+      _learning.streakFreezes < LearningProgress.maxStreakFreezes;
   List<String> get recent => List<String>.unmodifiable(_recent);
   String get themePreference => _themePreference;
   String get politeStyle => _politeStyle;
@@ -197,6 +201,9 @@ class AppState extends ChangeNotifier {
           // Try the previous successful snapshot.
         }
       }
+      if (_learning.applyStreakFreezeIfNeeded(DateTime.now())) {
+        unawaited(_persistLearning());
+      }
     } catch (_) {
       // Keep the bundled learning experience usable if local storage is unavailable.
       _preferences = null;
@@ -301,6 +308,13 @@ class AppState extends ChangeNotifier {
       await _preferences?.setInt(_toneQuizBestKey, _toneQuizBest);
     });
     notifyListeners();
+  }
+
+  Future<bool> grantStreakFreeze() async {
+    if (!canAddStreakFreeze) return false;
+    _learning.streakFreezes += 1;
+    await saveCourse();
+    return true;
   }
 
   Future<void> recordReview(

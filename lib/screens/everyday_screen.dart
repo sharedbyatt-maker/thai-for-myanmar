@@ -10,6 +10,7 @@ import '../widgets/polite_style_picker.dart';
 import '../widgets/phrase_tile.dart';
 import '../widgets/content_frame.dart';
 import 'phrase_browser_screen.dart';
+import 'phrase_reels_screen.dart';
 import 'quick_speak_screen.dart';
 import 'situations_screen.dart';
 
@@ -316,6 +317,25 @@ class _EverydayScreenState extends State<EverydayScreen> {
                   playbackService: playbackService,
                 ),
               ),
+            ),
+            const SizedBox(height: 10),
+            LiftButton(
+              key: const ValueKey('everyday-open-reels'),
+              label: 'အမြန်ဆွဲ နားထောင် (Reels)',
+              icon: Icons.swipe_vertical_rounded,
+              onPressed: () {
+                FocusManager.instance.primaryFocus?.unfocus();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => PhraseReelsScreen(
+                      repository: repository,
+                      appState: appState,
+                      playbackService: playbackService,
+                    ),
+                  ),
+                );
+              },
             ),
             if (recent.isNotEmpty) ...[
               const SizedBox(height: 20),

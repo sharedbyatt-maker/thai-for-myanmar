@@ -33,11 +33,36 @@ class LearningProgress {
   int get reviewXp =>
       _xpPhrases.values.fold(0, (sum, ids) => sum + ids.length * 5);
   int reviewXpOn(DateTime day) => (_xpPhrases[dayKey(day)]?.length ?? 0) * 5;
+  static const int maxStreakFreezes = 3;
   int dailyGoal = 10;
+  int streakFreezes = 0;
+  final Set<String> _frozenDays = <String>{};
   int totalReviews = 0;
   int correctReviews = 0;
   int completedSessions = 0;
   bool onboardingComplete = false;
+
+  Set<String> get frozenDays => Set<String>.unmodifiable(_frozenDays);
+  bool isDayFrozen(DateTime date) => _frozenDays.contains(dayKey(date));
+  bool _hasActivityOrFreeze(DateTime date) =>
+      practiceOn(date) > 0 || isDayFrozen(date);
+
+  /// Consumes one shield to protect yesterday when the user missed a day.
+  bool applyStreakFreezeIfNeeded(DateTime now) {
+    final today = dateOnly(now);
+    final yesterday = DateTime(today.year, today.month, today.day - 1);
+    final twoDaysAgo = DateTime(today.year, today.month, today.day - 2);
+    if (streakFreezes > 0 &&
+        practiceOn(today) == 0 &&
+        practiceOn(yesterday) == 0 &&
+        !isDayFrozen(yesterday) &&
+        _hasActivityOrFreeze(twoDaysAgo)) {
+      streakFreezes -= 1;
+      _frozenDays.add(dayKey(yesterday));
+      return true;
+    }
+    return false;
+  }
 
   Map<String, ReviewCard> get cards => Map.unmodifiable(_cards);
   Map<String, int> get activity => Map.unmodifiable({
@@ -79,12 +104,13 @@ class LearningProgress {
 
   int streak(DateTime now) {
     var date = dateOnly(now);
-    if (practiceOn(date) == 0) {
+    if (!_hasActivityOrFreeze(date)) {
       date = DateTime(date.year, date.month, date.day - 1);
     }
     var count = 0;
-    while (practiceOn(date) > 0) {
-      count++;
+    while (_hasActivityOrFreeze(date)) {
+      // Frozen days bridge a missed day without inventing fake practice.
+      if (practiceOn(date) > 0) count++;
       date = DateTime(date.year, date.month, date.day - 1);
     }
     return count;
@@ -135,6 +161,8 @@ class LearningProgress {
     'activity': _activity,
     'completedLessons': _completedLessons.toList()..sort(),
     'dailyGoal': dailyGoal,
+    'streakFreezes': streakFreezes,
+    'frozenDays': _frozenDays.toList()..sort(),
     'totalReviews': totalReviews,
     'correctReviews': correctReviews,
     'completedSessions': completedSessions,
@@ -223,6 +251,21 @@ class LearningProgress {
     final goal = json['dailyGoal'];
     if (goal is int && const {5, 10, 20}.contains(goal)) {
       result.dailyGoal = goal;
+    }
+    final freezes = json['streakFreezes'];
+    if (freezes is int && freezes >= 0) {
+      result.streakFreezes = freezes.clamp(0, maxStreakFreezes);
+    }
+    final frozen = json['frozenDays'];
+    if (frozen is List) {
+      for (final item in frozen) {
+        if (item is String) {
+          final parsed = DateTime.tryParse(item);
+          if (parsed != null && dayKey(parsed) == item) {
+            result._frozenDays.add(item);
+          }
+        }
+      }
     }
     int nonNegative(String key) {
       final value = json[key];

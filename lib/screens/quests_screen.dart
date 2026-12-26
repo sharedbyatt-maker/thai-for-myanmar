@@ -171,6 +171,11 @@ class _QuestsScreenState extends State<QuestsScreen> {
           ),
           const SizedBox(height: 12),
           ...quests.daily.map((q) => _QuestCard(quest: q)),
+          _StreakFreezeCard(appState: appState, showAds: widget.showAds),
+          _AllAroundMissionCard(
+            appState: appState,
+            now: widget.clock?.call() ?? DateTime.now(),
+          ),
           if (widget.showAds) const InlineAdSlot(native: true),
           const SizedBox(height: 18),
           Text('ဒီအပတ်', style: Theme.of(context).textTheme.titleLarge),
@@ -207,6 +212,183 @@ class _QuestsScreenState extends State<QuestsScreen> {
       );
     },
   );
+}
+
+class _StreakFreezeCard extends StatelessWidget {
+  const _StreakFreezeCard({required this.appState, required this.showAds});
+
+  final AppState appState;
+  final bool showAds;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final count = appState.streakFreezes;
+    return Card(
+      key: const ValueKey('streak-freeze-card'),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0D9488).withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.shield_rounded,
+                    color: Color(0xFF0D9488),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'ရက်ဆက် ကာကွယ်ဒိုင်း ($count / 3)',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'တစ်ရက် မေ့ပြီး မလေ့ကျင့်မိရင် ရက်ဆက် '
+                        'မပြတ်အောင် အလိုအလျောက် ကာကွယ်ပေးပါတယ်။',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            if (appState.canAddStreakFreeze && showAds) ...[
+              const SizedBox(height: 10),
+              AdBonusButton(
+                icon: Icons.shield_outlined,
+                label: 'ကြော်ငြာကြည့်ပြီး ကာကွယ်ဒိုင်း ၁ ခု ယူမယ်',
+                onReward: () async {
+                  await appState.grantStreakFreeze();
+                },
+              ),
+            ] else if (!appState.canAddStreakFreeze) ...[
+              const SizedBox(height: 10),
+              const Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Chip(
+                  avatar: Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF0D9488),
+                    size: 18,
+                  ),
+                  label: Text('ကာကွယ်ဒိုင်း အပြည့်ရှိပြီးပါပြီ ✓'),
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AllAroundMissionCard extends StatelessWidget {
+  const _AllAroundMissionCard({required this.appState, required this.now});
+
+  final AppState appState;
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final items = [
+      (
+        'သင်ခန်းစာ / လေ့ကျင့်ခန်း',
+        appState.learning.practiceOn(now) > 0,
+        Icons.menu_book_rounded,
+      ),
+      (
+        'အက္ခရာ / သရ ရေးကျင့်',
+        appState.practicedLetters.isNotEmpty,
+        Icons.draw_outlined,
+      ),
+      (
+        'ဉာဏ်စမ်း ဖြေဆို',
+        (appState.alphabetQuizCount +
+                appState.toneQuizCount +
+                appState.quizCount) >
+            0,
+        Icons.quiz_outlined,
+      ),
+    ];
+    final doneCount = items.where((e) => e.$2).length;
+    return Card(
+      key: const ValueKey('all-around-mission-card'),
+      margin: const EdgeInsets.only(bottom: 12),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'စုံလင်တဲ့ လေ့လာမှု မစ်ရှင်',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  '$doneCount / 3',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: const Color(0xFF0D9488),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final (label, done, icon) in items)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(
+                      done ? Icons.check_circle_rounded : icon,
+                      size: 20,
+                      color: done
+                          ? const Color(0xFF0D9488)
+                          : theme.colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: done ? FontWeight.w700 : FontWeight.w400,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 class _QuestCard extends StatelessWidget {
