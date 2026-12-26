@@ -289,6 +289,91 @@ class AuditAndFixAudioTests(unittest.TestCase):
             self.assertEqual(report_saved["items"][1]["attempts"], 1)
             self.assertEqual(report_saved["items"][1]["eval"]["ratio"], 1.0)
 
+    def test_load_pure_vowel_targets_finds_all_29_compound_vowels(self):
+        targets = a.load_pure_vowel_targets(ROOT)
+        self.assertEqual(len(targets), 29)
+        by_pid = {t["phraseId"]: t for t in targets}
+
+        for t in targets:
+            self.assertFalse(
+                any(ch.isspace() for ch in t["thai"]),
+                f"Expected pure vowel without spaces for {t['phraseId']}: {t['thai']!r}",
+            )
+            self.assertRegex(
+                t["asset"], r"^audio/thai/alpha_v_\d{2}_shared_[0-9a-f]{16}\.mp3$"
+            )
+
+        self.assertEqual(by_pid["alpha_v_01"]["oldThai"], "สระอะ กะปิ")
+        self.assertEqual(by_pid["alpha_v_01"]["thai"], "สระอะ")
+        self.assertEqual(by_pid["alpha_v_02"]["thai"], "สระอา")
+        self.assertEqual(by_pid["alpha_v_29"]["thai"], "รึ")
+        self.assertEqual(by_pid["alpha_v_30"]["thai"], "รือ")
+
+        for excluded in ("alpha_v_21", "alpha_v_31", "alpha_v_32"):
+            self.assertNotIn(excluded, by_pid)
+
+    def test_run_generate_pure_vowels_writes_mp3s_and_reports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "out"
+            targets = [
+                {
+                    "phraseId": "alpha_v_01",
+                    "form": "shared",
+                    "thai": "สระอะ",
+                    "oldThai": "สระอะ กะปิ",
+                    "oldAsset": "audio/thai/alpha_v_01_shared_old.mp3",
+                    "asset": "audio/thai/alpha_v_01_shared_0123456789abcdef.mp3",
+                },
+                {
+                    "phraseId": "alpha_v_29",
+                    "form": "shared",
+                    "thai": "รึ",
+                    "oldThai": "รึ ฤดู",
+                    "oldAsset": "audio/thai/alpha_v_29_shared_old.mp3",
+                    "asset": "audio/thai/alpha_v_29_shared_fedcba9876543210.mp3",
+                },
+            ]
+
+            def fake_synth(text, voice):
+                self.assertEqual(voice, a.NEURAL2_FEMALE)
+                return ("MP3:" + text).encode("utf-8")
+
+            def fake_transcribe(path):
+                return path.read_bytes().decode("utf-8").removeprefix("MP3:")
+
+            report = a.run_generate_pure_vowels(
+                targets,
+                out,
+                fake_synth,
+                fake_transcribe,
+                measure_speech=lambda p: (0.7, 0.5),
+                verify=lambda p: None,
+            )
+
+            self.assertEqual(report["totalTargets"], 2)
+            self.assertEqual(report["passedCount"], 2)
+            self.assertEqual(report["needsHumanReviewCount"], 0)
+
+            out_audio = out / "assets/audio/thai"
+            self.assertTrue(
+                (out_audio / "alpha_v_01_shared_0123456789abcdef.mp3").is_file()
+            )
+            self.assertTrue(
+                (out_audio / "alpha_v_29_shared_fedcba9876543210.mp3").is_file()
+            )
+
+            entries_saved = json.loads(
+                (out / "pure-vowels-entries.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(entries_saved["schemaVersion"], 1)
+            self.assertEqual(len(entries_saved["entries"]), 2)
+
+            report_saved = json.loads(
+                (out / "pure-vowels-report.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(report_saved["passedCount"], 2)
+            self.assertEqual(report_saved["needsHumanReviewCount"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

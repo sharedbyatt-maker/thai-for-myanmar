@@ -138,6 +138,32 @@ def load_missing_male_neutrals(root: Path = ROOT) -> list[dict]:
     return targets
 
 
+def load_pure_vowel_targets(root: Path = ROOT) -> list[dict]:
+    """Return Neural2-C regeneration targets for compound vowel clips (vowel name + example word)."""
+    manifest_path = root / "assets/data/alphabet_tones_audio_manifest.json"
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    gen = _load_generator_module()
+    targets: list[dict] = []
+    for entry in data.get("entries", []):
+        pid = entry.get("phraseId", "")
+        old_thai = entry.get("thai", "")
+        parts = old_thai.split()
+        if not pid.startswith("alpha_v_") or len(parts) <= 1:
+            continue
+        pure_thai = parts[0]
+        row = {"phraseId": pid, "form": "shared", "thai": pure_thai}
+        digest = gen.fingerprint(row, {"shared": NEURAL2_FEMALE})[:16]
+        targets.append(
+            {
+                **row,
+                "oldThai": old_thai,
+                "oldAsset": entry["asset"],
+                "asset": f"audio/thai/{pid}_shared_{digest}.mp3",
+            }
+        )
+    return targets
+
+
 def measure_active_speech(mp3_path: Path) -> tuple[float, float]:
     """Return (total_duration_sec, active_speech_sec) using ffprobe + ffmpeg."""
     dur_raw = subprocess.check_output(
@@ -665,6 +691,79 @@ def run_generate_male_neutrals(
     return report
 
 
+def run_generate_pure_vowels(
+    targets: list[dict],
+    output: Path,
+    synthesize_tts,
+    transcribe_stt,
+    measure_speech=measure_active_speech,
+    verify=None,
+) -> dict:
+    """Synthesize and STT-verify pure vowel clips with deterministic Neural2-C."""
+    if verify is None:
+        verify = _load_generator_module().verify_mp3
+
+    out_audio = output / "assets/audio/thai"
+    out_audio.mkdir(parents=True, exist_ok=True)
+
+    generated_entries: list[dict] = []
+    report_items: list[dict] = []
+
+    for idx, item in enumerate(targets, start=1):
+        audio_bytes = synthesize_tts(item["thai"], NEURAL2_FEMALE)
+        ev = _eval_audio_bytes(
+            audio_bytes, item["thai"], verify, measure_speech, transcribe_stt
+        )
+        target_path = out_audio / Path(item["asset"]).name
+        _write_verified_bytes(target_path, audio_bytes, verify)
+
+        entry = {
+            "phraseId": item["phraseId"],
+            "form": item["form"],
+            "thai": item["thai"],
+            "asset": item["asset"],
+            "oldAsset": item["oldAsset"],
+        }
+        generated_entries.append(entry)
+        report_items.append(
+            {
+                **entry,
+                "oldThai": item["oldThai"],
+                "voiceUsed": NEURAL2_FEMALE,
+                "eval": ev,
+            }
+        )
+        print(
+            f"  [{idx}/{len(targets)}] {item['phraseId']} ({item['oldThai']} -> {item['thai']}): "
+            f"passed={ev['passed']} ratio={ev['ratio']} got={ev['transcript']!r}",
+            flush=True,
+        )
+
+    passed_count = sum(1 for item in report_items if item["eval"]["passed"])
+    needs_review_count = len(report_items) - passed_count
+    report = {
+        "totalTargets": len(targets),
+        "passedCount": passed_count,
+        "needsHumanReviewCount": needs_review_count,
+        "items": report_items,
+    }
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "pure-vowels-entries.json").write_text(
+        json.dumps(
+            {"schemaVersion": 1, "entries": generated_entries},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (output / "pure-vowels-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return report
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -677,6 +776,11 @@ def main() -> int:
         action="store_true",
         help="Generate missing male Chirp 3: HD clips for neutral shared Everyday phrases",
     )
+    parser.add_argument(
+        "--pure-vowels",
+        action="store_true",
+        help="Regenerate compound Thai vowel clips as pure vowel names with Neural2-C",
+    )
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
@@ -685,11 +789,41 @@ def main() -> int:
         args.output
         if args.output is not None
         else (
-            ROOT / "build/male-neutrals"
+            ROOT / "build/pure-vowels"
+            if args.pure_vowels
+            else ROOT / "build/male-neutrals"
             if args.male_neutrals
             else ROOT / "build/audio-audit-fix"
         )
     )
+
+    if args.pure_vowels:
+        targets = load_pure_vowel_targets(ROOT)
+        print(f"Pure vowel clips to regenerate: {len(targets)} ({NEURAL2_FEMALE})")
+        if not args.apply:
+            for item in targets[:5]:
+                print(f"  {item['phraseId']}: {item['oldThai']} -> {item['thai']}")
+            print("Dry run only. Pass --apply to synthesize and audit via Google Cloud.")
+            return 0
+        if len(targets) == 0:
+            print("Nothing to generate.")
+            return 0
+        for tool_name in ("ffmpeg", "ffprobe"):
+            if not shutil.which(tool_name):
+                raise ValueError(f"Install {tool_name} before running with --apply")
+        synthesize_tts, transcribe_stt = make_cloud_clients()
+        report = run_generate_pure_vowels(
+            targets,
+            output_dir,
+            synthesize_tts,
+            transcribe_stt,
+        )
+        print(
+            f"DONE: generated={report['totalTargets']} | "
+            f"passed={report['passedCount']}/{report['totalTargets']} | "
+            f"needsReview={report['needsHumanReviewCount']}"
+        )
+        return 0
 
     if args.male_neutrals:
         targets = load_missing_male_neutrals(ROOT)

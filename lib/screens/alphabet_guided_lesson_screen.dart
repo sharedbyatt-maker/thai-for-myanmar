@@ -381,7 +381,7 @@ class _AlphabetGuidedLessonScreenState
                     playbackService: widget.playbackService,
                     label: '0.75x',
                     speed: 0.75,
-                    compact: true,
+                    outlined: true,
                   ),
                 ],
               ),
@@ -560,7 +560,7 @@ class _AlphabetGuidedLessonScreenState
                       playbackService: widget.playbackService,
                       label: '0.75x',
                       speed: 0.75,
-                      compact: true,
+                      outlined: true,
                     ),
                   ],
                 )

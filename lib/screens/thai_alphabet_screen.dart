@@ -2141,7 +2141,7 @@ class _ThaiLetterPracticeScreenState extends State<ThaiLetterPracticeScreen> {
                               playbackService: widget.playbackService,
                               label: '0.75x',
                               speed: 0.75,
-                              compact: true,
+                              outlined: true,
                             ),
                           ],
                         ),
