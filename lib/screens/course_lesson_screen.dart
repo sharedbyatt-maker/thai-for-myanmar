@@ -996,8 +996,9 @@ class _CourseLessonScreenState extends State<CourseLessonScreen> {
                                               : () {
                                                   AppHaptics.selection();
                                                   setState(
-                                                    () => _selectedParts
-                                                        .remove(i),
+                                                    () => _selectedParts.remove(
+                                                      i,
+                                                    ),
                                                   );
                                                 },
                                         ),

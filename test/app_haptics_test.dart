@@ -89,25 +89,28 @@ void main() {
   });
 
   group('AppState haptics persistence', () {
-    test('defaults ON, persists OFF, and reloads synced with AppHaptics', () async {
-      final state = AppState();
-      await state.load();
-      expect(state.hapticsEnabled, isTrue);
-      expect(AppHaptics.enabled, isTrue);
+    test(
+      'defaults ON, persists OFF, and reloads synced with AppHaptics',
+      () async {
+        final state = AppState();
+        await state.load();
+        expect(state.hapticsEnabled, isTrue);
+        expect(AppHaptics.enabled, isTrue);
 
-      await state.setHapticsEnabled(false);
-      expect(state.hapticsEnabled, isFalse);
-      expect(AppHaptics.enabled, isFalse);
+        await state.setHapticsEnabled(false);
+        expect(state.hapticsEnabled, isFalse);
+        expect(AppHaptics.enabled, isFalse);
 
-      final reloaded = AppState();
-      await reloaded.load();
-      expect(reloaded.hapticsEnabled, isFalse);
-      expect(AppHaptics.enabled, isFalse);
+        final reloaded = AppState();
+        await reloaded.load();
+        expect(reloaded.hapticsEnabled, isFalse);
+        expect(AppHaptics.enabled, isFalse);
 
-      await reloaded.setHapticsEnabled(true);
-      expect(reloaded.hapticsEnabled, isTrue);
-      expect(AppHaptics.enabled, isTrue);
-    });
+        await reloaded.setHapticsEnabled(true);
+        expect(reloaded.hapticsEnabled, isTrue);
+        expect(AppHaptics.enabled, isTrue);
+      },
+    );
   });
 
   group('Widget haptic integrations', () {
@@ -182,54 +185,58 @@ void main() {
       expect(fired, isEmpty);
     });
 
-    testWidgets('ThaiAlphabetQuizScreen emits error on wrong and success on correct', (
-      tester,
-    ) async {
-      final state = AppState();
-      await state.load();
-      await tester.pumpWidget(
-        MaterialApp(
-          home: ThaiAlphabetQuizScreen(
-            appState: state,
-            playbackService: buildPlayback(),
-            initialScope: AlphabetQuizScope.consonants,
-            random: Random(42),
+    testWidgets(
+      'ThaiAlphabetQuizScreen emits error on wrong and success on correct',
+      (tester) async {
+        final state = AppState();
+        await state.load();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: ThaiAlphabetQuizScreen(
+              appState: state,
+              playbackService: buildPlayback(),
+              initialScope: AlphabetQuizScope.consonants,
+              random: Random(42),
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      // Determine the target name shown in the hero card so we can pick both a
-      // wrong choice and the correct choice reliably.
-      final targetLetter = thaiConsonants.firstWhere(
-        (c) => find.text(c.nameMy).evaluate().isNotEmpty,
-      );
+        // Determine the target name shown in the hero card so we can pick both a
+        // wrong choice and the correct choice reliably.
+        final targetLetter = thaiConsonants.firstWhere(
+          (c) => find.text(c.nameMy).evaluate().isNotEmpty,
+        );
 
-      Finder? wrongFinder;
-      Finder? correctFinder;
-      for (var i = 0; i < 4; i++) {
-        final choiceFinder = find.byKey(ValueKey('alpha-quiz-choice-$i'));
-        final hasTargetGlyph = find
-            .descendant(of: choiceFinder, matching: find.text(targetLetter.glyph))
-            .evaluate()
-            .isNotEmpty;
-        if (hasTargetGlyph) {
-          correctFinder = choiceFinder;
-        } else {
-          wrongFinder ??= choiceFinder;
+        Finder? wrongFinder;
+        Finder? correctFinder;
+        for (var i = 0; i < 4; i++) {
+          final choiceFinder = find.byKey(ValueKey('alpha-quiz-choice-$i'));
+          final hasTargetGlyph = find
+              .descendant(
+                of: choiceFinder,
+                matching: find.text(targetLetter.glyph),
+              )
+              .evaluate()
+              .isNotEmpty;
+          if (hasTargetGlyph) {
+            correctFinder = choiceFinder;
+          } else {
+            wrongFinder ??= choiceFinder;
+          }
         }
-      }
-      expect(wrongFinder, isNotNull);
-      expect(correctFinder, isNotNull);
+        expect(wrongFinder, isNotNull);
+        expect(correctFinder, isNotNull);
 
-      await tester.tap(wrongFinder!);
-      await tester.pumpAndSettle();
-      expect(fired, [AppHapticKind.error]);
+        await tester.tap(wrongFinder!);
+        await tester.pumpAndSettle();
+        expect(fired, [AppHapticKind.error]);
 
-      await tester.tap(correctFinder!);
-      await tester.pumpAndSettle();
-      expect(fired, [AppHapticKind.error, AppHapticKind.success]);
-    });
+        await tester.tap(correctFinder!);
+        await tester.pumpAndSettle();
+        expect(fired, [AppHapticKind.error, AppHapticKind.success]);
+      },
+    );
 
     testWidgets('SpeakerDialog A+ emits selection only when enabled', (
       tester,
