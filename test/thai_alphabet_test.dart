@@ -194,8 +194,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-ข')), findsOneWidget);
 
-    // Open practice screen for ก.
+    // Open practice screen for ก — starts in Learn mode, then switches to Write.
     await tester.tap(find.byKey(const ValueKey('alphabet-card-ก')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('กอ ไก่'), findsWidgets);
+    expect(find.text('ရှေ့သံ'), findsOneWidget);
+    expect(find.text('အသတ်'), findsOneWidget);
+    final goWrite = find.byKey(const ValueKey('letter-go-write'));
+    await tester.ensureVisible(goWrite);
+    await tester.pumpAndSettle();
+    await tester.tap(goWrite);
     await tester.pumpAndSettle();
     expect(find.text('กอ ไก่'), findsOneWidget);
     expect(find.text('မျဉ်းကြောင်း 1 / 1'), findsOneWidget);
@@ -291,7 +299,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('alphabet-card-ไ-')));
     await tester.pumpAndSettle();
     expect(find.text('နေရာ: ဗျည်းရှေ့'), findsOneWidget);
-    expect(find.textContaining('ဥပမာ: ไป'), findsOneWidget);
+    expect(find.textContaining('ဥပမာ: ไป'), findsWidgets);
     expect(tester.takeException(), isNull);
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -414,6 +422,7 @@ void main() {
             home: ThaiLetterPracticeScreen(
               letters: thaiConsonants,
               initialIndex: 0,
+              initialMode: LetterPracticeMode.write,
               appState: state,
               playbackService: playback,
             ),
@@ -464,8 +473,8 @@ void main() {
             greaterThan(tester.getTopLeft(find.text('กอ ไก่')).dx),
           );
         } else {
-          // Top info card anchored near AppBar (no top void).
-          expect(tester.getTopLeft(find.text('กอ ไก่')).dy, lessThan(110));
+          // Top info card anchored closely below AppBar + Learn/Write switch (no top void).
+          expect(tester.getTopLeft(find.text('กอ ไก่')).dy, lessThan(175));
           // Action buttons sit right above the bottom nav bar (no bottom void).
           final gapAboveNav =
               tester
@@ -497,6 +506,7 @@ void main() {
           home: ThaiLetterPracticeScreen(
             letters: thaiConsonants,
             initialIndex: 0,
+            initialMode: LetterPracticeMode.write,
             appState: state,
             playbackService: playback,
           ),
