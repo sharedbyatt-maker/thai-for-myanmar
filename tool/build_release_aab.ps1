@@ -5,7 +5,9 @@ param(
     [string]$PasswordFile,
     [string]$KeyAlias = "changthai-upload",
     [string]$OutputAab = "Chang-Thai-release-signed.aab",
-    [string]$JavaHome = "C:\Program Files\Android\Android Studio\jbr"
+    [string]$JavaHome = "C:\Program Files\Android\Android Studio\jbr",
+    [string]$StageRoot = "",
+    [string]$DebugSymbolsOut = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -21,8 +23,15 @@ if (-not $env:ANDROID_HOME -and (Test-Path "$env:LOCALAPPDATA\Android\Sdk")) {
 }
 
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
-$stage = Join-Path ([System.IO.Path]::GetTempPath()) ("chang-thai-aab-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
-New-Item -ItemType Directory -Force -Path $stage | Out-Null
+$rootDir = if ($StageRoot) { $StageRoot } else { [System.IO.Path]::GetTempPath() }
+New-Item -ItemType Directory -Force -Path $rootDir | Out-Null
+$stage = Join-Path $rootDir ("chang-thai-aab-" + [Guid]::NewGuid().ToString("N").Substring(0, 8))
+$stageTmp = Join-Path $stage "_tmp"
+$origTemp = $env:TEMP
+$origTmp = $env:TMP
+New-Item -ItemType Directory -Force -Path $stageTmp | Out-Null
+$env:TEMP = $stageTmp
+$env:TMP = $stageTmp
 
 try {
     Set-Location $repo
@@ -79,7 +88,8 @@ signingConfigs {
 
     $gp = "$stage\android\gradle.properties"
     $gpText = Get-Content -Raw $gp
-    $gpText = $gpText -replace 'org\.gradle\.jvmargs=.*', 'org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=512m'
+    $javaTmp = $stageTmp.Replace("\", "/")
+    $gpText = $gpText -replace 'org\.gradle\.jvmargs=.*', "org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=512m -Djava.io.tmpdir=$javaTmp"
     if ($gpText -notmatch 'org\.gradle\.daemon=') { $gpText += "`norg.gradle.daemon=false`n" }
     if ($gpText -notmatch 'org\.gradle\.workers\.max=') { $gpText += "org.gradle.workers.max=2`n" }
     [System.IO.File]::WriteAllText($gp, $gpText, (New-Object System.Text.UTF8Encoding($false)))
@@ -94,11 +104,17 @@ signingConfigs {
 
     $aab = "$stage\build\app\outputs\bundle\release\app-release.aab"
     Copy-Item -Force $aab $OutputAab
+    if ($DebugSymbolsOut -and (Test-Path $debugSymbols)) {
+        New-Item -ItemType Directory -Force -Path $DebugSymbolsOut | Out-Null
+        Copy-Item -Recurse -Force "$debugSymbols\*" $DebugSymbolsOut
+    }
     $info = Get-Item $OutputAab
     Write-Host "=== SIZE-OPTIMIZED SIGNED AAB READY ==="
     Write-Host "File: $($info.FullName) | Size: $([math]::Round($info.Length / 1MB, 2)) MB"
     keytool -printcert -jarfile $info.FullName | Select-String "Owner:|SHA256:|Valid from:"
 } finally {
+    $env:TEMP = $origTemp
+    $env:TMP = $origTmp
     Set-Location $repo
     if (Test-Path $stage) { Remove-Item -Recurse -Force $stage -ErrorAction SilentlyContinue }
 }

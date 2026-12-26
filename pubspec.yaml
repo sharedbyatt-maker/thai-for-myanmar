@@ -1,7 +1,7 @@
 name: thai_for_myanmar
 description: Practical Thai for Myanmar speakers in Thailand.
 publish_to: none
-version: 1.0.4+5
+version: 1.1.0+6
 
 environment:
   sdk: '>=3.8.0 <4.0.0'
