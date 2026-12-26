@@ -160,6 +160,135 @@ class AuditAndFixAudioTests(unittest.TestCase):
             self.assertIn(("ขอบคุณมากค่ะวันนี้", a.NEURAL2_FEMALE), synth_calls)
             self.assertIn(("สวัสดีครับผมชื่อเอก", a.CHIRP_MALE), synth_calls)
 
+    def test_load_missing_male_neutrals_filters_correctly(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest_path = root / "assets/data/thai_audio_manifest.json"
+            manifest_path.parent.mkdir(parents=True)
+            manifest = {
+                "schemaVersion": 1,
+                "entries": [
+                    {
+                        "phraseId": "greet_no_problem",
+                        "form": "shared",
+                        "thai": "ไม่เป็นไร",
+                        "asset": "audio/thai/greet_no_problem_shared.mp3",
+                    },
+                    {
+                        "phraseId": "numbers_0",
+                        "form": "shared",
+                        "thai": "ศูนย์",
+                        "asset": "audio/thai/numbers_0_shared.mp3",
+                    },
+                    {
+                        "phraseId": "numbers_0",
+                        "form": "male",
+                        "thai": "ศูนย์",
+                        "asset": "audio/thai/numbers_0_male.mp3",
+                    },
+                    {
+                        "phraseId": "greet_hello",
+                        "form": "female",
+                        "thai": "สวัสดีค่ะ",
+                        "asset": "audio/thai/greet_hello_female.mp3",
+                    },
+                ],
+            }
+            manifest_path.write_text(
+                json.dumps(manifest, ensure_ascii=False), encoding="utf-8"
+            )
+
+            targets = a.load_missing_male_neutrals(root)
+            self.assertEqual(len(targets), 1)
+            item = targets[0]
+            self.assertEqual(item["phraseId"], "greet_no_problem")
+            self.assertEqual(item["form"], "male")
+            self.assertEqual(item["thai"], "ไม่เป็นไร")
+            self.assertRegex(
+                item["asset"], r"^audio/thai/greet_no_problem_male_[0-9a-f]{16}\.mp3$"
+            )
+
+    def test_run_generate_male_neutrals_retries_and_accepts_number_digits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            out = Path(folder) / "out"
+            targets = [
+                {
+                    "phraseId": "greet_no_problem",
+                    "form": "male",
+                    "thai": "ไม่เป็นไร",
+                    "asset": "audio/thai/greet_no_problem_male_0123456789abcdef.mp3",
+                },
+                {
+                    "phraseId": "numbers_one",
+                    "form": "male",
+                    "thai": "หนึ่ง",
+                    "asset": "audio/thai/numbers_one_male_fedcba9876543210.mp3",
+                },
+            ]
+            counts = {"ไม่เป็นไร": 0, "หนึ่ง": 0}
+
+            def fake_synth(text, voice):
+                self.assertEqual(voice, a.CHIRP_MALE)
+                counts[text] += 1
+                if text == "ไม่เป็นไร":
+                    return (
+                        b"BAD_NP_1" if counts[text] == 1 else b"GOOD_NP_2"
+                    )
+                if text == "หนึ่ง":
+                    return b"GOOD_ONE_DIGIT"
+                raise AssertionError(f"Unexpected text: {text}")
+
+            def fake_transcribe(path):
+                data = path.read_bytes()
+                if data == b"BAD_NP_1":
+                    return "ชามาน"
+                if data == b"GOOD_NP_2":
+                    return "ไม่เป็นไร"
+                if data == b"GOOD_ONE_DIGIT":
+                    return "1"
+                return ""
+
+            report = a.run_generate_male_neutrals(
+                targets,
+                out,
+                fake_synth,
+                fake_transcribe,
+                measure_speech=lambda p: (0.8, 0.55),
+                verify=lambda p: None,
+                max_attempts=3,
+            )
+
+            self.assertEqual(report["totalTargets"], 2)
+            self.assertEqual(report["passedCount"], 2)
+            self.assertEqual(report["needsHumanReviewCount"], 0)
+            self.assertEqual(counts["ไม่เป็นไร"], 2)
+            self.assertEqual(counts["หนึ่ง"], 1)
+
+            out_audio = out / "assets/audio/thai"
+            self.assertEqual(
+                (out_audio / "greet_no_problem_male_0123456789abcdef.mp3").read_bytes(),
+                b"GOOD_NP_2",
+            )
+            self.assertEqual(
+                (out_audio / "numbers_one_male_fedcba9876543210.mp3").read_bytes(),
+                b"GOOD_ONE_DIGIT",
+            )
+
+            entries_saved = json.loads(
+                (out / "male-neutrals-entries.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(entries_saved["schemaVersion"], 1)
+            self.assertEqual(len(entries_saved["entries"]), 2)
+
+            report_saved = json.loads(
+                (out / "male-neutrals-report.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(report_saved["passedCount"], 2)
+            self.assertEqual(report_saved["needsHumanReviewCount"], 0)
+            self.assertEqual(report_saved["items"][0]["attempts"], 2)
+            self.assertEqual(report_saved["items"][1]["attempts"], 1)
+            self.assertEqual(report_saved["items"][1]["eval"]["ratio"], 1.0)
+
 
 if __name__ == "__main__":
     unittest.main()

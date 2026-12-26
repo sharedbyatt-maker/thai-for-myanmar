@@ -35,6 +35,18 @@ CHIRP_FEMALE = "th-TH-Chirp3-HD-Kore"
 _THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 _STRIP_RE = re.compile(r"[\s\u200b-\u200f\ufeff.,?!\-—–/()\[\]{}\"'«»:;…·•]+")
 _RETRY_STATUSES = {429, 500, 502, 503, 504}
+_THAI_NUMBER_WORDS = {
+    "ศูนย์": "0",
+    "หนึ่ง": "1",
+    "สอง": "2",
+    "สาม": "3",
+    "สี่": "4",
+    "ห้า": "5",
+    "หก": "6",
+    "เจ็ด": "7",
+    "แปด": "8",
+    "เก้า": "9",
+}
 
 
 def _load_generator_module():
@@ -104,6 +116,26 @@ def load_inventory(root: Path = ROOT) -> list[dict]:
             }
         )
     return items
+
+
+def load_missing_male_neutrals(root: Path = ROOT) -> list[dict]:
+    """Return male Chirp 3: HD targets for neutral shared Everyday phrases lacking a male entry."""
+    manifest_path = root / "assets/data/thai_audio_manifest.json"
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries = data.get("entries", [])
+    existing_male_ids = {
+        entry["phraseId"] for entry in entries if entry.get("form") == "male"
+    }
+    gen = _load_generator_module()
+    targets: list[dict] = []
+    for entry in entries:
+        phrase_id = entry["phraseId"]
+        if entry.get("form") != "shared" or phrase_id in existing_male_ids:
+            continue
+        row = {"phraseId": phrase_id, "form": "male", "thai": entry["thai"]}
+        digest = gen.fingerprint(row, {"male": CHIRP_MALE})[:16]
+        targets.append({**row, "asset": f"audio/thai/{phrase_id}_male_{digest}.mp3"})
+    return targets
 
 
 def measure_active_speech(mp3_path: Path) -> tuple[float, float]:
@@ -535,6 +567,104 @@ def run_audit_and_fix(
     return report
 
 
+def run_generate_male_neutrals(
+    targets: list[dict],
+    output: Path,
+    synthesize_tts,
+    transcribe_stt,
+    measure_speech=measure_active_speech,
+    verify=None,
+    max_attempts: int = 3,
+) -> dict:
+    """Synthesize and STT-verify missing male Chirp 3: HD clips for shared neutral phrases."""
+    if verify is None:
+        verify = _load_generator_module().verify_mp3
+
+    out_audio = output / "assets/audio/thai"
+    out_audio.mkdir(parents=True, exist_ok=True)
+
+    generated_entries: list[dict] = []
+    report_items: list[dict] = []
+    total_attempts = max(1, max_attempts)
+
+    for idx, item in enumerate(targets, start=1):
+        best_score: tuple[int, int, float] | None = None
+        best_bytes: bytes | None = None
+        best_ev: dict | None = None
+        attempts = 0
+
+        for attempt in range(1, total_attempts + 1):
+            attempts = attempt
+            cand_bytes = synthesize_tts(item["thai"], CHIRP_MALE)
+            cand_ev = _eval_audio_bytes(
+                cand_bytes, item["thai"], verify, measure_speech, transcribe_stt
+            )
+            if (
+                cand_ev["expected"] in _THAI_NUMBER_WORDS
+                and cand_ev["transcript"] == _THAI_NUMBER_WORDS[cand_ev["expected"]]
+                and not cand_ev["acousticAnomaly"]
+            ):
+                cand_ev["passed"] = True
+                cand_ev["ratio"] = 1.0
+            cand_score = _score_tuple(cand_ev)
+            if best_score is None or cand_score > best_score:
+                best_score = cand_score
+                best_bytes = cand_bytes
+                best_ev = cand_ev
+            if cand_ev["passed"]:
+                break
+
+        assert best_bytes is not None and best_ev is not None
+        target_path = out_audio / Path(item["asset"]).name
+        _write_verified_bytes(target_path, best_bytes, verify)
+
+        entry = {
+            "phraseId": item["phraseId"],
+            "form": item["form"],
+            "thai": item["thai"],
+            "asset": item["asset"],
+        }
+        generated_entries.append(entry)
+        report_items.append(
+            {
+                **entry,
+                "attempts": attempts,
+                "voiceUsed": CHIRP_MALE,
+                "eval": best_ev,
+            }
+        )
+        print(
+            f"  [{idx}/{len(targets)}] {item['phraseId']} ({item['thai']}): "
+            f"passed={best_ev['passed']} ratio={best_ev['ratio']} "
+            f"attempts={attempts} got={best_ev['transcript']!r}",
+            flush=True,
+        )
+
+    passed_count = sum(1 for item in report_items if item["eval"]["passed"])
+    needs_review_count = len(report_items) - passed_count
+    report = {
+        "totalTargets": len(targets),
+        "passedCount": passed_count,
+        "needsHumanReviewCount": needs_review_count,
+        "items": report_items,
+    }
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "male-neutrals-entries.json").write_text(
+        json.dumps(
+            {"schemaVersion": 1, "entries": generated_entries},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    (output / "male-neutrals-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return report
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -542,9 +672,50 @@ def main() -> int:
         action="store_true",
         help="Call Google Cloud TTS and Speech-to-Text APIs (incurs minor usage)",
     )
-    parser.add_argument("--output", type=Path, default=ROOT / "build/audio-audit-fix")
+    parser.add_argument(
+        "--male-neutrals",
+        action="store_true",
+        help="Generate missing male Chirp 3: HD clips for neutral shared Everyday phrases",
+    )
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--workers", type=int, default=6)
     args = parser.parse_args()
+
+    output_dir = (
+        args.output
+        if args.output is not None
+        else (
+            ROOT / "build/male-neutrals"
+            if args.male_neutrals
+            else ROOT / "build/audio-audit-fix"
+        )
+    )
+
+    if args.male_neutrals:
+        targets = load_missing_male_neutrals(ROOT)
+        print(f"Missing male neutral clips: {len(targets)} ({CHIRP_MALE})")
+        if not args.apply:
+            print("Dry run only. Pass --apply to synthesize and audit via Google Cloud.")
+            return 0
+        if len(targets) == 0:
+            print("Nothing to generate.")
+            return 0
+        for tool_name in ("ffmpeg", "ffprobe"):
+            if not shutil.which(tool_name):
+                raise ValueError(f"Install {tool_name} before running with --apply")
+        synthesize_tts, transcribe_stt = make_cloud_clients()
+        report = run_generate_male_neutrals(
+            targets,
+            output_dir,
+            synthesize_tts,
+            transcribe_stt,
+        )
+        print(
+            f"DONE: generated={report['totalTargets']} | "
+            f"passed={report['passedCount']}/{report['totalTargets']} | "
+            f"needsReview={report['needsHumanReviewCount']}"
+        )
+        return 0
 
     inventory = load_inventory(ROOT)
     phase1_count = sum(1 for item in inventory if item["isPhase1Neural2"])
@@ -567,7 +738,7 @@ def main() -> int:
     report = run_audit_and_fix(
         inventory,
         ROOT,
-        args.output,
+        output_dir,
         synthesize_tts,
         transcribe_stt,
         workers=args.workers,
