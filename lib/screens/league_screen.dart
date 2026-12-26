@@ -3,13 +3,20 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/ad_slot.dart';
+import '../services/app_state.dart';
 import '../services/league_service.dart';
 import '../widgets/content_frame.dart';
 
 class LeagueScreen extends StatefulWidget {
-  const LeagueScreen({this.gateway, this.active = true, super.key});
+  const LeagueScreen({
+    this.gateway,
+    this.active = true,
+    this.appState,
+    super.key,
+  });
   final LeagueGateway? gateway;
   final bool active;
+  final AppState? appState;
   @override
   State<LeagueScreen> createState() => _LeagueScreenState();
 }
@@ -307,6 +314,38 @@ class _LeagueScreenState extends State<LeagueScreen> {
                       : 'အမှတ်ရအောင် လေ့ကျင့်မယ်',
                 ),
               ),
+              if (widget.appState != null)
+                AnimatedBuilder(
+                  animation: widget.appState!,
+                  builder: (context, _) {
+                    final appState = widget.appState!;
+                    if (appState.isXpBoostActive()) {
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Chip(
+                            avatar: const Icon(Icons.bolt_rounded, size: 18),
+                            label: Text(
+                              'XP ၂ ဆ ဖွင့်ထားပါတယ် '
+                              '(${appState.xpBoostRemaining().inMinutes + 1} မိနစ်ကျန်)',
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: AdBonusButton(
+                        icon: Icons.bolt_rounded,
+                        label: 'ကြော်ငြာကြည့်ပြီး ၁၅ မိနစ် XP ၂ ဆ ယူမယ်',
+                        onReward: () async {
+                          await appState.activateXpBoost();
+                        },
+                      ),
+                    );
+                  },
+                ),
               _rules(),
               TextButton(
                 onPressed: _loading

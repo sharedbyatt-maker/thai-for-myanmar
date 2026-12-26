@@ -81,7 +81,7 @@ class RemoteControls extends ChangeNotifier {
               ),
               headers: {'apikey': key},
             )
-            .timeout(const Duration(seconds: 2));
+            .timeout(const Duration(seconds: 6));
         if (response.statusCode != 200) {
           throw StateError('Controls unavailable');
         }
@@ -92,6 +92,7 @@ class RemoteControls extends ChangeNotifier {
         await prefs.setString(
           _cacheKey,
           jsonEncode({
+            'androidAds': settings['androidAds'],
             'units': settings['units'],
             'lessons': settings['lessons'],
             'lines': settings['lines'],

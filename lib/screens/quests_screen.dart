@@ -172,6 +172,7 @@ class _QuestsScreenState extends State<QuestsScreen> {
           const SizedBox(height: 12),
           ...quests.daily.map((q) => _QuestCard(quest: q)),
           _StreakFreezeCard(appState: appState, showAds: widget.showAds),
+          _XpBoostRow(appState: appState, showAds: widget.showAds),
           _AllAroundMissionCard(
             appState: appState,
             now: widget.clock?.call() ?? DateTime.now(),
@@ -296,6 +297,46 @@ class _StreakFreezeCard extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _XpBoostRow extends StatelessWidget {
+  const _XpBoostRow({required this.appState, required this.showAds});
+
+  final AppState appState;
+  final bool showAds;
+
+  @override
+  Widget build(BuildContext context) {
+    if (appState.isXpBoostActive()) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Chip(
+            avatar: const Icon(Icons.bolt_rounded, size: 18),
+            label: Text(
+              'XP ၂ ဆ ဖွင့်ထားပါတယ် '
+              '(${appState.xpBoostRemaining().inMinutes + 1} မိနစ်ကျန်)',
+            ),
+          ),
+        ),
+      );
+    }
+    if (!showAds) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: adSlotListenable,
+      builder: (context, _) => Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: AdBonusButton(
+          icon: Icons.bolt_rounded,
+          label: 'ကြော်ငြာကြည့်ပြီး ၁၅ မိနစ် XP ၂ ဆ ယူမယ်',
+          onReward: () async {
+            await appState.activateXpBoost();
+          },
         ),
       ),
     );

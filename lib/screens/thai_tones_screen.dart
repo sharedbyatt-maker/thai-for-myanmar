@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../data/alphabet_tones_audio.dart';
 import '../data/thai_tones.dart';
 import '../models/phrase.dart';
+import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -115,6 +116,7 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
         unawaited(widget.appState.recordToneQuiz(_score));
       }
       setState(() => _finished = true);
+      unawaited(showQuizCompletionAd());
       return;
     }
     setState(() {
@@ -227,7 +229,14 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
       );
       return SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: _score >= 6 ? Celebration(child: summary) : summary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _score >= 6 ? Celebration(child: summary) : summary,
+            const SizedBox(height: 12),
+            const InlineAdSlot(native: true),
+          ],
+        ),
       );
     }
 

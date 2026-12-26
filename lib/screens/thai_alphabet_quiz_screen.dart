@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../data/alphabet_tones_audio.dart';
 import '../data/thai_alphabet.dart';
 import '../models/phrase.dart';
+import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/lesson_sfx.dart';
 import '../services/thai_playback_service.dart';
@@ -143,6 +144,7 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
         unawaited(widget.appState.recordAlphabetQuiz(_score));
       }
       setState(() => _finished = true);
+      unawaited(showQuizCompletionAd());
       return;
     }
     setState(() {
@@ -743,7 +745,15 @@ class _ThaiAlphabetQuizScreenState extends State<ThaiAlphabetQuizScreen> {
         ),
       ),
     );
-    return _score >= 7 ? Celebration(child: card) : card;
+    final celebratedOrCard = _score >= 7 ? Celebration(child: card) : card;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        celebratedOrCard,
+        const SizedBox(height: 12),
+        const InlineAdSlot(native: true),
+      ],
+    );
   }
 }
 

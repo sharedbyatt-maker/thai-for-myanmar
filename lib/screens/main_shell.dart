@@ -141,10 +141,16 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     }
     final paused = _lastPaused;
     _lastPaused = null;
+    initializeAds();
+    final hasUsedApp =
+        widget.appState.learning.course.completed.isNotEmpty ||
+        widget.appState.learning.totalPractice >= 3 ||
+        widget.appState.practicedLetters.isNotEmpty;
     if (paused != null &&
         DateTime.now().difference(paused) >= const Duration(minutes: 2) &&
-        widget.appState.learning.course.completed.length >= 3 &&
-        (_selectedIndex == 0 || _selectedIndex == 3) &&
+        hasUsedApp &&
+        _selectedIndex >= 0 &&
+        _selectedIndex <= 5 &&
         ModalRoute.of(context)?.isCurrent == true) {
       maybeShowAppOpenAd();
     }
@@ -246,7 +252,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
         onLearn: () => _selectLearnSubTab(0),
         showAds: true,
       ),
-      LeagueScreen(active: _selectedIndex == 4),
+      LeagueScreen(active: _selectedIndex == 4, appState: widget.appState),
       ProfileScreen(
         repository: widget.repository,
         appState: widget.appState,

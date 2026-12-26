@@ -55,9 +55,10 @@ class AndroidAdsConfig {
 
   static final adUnitPattern = RegExp(r'^ca-app-pub-[0-9]{16}/[0-9]{10}$');
 
-  int get cooldownMinutes => _number('cooldownMinutes', 8, 8, 120);
-  int get dailyLimit => _number('dailyLimit', 3, 1, 3);
-  int get lessonInterval => _number('lessonInterval', 2, 2, 30);
+  int get cooldownMinutes => _number('cooldownMinutes', 4, 3, 120);
+  int get dailyLimit => _number('dailyLimit', 6, 1, 12);
+  int get lessonInterval => _number('lessonInterval', 2, 1, 30);
+  int get appOpenCooldownHours => _number('appOpenCooldownHours', 4, 2, 24);
 
   int _number(String key, int fallback, int min, int max) {
     final value = values[key];
@@ -101,6 +102,7 @@ class AdFrequency {
     required int count,
     required int cooldownMinutes,
     required int dailyLimit,
+    int appOpenCooldownHours = 4,
   }) {
     final time = now.millisecondsSinceEpoch;
     if (lastShown != null &&
@@ -110,6 +112,7 @@ class AdFrequency {
     if (day == dayKey(now) && count >= dailyLimit) return false;
     return placement != AdPlacement.appOpen ||
         lastAppOpen == null ||
-        time - lastAppOpen >= const Duration(hours: 24).inMilliseconds;
+        time - lastAppOpen >=
+            Duration(hours: appOpenCooldownHours).inMilliseconds;
   }
 }

@@ -1,8 +1,14 @@
 import 'package:flutter/widgets.dart';
 
+final Listenable _noopListenable = Listenable.merge(const []);
+
+Listenable get adSlotListenable => _noopListenable;
+bool get hasNativeAdSlot => false;
+
 void initializeAds() {}
 void preloadLessonAds() {}
 void maybeShowAppOpenAd() {}
+Future<void> showQuizCompletionAd() async {}
 
 Future<void> showLessonCompletionAd(
   BuildContext context, {
@@ -11,8 +17,9 @@ Future<void> showLessonCompletionAd(
 }) async {}
 
 class InlineAdSlot extends StatelessWidget {
-  const InlineAdSlot({super.key, this.native = false});
+  const InlineAdSlot({super.key, this.native = false, this.medium = false});
   final bool native;
+  final bool medium;
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

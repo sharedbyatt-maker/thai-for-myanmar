@@ -6,10 +6,43 @@ import 'package:flutter/services.dart';
 
 import '../data/phrase_repository.dart';
 import '../models/phrase.dart';
+import '../services/ad_slot.dart';
 import '../services/app_state.dart';
 import '../services/thai_playback_service.dart';
 import '../widgets/thai_playback_button.dart';
 import 'phrase_detail_screen.dart';
+
+/// Pure pagination helper that inserts a native ad card every [interval]
+/// phrases without placing an ad at index 0 or after the final phrase.
+class ReelsFeedLayout {
+  const ReelsFeedLayout({
+    required this.phraseCount,
+    required this.adsEnabled,
+    this.interval = 12,
+  });
+
+  final int phraseCount;
+  final bool adsEnabled;
+  final int interval;
+
+  int get adCount => adsEnabled && interval > 0 && phraseCount > interval
+      ? (phraseCount - 1) ~/ interval
+      : 0;
+
+  int get totalPages => phraseCount + adCount;
+
+  bool isAdPage(int page) =>
+      adsEnabled &&
+      interval > 0 &&
+      page > 0 &&
+      page < totalPages &&
+      (page + 1) % (interval + 1) == 0;
+
+  int phraseIndexForPage(int page) {
+    if (!adsEnabled || interval <= 0) return page;
+    return page - ((page + 1) ~/ (interval + 1));
+  }
+}
 
 class PhraseReelsScreen extends StatelessWidget {
   const PhraseReelsScreen({
@@ -135,13 +168,29 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
     }
   }
 
-  void _onPageChanged(int next, List<Phrase> phrases) {
-    if (next < 0 || next >= phrases.length) return;
+  void _onPageChanged(
+    int nextPage,
+    List<Phrase> phrases,
+    ReelsFeedLayout layout,
+  ) {
+    if (nextPage < 0 || nextPage >= layout.totalPages) return;
     unawaited(widget.playbackService.stop());
-    final phrase = phrases[next];
-    setState(() => _index = next);
+    setState(() => _index = nextPage);
+    if (layout.isAdPage(nextPage)) {
+      if (nextPage + 1 < layout.totalPages) {
+        final upcomingIdx = layout.phraseIndexForPage(nextPage + 1);
+        if (upcomingIdx >= 0 && upcomingIdx < phrases.length) {
+          _preloadAround(upcomingIdx, phrases);
+        }
+      }
+      return;
+    }
+    final phraseIdx = layout
+        .phraseIndexForPage(nextPage)
+        .clamp(0, phrases.length - 1);
+    final phrase = phrases[phraseIdx];
     unawaited(widget.appState.remember(phrase.id));
-    _preloadAround(next, phrases);
+    _preloadAround(phraseIdx, phrases);
     if (_autoPlay) {
       unawaited(
         widget.playbackService.playThai(phrase, widget.appState.politeStyle),
@@ -214,30 +263,42 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: widget.appState,
+      animation: Listenable.merge([widget.appState, adSlotListenable]),
       builder: (context, _) {
         final phrases = _filteredPhrases();
-        final safeIndex = phrases.isEmpty
+        final layout = ReelsFeedLayout(
+          phraseCount: phrases.length,
+          adsEnabled: hasNativeAdSlot,
+        );
+        final safePage = layout.totalPages == 0
             ? 0
-            : _index.clamp(0, phrases.length - 1);
-        final currentPhrase = phrases.isEmpty ? null : phrases[safeIndex];
+            : _index.clamp(0, layout.totalPages - 1);
+        final isOnAd = phrases.isNotEmpty && layout.isAdPage(safePage);
+        final safePhraseIndex = phrases.isEmpty
+            ? 0
+            : layout.phraseIndexForPage(safePage).clamp(0, phrases.length - 1);
+        final currentPhrase = phrases.isEmpty || isOnAd
+            ? null
+            : phrases[safePhraseIndex];
         final style = widget.appState.politeStyle;
         final scheme = Theme.of(context).colorScheme;
 
         final bindings = <ShortcutActivator, VoidCallback>{
           if (phrases.isNotEmpty) ...{
             const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
-                _goNext(phrases.length),
+                _goNext(layout.totalPages),
             const SingleActivator(LogicalKeyboardKey.pageDown): () =>
-                _goNext(phrases.length),
+                _goNext(layout.totalPages),
             const SingleActivator(LogicalKeyboardKey.arrowUp): _goPrev,
             const SingleActivator(LogicalKeyboardKey.pageUp): _goPrev,
-            const SingleActivator(LogicalKeyboardKey.space): () =>
-                _playShortcut(currentPhrase!),
-            const SingleActivator(LogicalKeyboardKey.keyS): () =>
-                _playShortcut(currentPhrase!, speed: 0.75),
-            const SingleActivator(LogicalKeyboardKey.keyF): () =>
-                unawaited(widget.appState.toggleFavorite(currentPhrase!.id)),
+            if (currentPhrase != null) ...{
+              const SingleActivator(LogicalKeyboardKey.space): () =>
+                  _playShortcut(currentPhrase),
+              const SingleActivator(LogicalKeyboardKey.keyS): () =>
+                  _playShortcut(currentPhrase, speed: 0.75),
+              const SingleActivator(LogicalKeyboardKey.keyF): () =>
+                  unawaited(widget.appState.toggleFavorite(currentPhrase.id)),
+            },
           },
         };
 
@@ -288,7 +349,7 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(99),
                           child: LinearProgressIndicator(
-                            value: (safeIndex + 1) / phrases.length,
+                            value: (safePhraseIndex + 1) / phrases.length,
                             minHeight: 3,
                             backgroundColor: scheme.surfaceContainerHighest,
                             valueColor: const AlwaysStoppedAnimation<Color>(
@@ -302,25 +363,38 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
                           ? _buildEmpty(context)
                           : Listener(
                               onPointerSignal: (event) =>
-                                  _onPointerSignal(event, phrases.length),
+                                  _onPointerSignal(event, layout.totalPages),
                               child: PageView.builder(
                                 key: const ValueKey('reels-pageview'),
                                 controller: _pageController,
                                 scrollDirection: Axis.vertical,
-                                itemCount: phrases.length,
+                                itemCount: layout.totalPages,
                                 onPageChanged: (i) =>
-                                    _onPageChanged(i, phrases),
-                                itemBuilder: (context, i) => _buildPage(
-                                  context,
-                                  phrases[i],
-                                  phrases,
-                                  style,
-                                  index: i,
-                                  total: phrases.length,
-                                  isDesktop: isDesktop,
-                                  useRightRailInsideCard:
-                                      useRightRailInsideCard,
-                                ),
+                                    _onPageChanged(i, phrases, layout),
+                                itemBuilder: (context, i) {
+                                  if (layout.isAdPage(i)) {
+                                    return _buildAdPage(
+                                      context,
+                                      page: i,
+                                      totalPages: layout.totalPages,
+                                      isDesktop: isDesktop,
+                                    );
+                                  }
+                                  final phraseIdx = layout
+                                      .phraseIndexForPage(i)
+                                      .clamp(0, phrases.length - 1);
+                                  return _buildPage(
+                                    context,
+                                    phrases[phraseIdx],
+                                    phrases,
+                                    style,
+                                    index: phraseIdx,
+                                    total: phrases.length,
+                                    isDesktop: isDesktop,
+                                    useRightRailInsideCard:
+                                        useRightRailInsideCard,
+                                  );
+                                },
                               ),
                             ),
                     ),
@@ -396,6 +470,106 @@ class _PhraseReelsViewState extends State<PhraseReelsView> {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAdPage(
+    BuildContext context, {
+    required int page,
+    required int totalPages,
+    required bool isDesktop,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final card = Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFFA79BFF).withValues(alpha: 0.24)
+              : scheme.outlineVariant.withValues(alpha: 0.8),
+        ),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [Color(0xFF211F36), Color(0xFF171626)]
+              : [scheme.surfaceContainerLow, scheme.secondaryContainer],
+        ),
+      ),
+      padding: EdgeInsets.all(isDesktop ? 22 : 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: scheme.outlineVariant.withValues(alpha: 0.6),
+                  ),
+                ),
+                child: Text(
+                  'ကြော်ငြာ',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                child: InlineAdSlot(native: true, medium: true),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              IconButton.outlined(
+                tooltip: 'အပေါ်သို့',
+                onPressed: page <= 0 ? null : _goPrev,
+                icon: const Icon(Icons.arrow_upward_rounded),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.tonalIcon(
+                  onPressed: page + 1 >= totalPages
+                      ? null
+                      : () => _goNext(totalPages),
+                  icon: const Icon(Icons.arrow_downward_rounded),
+                  label: const Text('ဆက်ဆွဲမယ်'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+
+    if (!isDesktop) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+        child: card,
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 14),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460, maxHeight: 640),
+          child: card,
         ),
       ),
     );

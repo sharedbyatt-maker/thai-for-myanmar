@@ -25,8 +25,18 @@ const _testIds = {
 
 final _ads = _MobileAdsController();
 
+Listenable get adSlotListenable => _ads;
+bool get hasNativeAdSlot =>
+    _supported && _ads._ready && _ads._unit(AdPlacement.native) != null;
+
 void initializeAds() {
   if (_supported) unawaited(_ads.initialize());
+}
+
+Future<void> showQuizCompletionAd() async {
+  if (_ads.canShow(AdPlacement.interstitial)) {
+    await _ads.show(AdPlacement.interstitial);
+  }
 }
 
 class _MobileAdsController extends ChangeNotifier {
@@ -35,8 +45,19 @@ class _MobileAdsController extends ChangeNotifier {
   final _retryAfter = <AdPlacement, DateTime>{};
   SharedPreferences? _prefs;
   bool _ready = false;
+  bool _initializing = false;
+  bool _listeningRemote = false;
   bool _showing = false;
   bool privacyOptionsRequired = false;
+
+  void _onRemoteChanged() {
+    if (!_ready && !_initializing && _hasUnits) {
+      unawaited(initialize());
+    } else if (_ready) {
+      preload();
+      notifyListeners();
+    }
+  }
 
   AndroidAdsConfig get config => RemoteControls.instance.androidAds;
   bool get _testTools => !kReleaseMode || config.deliversTest;
@@ -68,6 +89,16 @@ class _MobileAdsController extends ChangeNotifier {
       _ready ? _configuredUnit(placement) : null;
 
   Future<void> initialize() async {
+    if (!_listeningRemote) {
+      _listeningRemote = true;
+      RemoteControls.instance.addListener(_onRemoteChanged);
+    }
+    if (_ready) {
+      preload();
+      return;
+    }
+    if (_initializing) return;
+    _initializing = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       _prefs = prefs;
@@ -95,6 +126,8 @@ class _MobileAdsController extends ChangeNotifier {
     } catch (_) {
       // Ads are optional. A failed SDK or consent request leaves them off.
       notifyListeners();
+    } finally {
+      _initializing = false;
     }
   }
 
@@ -209,6 +242,7 @@ class _MobileAdsController extends ChangeNotifier {
           ? AdFrequency.rewardedCooldownMinutes
           : config.cooldownMinutes,
       dailyLimit: voluntary ? AdFrequency.rewardedLimit : config.dailyLimit,
+      appOpenCooldownHours: config.appOpenCooldownHours,
     );
   }
 
@@ -424,8 +458,9 @@ class AdPrivacyOptions extends StatelessWidget {
 }
 
 class InlineAdSlot extends StatelessWidget {
-  const InlineAdSlot({super.key, this.native = false});
+  const InlineAdSlot({super.key, this.native = false, this.medium = false});
   final bool native;
+  final bool medium;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -438,7 +473,13 @@ class InlineAdSlot extends StatelessWidget {
       return LayoutBuilder(
         builder: (context, constraints) => constraints.maxWidth < 320
             ? const SizedBox.shrink()
-            : _InlineAd(key: ValueKey((id, native)), id: id, native: native),
+            : _InlineAd(
+                key: ValueKey((id, native, medium)),
+                id: id,
+                native: native,
+                medium: medium,
+                width: constraints.maxWidth.floor().clamp(320, 728),
+              ),
       );
     },
   );
@@ -497,6 +538,7 @@ class LessonBannerAdSlot extends StatelessWidget {
             return _LessonBanner(
               key: ValueKey(id),
               id: id,
+              width: constraints.maxWidth.floor().clamp(320, 728),
               show:
                   _ads._ready &&
                   _ads.config.lessonBannerEnabled(answered: answered),
@@ -509,8 +551,14 @@ class LessonBannerAdSlot extends StatelessWidget {
 }
 
 class _LessonBanner extends StatefulWidget {
-  const _LessonBanner({super.key, required this.id, required this.show});
+  const _LessonBanner({
+    super.key,
+    required this.id,
+    required this.width,
+    required this.show,
+  });
   final String id;
+  final int width;
   final bool show;
 
   @override
@@ -529,12 +577,12 @@ class _LessonBannerState extends State<_LessonBanner> {
   @override
   Widget build(BuildContext context) => SizedBox(
     // Keep the question and its controls in place as the ad loads or hides.
-    height: 82,
+    height: 96,
     child: _requested
         ? Visibility(
             visible: widget.show,
             maintainState: true,
-            child: _InlineAd(id: widget.id, native: false),
+            child: _InlineAd(id: widget.id, native: false, width: widget.width),
           )
         : null,
   );
@@ -545,11 +593,15 @@ class _InlineAd extends StatefulWidget {
     super.key,
     required this.id,
     required this.native,
+    this.medium = false,
+    this.width = 320,
     this.showTestStatus = false,
     this.keepAlive = false,
   });
   final String id;
   final bool native;
+  final bool medium;
+  final int width;
   final bool showTestStatus;
   final bool keepAlive;
 
@@ -563,50 +615,85 @@ class _InlineAdState extends State<_InlineAd>
   bool get wantKeepAlive => widget.keepAlive;
 
   AdWithView? _ad;
+  AdSize _bannerSize = AdSize.banner;
   bool _loaded = false;
   bool _failed = false;
+  bool _disposed = false;
 
   @override
   void initState() {
     super.initState();
-    void loaded(Ad _) {
-      if (mounted) setState(() => _loaded = true);
+    if (widget.native) {
+      _loadNative();
+    } else {
+      unawaited(_loadAdaptiveBanner());
     }
+  }
 
-    void failed(Ad ad, LoadAdError _) {
-      if (!mounted || _ad != ad) return;
-      setState(() {
-        _ad = null;
-        _failed = true;
-      });
+  void _onLoaded(Ad _) {
+    if (mounted && !_disposed) setState(() => _loaded = true);
+  }
+
+  void _onFailed(Ad ad, LoadAdError _) {
+    if (!mounted || _disposed || _ad != ad) {
       unawaited(ad.dispose());
+      return;
     }
+    setState(() {
+      _ad = null;
+      _failed = true;
+    });
+    unawaited(ad.dispose());
+  }
 
-    final ad = widget.native
-        ? NativeAd(
-            adUnitId: widget.id,
-            request: const AdRequest(),
-            nativeTemplateStyle: NativeTemplateStyle(
-              templateType: TemplateType.small,
-            ),
-            listener: NativeAdListener(
-              onAdLoaded: loaded,
-              onAdFailedToLoad: failed,
-            ),
-          )
-        : BannerAd(
-            adUnitId: widget.id,
-            request: const AdRequest(),
-            size: AdSize.banner,
-            listener: BannerAdListener(
-              onAdLoaded: loaded,
-              onAdFailedToLoad: failed,
-            ),
-          );
+  void _loadNative() {
+    final ad = NativeAd(
+      adUnitId: widget.id,
+      request: const AdRequest(),
+      nativeTemplateStyle: NativeTemplateStyle(
+        templateType: widget.medium ? TemplateType.medium : TemplateType.small,
+      ),
+      listener: NativeAdListener(
+        onAdLoaded: _onLoaded,
+        onAdFailedToLoad: _onFailed,
+      ),
+    );
     _ad = ad;
     unawaited(
       ad.load().catchError((Object _) {
-        if (!mounted || _ad != ad) return;
+        if (!mounted || _disposed || _ad != ad) return;
+        _ad = null;
+        unawaited(ad.dispose());
+      }),
+    );
+  }
+
+  Future<void> _loadAdaptiveBanner() async {
+    AdSize size = AdSize.banner;
+    try {
+      final adaptive =
+          await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
+            widget.width.clamp(320, 728),
+          );
+      if (adaptive != null) size = adaptive;
+    } catch (_) {
+      size = AdSize.banner;
+    }
+    if (!mounted || _disposed) return;
+    _bannerSize = size;
+    final ad = BannerAd(
+      adUnitId: widget.id,
+      request: const AdRequest(),
+      size: size,
+      listener: BannerAdListener(
+        onAdLoaded: _onLoaded,
+        onAdFailedToLoad: _onFailed,
+      ),
+    );
+    _ad = ad;
+    unawaited(
+      ad.load().catchError((Object _) {
+        if (!mounted || _disposed || _ad != ad) return;
         _ad = null;
         unawaited(ad.dispose());
       }),
@@ -615,6 +702,7 @@ class _InlineAdState extends State<_InlineAd>
 
   @override
   void dispose() {
+    _disposed = true;
     _ad?.dispose();
     super.dispose();
   }
@@ -631,12 +719,18 @@ class _InlineAdState extends State<_InlineAd>
             )
           : const SizedBox.shrink();
     }
+    final double slotWidth = widget.native
+        ? (widget.medium ? widget.width.toDouble().clamp(320, 420) : 320)
+        : _bannerSize.width.toDouble();
+    final double slotHeight = widget.native
+        ? (widget.medium ? 320 : 100)
+        : _bannerSize.height.toDouble();
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Center(
         child: SizedBox(
-          width: 320,
-          height: widget.native ? 100 : 50,
+          width: slotWidth,
+          height: slotHeight,
           child: AdWidget(ad: ad),
         ),
       ),
