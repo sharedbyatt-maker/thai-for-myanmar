@@ -190,15 +190,15 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.all(3),
+        height: 48,
+        padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
           color: isDark
               ? scheme.surfaceContainerLow
               : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: scheme.outlineVariant.withValues(alpha: 0.6),
           ),
@@ -214,7 +214,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                         ? scheme.primaryContainer
                         : Colors.transparent,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: BorderRadius.circular(10),
                       side: BorderSide(
                         color: _section == section
                             ? scheme.primary.withValues(alpha: 0.55)
@@ -266,12 +266,12 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
     final pct = total == 0 ? 0 : ((done / total) * 100).round();
     final quizFg = isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0F766E);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
         decoration: BoxDecoration(
           color: scheme.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
             color: scheme.outlineVariant.withValues(alpha: 0.6),
           ),
@@ -305,12 +305,12 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(99),
                     child: LinearProgressIndicator(
                       value: total == 0 ? 0 : done / total,
-                      minHeight: 4,
+                      minHeight: 6,
                       backgroundColor: scheme.surfaceContainerHighest,
                       valueColor: const AlwaysStoppedAnimation<Color>(
                         Color(0xFF14B8A6),
@@ -324,7 +324,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
             Material(
               color: const Color(0xFF0D9488).withValues(alpha: 0.18),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(9),
+                borderRadius: BorderRadius.circular(11),
                 side: const BorderSide(color: Color(0xFF14B8A6)),
               ),
               clipBehavior: Clip.antiAlias,
@@ -333,15 +333,15 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                 onTap: _openCurrentQuiz,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
+                    horizontal: 13,
+                    vertical: 9,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.track_changes_rounded,
-                        size: 15,
+                        size: 16,
                         color: quizFg,
                       ),
                       const SizedBox(width: 4),
@@ -444,11 +444,11 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       child: Row(
         children: [
           for (var i = 0; i < chips.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
+            if (i > 0) const SizedBox(width: 8),
             chips[i],
           ],
         ],
@@ -486,7 +486,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
         key: key,
         onTap: onSelected,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
