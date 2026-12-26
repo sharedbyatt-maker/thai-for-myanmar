@@ -24,12 +24,21 @@ class AppState extends ChangeNotifier {
   static const _xpBoostKey = 'thai_for_myanmar.xp_boost_until.v1';
   static const _practicedLettersKey = 'thai_for_myanmar.practiced_letters.v1';
   static const _letterStarsKey = 'thai_for_myanmar.letter_stars.v1';
+  static const _alphabetQuizBestKey = 'thai_for_myanmar.alphabet_quiz_best.v1';
+  static const _alphabetQuizCountKey =
+      'thai_for_myanmar.alphabet_quiz_count.v1';
+  static const _toneQuizBestKey = 'thai_for_myanmar.tone_quiz_best.v1';
+  static const _toneQuizCountKey = 'thai_for_myanmar.tone_quiz_count.v1';
 
   SharedPreferences? _preferences;
   final Set<String> _favorites = <String>{};
   final Set<String> _learned = <String>{};
   final Set<String> _practicedLetters = <String>{};
   final Map<String, int> _letterStars = <String, int>{};
+  int _alphabetQuizBest = 0;
+  int _alphabetQuizCount = 0;
+  int _toneQuizBest = 0;
+  int _toneQuizCount = 0;
   final List<String> _recent = <String>[];
   String _themePreference = 'system';
   String _politeStyle = 'female';
@@ -48,6 +57,10 @@ class AppState extends ChangeNotifier {
   bool isLetterPracticed(String glyph) => _practicedLetters.contains(glyph);
   int letterStars(String glyph) =>
       _letterStars[glyph] ?? (_practicedLetters.contains(glyph) ? 1 : 0);
+  int get alphabetQuizBest => _alphabetQuizBest;
+  int get alphabetQuizCount => _alphabetQuizCount;
+  int get toneQuizBest => _toneQuizBest;
+  int get toneQuizCount => _toneQuizCount;
   List<String> get recent => List<String>.unmodifiable(_recent);
   String get themePreference => _themePreference;
   String get politeStyle => _politeStyle;
@@ -139,6 +152,15 @@ class AppState extends ChangeNotifier {
           : 'female';
       final quizCount = read(_quizKey);
       _quizCount = quizCount is int && quizCount >= 0 ? quizCount : 0;
+      int nonNeg(String key) {
+        final v = read(key);
+        return v is int && v >= 0 ? v : 0;
+      }
+
+      _alphabetQuizBest = nonNeg(_alphabetQuizBestKey).clamp(0, 10);
+      _alphabetQuizCount = nonNeg(_alphabetQuizCountKey);
+      _toneQuizBest = nonNeg(_toneQuizBestKey).clamp(0, 8);
+      _toneQuizCount = nonNeg(_toneQuizCountKey);
       final volume = read(_volumeKey);
       _audioVolume = volume is num && volume.isFinite
           ? volume.toDouble().clamp(0.0, 1.0)
@@ -255,6 +277,28 @@ class AppState extends ChangeNotifier {
     _quizCount += 1;
     await _saveValue(() async {
       await _preferences?.setInt(_quizKey, _quizCount);
+    });
+    notifyListeners();
+  }
+
+  Future<void> recordAlphabetQuiz(int score) async {
+    final clamped = score.clamp(0, 10);
+    _alphabetQuizCount += 1;
+    if (clamped > _alphabetQuizBest) _alphabetQuizBest = clamped;
+    await _saveValue(() async {
+      await _preferences?.setInt(_alphabetQuizCountKey, _alphabetQuizCount);
+      await _preferences?.setInt(_alphabetQuizBestKey, _alphabetQuizBest);
+    });
+    notifyListeners();
+  }
+
+  Future<void> recordToneQuiz(int score) async {
+    final clamped = score.clamp(0, 8);
+    _toneQuizCount += 1;
+    if (clamped > _toneQuizBest) _toneQuizBest = clamped;
+    await _saveValue(() async {
+      await _preferences?.setInt(_toneQuizCountKey, _toneQuizCount);
+      await _preferences?.setInt(_toneQuizBestKey, _toneQuizBest);
     });
     notifyListeners();
   }

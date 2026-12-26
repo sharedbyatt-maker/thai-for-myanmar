@@ -11,6 +11,8 @@ import '../widgets/celebration.dart';
 import '../widgets/content_frame.dart';
 import '../widgets/thai_playback_button.dart';
 import '../widgets/thai_writing_pad.dart';
+import 'thai_alphabet_quiz_screen.dart';
+import 'thai_tones_screen.dart';
 
 class ThaiAlphabetScreen extends StatelessWidget {
   const ThaiAlphabetScreen({
@@ -60,6 +62,33 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
         builder: (_) => ThaiLetterPracticeScreen(
           letters: letters,
           initialIndex: index,
+          appState: widget.appState,
+          playbackService: widget.playbackService,
+        ),
+      ),
+    );
+  }
+
+  void _openQuiz(AlphabetQuizScope scope) {
+    unawaited(widget.playbackService.stop());
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ThaiAlphabetQuizScreen(
+          appState: widget.appState,
+          playbackService: widget.playbackService,
+          initialScope: scope,
+        ),
+      ),
+    );
+  }
+
+  void _openTones() {
+    unawaited(widget.playbackService.stop());
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => ThaiTonesScreen(
           appState: widget.appState,
           playbackService: widget.playbackService,
         ),
@@ -125,6 +154,57 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
                         Text(
                           '${((done / total) * 100).round()}%',
                           style: Theme.of(context).textTheme.labelLarge,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: Builder(
+                    builder: (tabCtx) => Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            key: const ValueKey('alphabet-open-quiz'),
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () {
+                              final idx = DefaultTabController.of(tabCtx).index;
+                              final scope = switch (idx) {
+                                1 => AlphabetQuizScope.vowels,
+                                2 => AlphabetQuizScope.numerals,
+                                _ => AlphabetQuizScope.consonants,
+                              };
+                              _openQuiz(scope);
+                            },
+                            icon: const Icon(Icons.quiz_outlined, size: 18),
+                            label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('အက္ခရာ ဉာဏ်စမ်း', maxLines: 1),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: FilledButton.tonalIcon(
+                            key: const ValueKey('alphabet-open-tones'),
+                            style: FilledButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: _openTones,
+                            icon: const Icon(
+                              Icons.graphic_eq_rounded,
+                              size: 18,
+                            ),
+                            label: const FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text('အသံ ၅ မျိုး Lab', maxLines: 1),
+                            ),
+                          ),
                         ),
                       ],
                     ),

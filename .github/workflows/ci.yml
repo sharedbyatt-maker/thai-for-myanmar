@@ -117,7 +117,7 @@ jobs:
 
       - name: Run widget tests
         timeout-minutes: 5
-        run: flutter test test/widget_test.dart test/study_session_test.dart test/league_screen_test.dart test/practical_intro_test.dart test/course_v2_test.dart test/unit_guidebook_test.dart test/celebration_test.dart test/thai_alphabet_test.dart --reporter expanded
+        run: flutter test test/widget_test.dart test/study_session_test.dart test/league_screen_test.dart test/practical_intro_test.dart test/course_v2_test.dart test/unit_guidebook_test.dart test/celebration_test.dart test/thai_alphabet_test.dart test/thai_tones_and_quiz_test.dart --reporter expanded
 
       - name: Verify Thai playback button states
         timeout-minutes: 5
