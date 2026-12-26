@@ -1,4 +1,659 @@
 {
   "schemaVersion": 1,
-  "entries": []
+  "entries": [
+    {
+      "phraseId": "alpha_c_01",
+      "form": "shared",
+      "thai": "กอ ไก่",
+      "asset": "audio/thai/alpha_c_01_shared_08e2e36c19eadf85.mp3"
+    },
+    {
+      "phraseId": "alpha_c_02",
+      "form": "shared",
+      "thai": "ขอ ไข่",
+      "asset": "audio/thai/alpha_c_02_shared_4d2b129b985362d8.mp3"
+    },
+    {
+      "phraseId": "alpha_c_03",
+      "form": "shared",
+      "thai": "ฃอ ฃวด",
+      "asset": "audio/thai/alpha_c_03_shared_e1aa4f3b6cee9b63.mp3"
+    },
+    {
+      "phraseId": "alpha_c_04",
+      "form": "shared",
+      "thai": "คอ ควาย",
+      "asset": "audio/thai/alpha_c_04_shared_173397261614437d.mp3"
+    },
+    {
+      "phraseId": "alpha_c_05",
+      "form": "shared",
+      "thai": "ฅอ ฅน",
+      "asset": "audio/thai/alpha_c_05_shared_45bbdcecaae98265.mp3"
+    },
+    {
+      "phraseId": "alpha_c_06",
+      "form": "shared",
+      "thai": "ฆอ ระฆัง",
+      "asset": "audio/thai/alpha_c_06_shared_3e51864608939e31.mp3"
+    },
+    {
+      "phraseId": "alpha_c_07",
+      "form": "shared",
+      "thai": "งอ งู",
+      "asset": "audio/thai/alpha_c_07_shared_da72796d20dd6fae.mp3"
+    },
+    {
+      "phraseId": "alpha_c_08",
+      "form": "shared",
+      "thai": "จอ จาน",
+      "asset": "audio/thai/alpha_c_08_shared_7314c918bf4a3c33.mp3"
+    },
+    {
+      "phraseId": "alpha_c_09",
+      "form": "shared",
+      "thai": "ฉอ ฉิ่ง",
+      "asset": "audio/thai/alpha_c_09_shared_7914a5f445e322bc.mp3"
+    },
+    {
+      "phraseId": "alpha_c_10",
+      "form": "shared",
+      "thai": "ชอ ช้าง",
+      "asset": "audio/thai/alpha_c_10_shared_fee694b9798991fe.mp3"
+    },
+    {
+      "phraseId": "alpha_c_11",
+      "form": "shared",
+      "thai": "ซอ โซ่",
+      "asset": "audio/thai/alpha_c_11_shared_a9f374a428645996.mp3"
+    },
+    {
+      "phraseId": "alpha_c_12",
+      "form": "shared",
+      "thai": "ฌอ เฌอ",
+      "asset": "audio/thai/alpha_c_12_shared_b1fd6c710548eb66.mp3"
+    },
+    {
+      "phraseId": "alpha_c_13",
+      "form": "shared",
+      "thai": "ญอ หญิง",
+      "asset": "audio/thai/alpha_c_13_shared_7530a8ef387a61d8.mp3"
+    },
+    {
+      "phraseId": "alpha_c_14",
+      "form": "shared",
+      "thai": "ฎอ ชฎา",
+      "asset": "audio/thai/alpha_c_14_shared_e1440b01a31fee05.mp3"
+    },
+    {
+      "phraseId": "alpha_c_15",
+      "form": "shared",
+      "thai": "ฏอ ปฏัก",
+      "asset": "audio/thai/alpha_c_15_shared_842bc86ca00aa1e3.mp3"
+    },
+    {
+      "phraseId": "alpha_c_16",
+      "form": "shared",
+      "thai": "ฐอ ฐาน",
+      "asset": "audio/thai/alpha_c_16_shared_4440b6ce0587e649.mp3"
+    },
+    {
+      "phraseId": "alpha_c_17",
+      "form": "shared",
+      "thai": "ฑอ มณโฑ",
+      "asset": "audio/thai/alpha_c_17_shared_bc9acbf4350f208b.mp3"
+    },
+    {
+      "phraseId": "alpha_c_18",
+      "form": "shared",
+      "thai": "ฒอ ผู้เฒ่า",
+      "asset": "audio/thai/alpha_c_18_shared_eeed5cc51624c6b2.mp3"
+    },
+    {
+      "phraseId": "alpha_c_19",
+      "form": "shared",
+      "thai": "ณอ เณร",
+      "asset": "audio/thai/alpha_c_19_shared_a69984a54985dbdc.mp3"
+    },
+    {
+      "phraseId": "alpha_c_20",
+      "form": "shared",
+      "thai": "ดอ เด็ก",
+      "asset": "audio/thai/alpha_c_20_shared_442c4dae7d6589c6.mp3"
+    },
+    {
+      "phraseId": "alpha_c_21",
+      "form": "shared",
+      "thai": "ตอ เต่า",
+      "asset": "audio/thai/alpha_c_21_shared_ad017a85bd2f675a.mp3"
+    },
+    {
+      "phraseId": "alpha_c_22",
+      "form": "shared",
+      "thai": "ถอ ถุง",
+      "asset": "audio/thai/alpha_c_22_shared_3147b2f07fd4605c.mp3"
+    },
+    {
+      "phraseId": "alpha_c_23",
+      "form": "shared",
+      "thai": "ทอ ทหาร",
+      "asset": "audio/thai/alpha_c_23_shared_fdd3880b727ef072.mp3"
+    },
+    {
+      "phraseId": "alpha_c_24",
+      "form": "shared",
+      "thai": "ธอ ธง",
+      "asset": "audio/thai/alpha_c_24_shared_5a8ac66ba715d3ec.mp3"
+    },
+    {
+      "phraseId": "alpha_c_25",
+      "form": "shared",
+      "thai": "นอ หนู",
+      "asset": "audio/thai/alpha_c_25_shared_0f4969a40ac28d47.mp3"
+    },
+    {
+      "phraseId": "alpha_c_26",
+      "form": "shared",
+      "thai": "บอ ใบไม้",
+      "asset": "audio/thai/alpha_c_26_shared_9cfba422a83176de.mp3"
+    },
+    {
+      "phraseId": "alpha_c_27",
+      "form": "shared",
+      "thai": "ปอ ปลา",
+      "asset": "audio/thai/alpha_c_27_shared_817050097e13f9de.mp3"
+    },
+    {
+      "phraseId": "alpha_c_28",
+      "form": "shared",
+      "thai": "ผอ ผึ้ง",
+      "asset": "audio/thai/alpha_c_28_shared_0fd591e85b64c16c.mp3"
+    },
+    {
+      "phraseId": "alpha_c_29",
+      "form": "shared",
+      "thai": "ฝอ ฝา",
+      "asset": "audio/thai/alpha_c_29_shared_364ac0c20ec5d2fc.mp3"
+    },
+    {
+      "phraseId": "alpha_c_30",
+      "form": "shared",
+      "thai": "พอ พาน",
+      "asset": "audio/thai/alpha_c_30_shared_0041b82f72ccbc90.mp3"
+    },
+    {
+      "phraseId": "alpha_c_31",
+      "form": "shared",
+      "thai": "ฟอ ฟัน",
+      "asset": "audio/thai/alpha_c_31_shared_a150686c587554b4.mp3"
+    },
+    {
+      "phraseId": "alpha_c_32",
+      "form": "shared",
+      "thai": "ภอ สำเภา",
+      "asset": "audio/thai/alpha_c_32_shared_e7e437269f9053c6.mp3"
+    },
+    {
+      "phraseId": "alpha_c_33",
+      "form": "shared",
+      "thai": "มอ ม้า",
+      "asset": "audio/thai/alpha_c_33_shared_1068e7dfa3d722d6.mp3"
+    },
+    {
+      "phraseId": "alpha_c_34",
+      "form": "shared",
+      "thai": "ยอ ยักษ์",
+      "asset": "audio/thai/alpha_c_34_shared_037c95908b8aef0b.mp3"
+    },
+    {
+      "phraseId": "alpha_c_35",
+      "form": "shared",
+      "thai": "รอ เรือ",
+      "asset": "audio/thai/alpha_c_35_shared_cdd66ed8ad8ed39e.mp3"
+    },
+    {
+      "phraseId": "alpha_c_36",
+      "form": "shared",
+      "thai": "ลอ ลิง",
+      "asset": "audio/thai/alpha_c_36_shared_f4dbcbced321fcda.mp3"
+    },
+    {
+      "phraseId": "alpha_c_37",
+      "form": "shared",
+      "thai": "วอ แหวน",
+      "asset": "audio/thai/alpha_c_37_shared_aa999b607a76700f.mp3"
+    },
+    {
+      "phraseId": "alpha_c_38",
+      "form": "shared",
+      "thai": "ศอ ศาลา",
+      "asset": "audio/thai/alpha_c_38_shared_c3a865f8bf87148a.mp3"
+    },
+    {
+      "phraseId": "alpha_c_39",
+      "form": "shared",
+      "thai": "ษอ ฤๅษี",
+      "asset": "audio/thai/alpha_c_39_shared_7aeec885c657c8fc.mp3"
+    },
+    {
+      "phraseId": "alpha_c_40",
+      "form": "shared",
+      "thai": "สอ เสือ",
+      "asset": "audio/thai/alpha_c_40_shared_66f63489948c7244.mp3"
+    },
+    {
+      "phraseId": "alpha_c_41",
+      "form": "shared",
+      "thai": "หอ หีบ",
+      "asset": "audio/thai/alpha_c_41_shared_40863494553019fe.mp3"
+    },
+    {
+      "phraseId": "alpha_c_42",
+      "form": "shared",
+      "thai": "ฬอ จุฬา",
+      "asset": "audio/thai/alpha_c_42_shared_f8a9277fcfc12d2e.mp3"
+    },
+    {
+      "phraseId": "alpha_c_43",
+      "form": "shared",
+      "thai": "ออ อ่าง",
+      "asset": "audio/thai/alpha_c_43_shared_03a79f808680c4b8.mp3"
+    },
+    {
+      "phraseId": "alpha_c_44",
+      "form": "shared",
+      "thai": "ฮอ นกฮูก",
+      "asset": "audio/thai/alpha_c_44_shared_ba3cfb4bf7d09a26.mp3"
+    },
+    {
+      "phraseId": "alpha_v_01",
+      "form": "shared",
+      "thai": "สระอะ กะปิ",
+      "asset": "audio/thai/alpha_v_01_shared_ed478dfe603e4f01.mp3"
+    },
+    {
+      "phraseId": "alpha_v_02",
+      "form": "shared",
+      "thai": "สระอา มา",
+      "asset": "audio/thai/alpha_v_02_shared_5a340332b9d522c9.mp3"
+    },
+    {
+      "phraseId": "alpha_v_03",
+      "form": "shared",
+      "thai": "สระอิ กิน",
+      "asset": "audio/thai/alpha_v_03_shared_d03ce89b71c3e92c.mp3"
+    },
+    {
+      "phraseId": "alpha_v_04",
+      "form": "shared",
+      "thai": "สระอี ดี",
+      "asset": "audio/thai/alpha_v_04_shared_4a46bbe37af7eb03.mp3"
+    },
+    {
+      "phraseId": "alpha_v_05",
+      "form": "shared",
+      "thai": "สระอึ ตึก",
+      "asset": "audio/thai/alpha_v_05_shared_9358d39adc50fb8f.mp3"
+    },
+    {
+      "phraseId": "alpha_v_06",
+      "form": "shared",
+      "thai": "สระอือ มือ",
+      "asset": "audio/thai/alpha_v_06_shared_1ae5b98b9607b8e3.mp3"
+    },
+    {
+      "phraseId": "alpha_v_07",
+      "form": "shared",
+      "thai": "สระอุ คุณ",
+      "asset": "audio/thai/alpha_v_07_shared_312a821219858d3b.mp3"
+    },
+    {
+      "phraseId": "alpha_v_08",
+      "form": "shared",
+      "thai": "สระอู ดู",
+      "asset": "audio/thai/alpha_v_08_shared_76e0179ba625c31a.mp3"
+    },
+    {
+      "phraseId": "alpha_v_09",
+      "form": "shared",
+      "thai": "สระเอะ เตะ",
+      "asset": "audio/thai/alpha_v_09_shared_e19b98f934a8426e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_10",
+      "form": "shared",
+      "thai": "สระเอ เท",
+      "asset": "audio/thai/alpha_v_10_shared_4fad9a210333ffdd.mp3"
+    },
+    {
+      "phraseId": "alpha_v_11",
+      "form": "shared",
+      "thai": "สระแอะ และ",
+      "asset": "audio/thai/alpha_v_11_shared_0a5a6ca7919d0cf4.mp3"
+    },
+    {
+      "phraseId": "alpha_v_12",
+      "form": "shared",
+      "thai": "สระแอ แม่",
+      "asset": "audio/thai/alpha_v_12_shared_590034335b6318ec.mp3"
+    },
+    {
+      "phraseId": "alpha_v_13",
+      "form": "shared",
+      "thai": "สระโอะ โต๊ะ",
+      "asset": "audio/thai/alpha_v_13_shared_3eef595536ef17e6.mp3"
+    },
+    {
+      "phraseId": "alpha_v_14",
+      "form": "shared",
+      "thai": "สระโอ โต",
+      "asset": "audio/thai/alpha_v_14_shared_1a5f66471e21db3e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_15",
+      "form": "shared",
+      "thai": "สระเอาะ เกาะ",
+      "asset": "audio/thai/alpha_v_15_shared_ebb70c5d87b71be2.mp3"
+    },
+    {
+      "phraseId": "alpha_v_16",
+      "form": "shared",
+      "thai": "สระออ ขอ",
+      "asset": "audio/thai/alpha_v_16_shared_502dc6897011499e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_17",
+      "form": "shared",
+      "thai": "สระเออะ เยอะ",
+      "asset": "audio/thai/alpha_v_17_shared_6338e793d657892e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_18",
+      "form": "shared",
+      "thai": "สระเออ เจอ",
+      "asset": "audio/thai/alpha_v_18_shared_5132f456ce52e922.mp3"
+    },
+    {
+      "phraseId": "alpha_v_19",
+      "form": "shared",
+      "thai": "สระเอียะ เกี๊ยะ",
+      "asset": "audio/thai/alpha_v_19_shared_e86b843e56f0178b.mp3"
+    },
+    {
+      "phraseId": "alpha_v_20",
+      "form": "shared",
+      "thai": "สระเอีย เมีย",
+      "asset": "audio/thai/alpha_v_20_shared_22f7a9bf8f2fbaf5.mp3"
+    },
+    {
+      "phraseId": "alpha_v_21",
+      "form": "shared",
+      "thai": "สระเอือะ",
+      "asset": "audio/thai/alpha_v_21_shared_22dc92f2ac64d329.mp3"
+    },
+    {
+      "phraseId": "alpha_v_22",
+      "form": "shared",
+      "thai": "สระเอือ เรือ",
+      "asset": "audio/thai/alpha_v_22_shared_9d0c019372e14664.mp3"
+    },
+    {
+      "phraseId": "alpha_v_23",
+      "form": "shared",
+      "thai": "สระอัวะ ผัวะ",
+      "asset": "audio/thai/alpha_v_23_shared_913dbbaeaedee064.mp3"
+    },
+    {
+      "phraseId": "alpha_v_24",
+      "form": "shared",
+      "thai": "สระอัว ตัว",
+      "asset": "audio/thai/alpha_v_24_shared_53994558f5495b4e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_25",
+      "form": "shared",
+      "thai": "สระอำ ทำ",
+      "asset": "audio/thai/alpha_v_25_shared_50e0f16d76f972f1.mp3"
+    },
+    {
+      "phraseId": "alpha_v_26",
+      "form": "shared",
+      "thai": "สระใอ ใจ",
+      "asset": "audio/thai/alpha_v_26_shared_ec8d7cb6474110ec.mp3"
+    },
+    {
+      "phraseId": "alpha_v_27",
+      "form": "shared",
+      "thai": "สระไอ ไป",
+      "asset": "audio/thai/alpha_v_27_shared_e327882cb53c346e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_28",
+      "form": "shared",
+      "thai": "สระเอา เอา",
+      "asset": "audio/thai/alpha_v_28_shared_a7eb4bd1bcd39e5e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_29",
+      "form": "shared",
+      "thai": "รึ ฤดู",
+      "asset": "audio/thai/alpha_v_29_shared_602e2dc83ada4123.mp3"
+    },
+    {
+      "phraseId": "alpha_v_30",
+      "form": "shared",
+      "thai": "รือ ฤๅษี",
+      "asset": "audio/thai/alpha_v_30_shared_18f1dbca223d0e2e.mp3"
+    },
+    {
+      "phraseId": "alpha_v_31",
+      "form": "shared",
+      "thai": "ลึ",
+      "asset": "audio/thai/alpha_v_31_shared_c24344820088b7df.mp3"
+    },
+    {
+      "phraseId": "alpha_v_32",
+      "form": "shared",
+      "thai": "ลือ",
+      "asset": "audio/thai/alpha_v_32_shared_b2a8aff6f25e1859.mp3"
+    },
+    {
+      "phraseId": "alpha_n_01",
+      "form": "shared",
+      "thai": "ศูนย์",
+      "asset": "audio/thai/numbers_0_shared_248a841dfc2a4d76.mp3"
+    },
+    {
+      "phraseId": "alpha_n_02",
+      "form": "shared",
+      "thai": "หนึ่ง",
+      "asset": "audio/thai/numbers_one_shared_655a483aeb45f314.mp3"
+    },
+    {
+      "phraseId": "alpha_n_03",
+      "form": "shared",
+      "thai": "สอง",
+      "asset": "audio/thai/numbers_two_shared_0b1d97dc8ba67f2b.mp3"
+    },
+    {
+      "phraseId": "alpha_n_04",
+      "form": "shared",
+      "thai": "สาม",
+      "asset": "audio/thai/numbers_three_shared_882487970ecc6aca.mp3"
+    },
+    {
+      "phraseId": "alpha_n_05",
+      "form": "shared",
+      "thai": "สี่",
+      "asset": "audio/thai/numbers_4_shared_d9b0de1b733ffe8d.mp3"
+    },
+    {
+      "phraseId": "alpha_n_06",
+      "form": "shared",
+      "thai": "ห้า",
+      "asset": "audio/thai/numbers_5_shared_bf063996e23dee7d.mp3"
+    },
+    {
+      "phraseId": "alpha_n_07",
+      "form": "shared",
+      "thai": "หก",
+      "asset": "audio/thai/numbers_6_shared_93a6245f580b7263.mp3"
+    },
+    {
+      "phraseId": "alpha_n_08",
+      "form": "shared",
+      "thai": "เจ็ด",
+      "asset": "audio/thai/numbers_7_shared_311b8d48b3f6a120.mp3"
+    },
+    {
+      "phraseId": "alpha_n_09",
+      "form": "shared",
+      "thai": "แปด",
+      "asset": "audio/thai/numbers_8_shared_1988a02928400121.mp3"
+    },
+    {
+      "phraseId": "alpha_n_10",
+      "form": "shared",
+      "thai": "เก้า",
+      "asset": "audio/thai/numbers_9_shared_ffb1590cfabc1a92.mp3"
+    },
+    {
+      "phraseId": "tone_w_01",
+      "form": "shared",
+      "thai": "มา",
+      "asset": "audio/thai/tone_w_01_shared_44731610ddb14590.mp3"
+    },
+    {
+      "phraseId": "tone_w_02",
+      "form": "shared",
+      "thai": "ม้า",
+      "asset": "audio/thai/tone_w_02_shared_60d6fb8812116823.mp3"
+    },
+    {
+      "phraseId": "tone_w_03",
+      "form": "shared",
+      "thai": "หมา",
+      "asset": "audio/thai/tone_w_03_shared_bb598243d3178398.mp3"
+    },
+    {
+      "phraseId": "tone_w_04",
+      "form": "shared",
+      "thai": "ข้าว",
+      "asset": "audio/thai/c2_w_c7f7ed66b94f_shared_c0bcf500a458d410.mp3"
+    },
+    {
+      "phraseId": "tone_w_05",
+      "form": "shared",
+      "thai": "ขาว",
+      "asset": "audio/thai/tone_w_05_shared_0629213463a71dad.mp3"
+    },
+    {
+      "phraseId": "tone_w_06",
+      "form": "shared",
+      "thai": "ข่าว",
+      "asset": "audio/thai/tone_w_06_shared_894a776d044a003a.mp3"
+    },
+    {
+      "phraseId": "tone_w_07",
+      "form": "shared",
+      "thai": "ใกล้",
+      "asset": "audio/thai/c2_w_7daa6d89d6ed_shared_8fb683d7b003d338.mp3"
+    },
+    {
+      "phraseId": "tone_w_08",
+      "form": "shared",
+      "thai": "ไกล",
+      "asset": "audio/thai/c2_w_71ba744102ad_shared_855b0b02db59626f.mp3"
+    },
+    {
+      "phraseId": "tone_w_09",
+      "form": "shared",
+      "thai": "ใหม่",
+      "asset": "audio/thai/tone_w_09_shared_b2ccb5f18051c1a3.mp3"
+    },
+    {
+      "phraseId": "tone_w_10",
+      "form": "shared",
+      "thai": "ไหม",
+      "asset": "audio/thai/c2_w_ccbbd01dc9a6_shared_7627d177d1c0860c.mp3"
+    },
+    {
+      "phraseId": "tone_w_11",
+      "form": "shared",
+      "thai": "ไม้",
+      "asset": "audio/thai/tone_w_11_shared_60394490c1a5b261.mp3"
+    },
+    {
+      "phraseId": "tone_w_12",
+      "form": "shared",
+      "thai": "ไม่",
+      "asset": "audio/thai/c2_w_cbc68b72752a_shared_0f6d09c5e21aab3a.mp3"
+    },
+    {
+      "phraseId": "tone_w_13",
+      "form": "shared",
+      "thai": "เสือ",
+      "asset": "audio/thai/tone_w_13_shared_fd51ede6643eceb1.mp3"
+    },
+    {
+      "phraseId": "tone_w_14",
+      "form": "shared",
+      "thai": "เสื้อ",
+      "asset": "audio/thai/tone_w_14_shared_07815d8d2639b346.mp3"
+    },
+    {
+      "phraseId": "tone_w_15",
+      "form": "shared",
+      "thai": "เสื่อ",
+      "asset": "audio/thai/tone_w_15_shared_0806beb561fe64aa.mp3"
+    },
+    {
+      "phraseId": "tone_w_16",
+      "form": "shared",
+      "thai": "ปา",
+      "asset": "audio/thai/tone_w_16_shared_a5a989ac9cbecc0c.mp3"
+    },
+    {
+      "phraseId": "tone_w_17",
+      "form": "shared",
+      "thai": "ป่า",
+      "asset": "audio/thai/tone_w_17_shared_4639717c75ad6371.mp3"
+    },
+    {
+      "phraseId": "tone_w_18",
+      "form": "shared",
+      "thai": "ป้า",
+      "asset": "audio/thai/tone_w_18_shared_7261b47cd6677372.mp3"
+    },
+    {
+      "phraseId": "tone_w_19",
+      "form": "shared",
+      "thai": "สวย",
+      "asset": "audio/thai/tone_w_19_shared_5342b3240e9b51b9.mp3"
+    },
+    {
+      "phraseId": "tone_w_20",
+      "form": "shared",
+      "thai": "ซวย",
+      "asset": "audio/thai/tone_w_20_shared_3c0139a35f5c2d30.mp3"
+    },
+    {
+      "phraseId": "tone_w_21",
+      "form": "shared",
+      "thai": "ขาย",
+      "asset": "audio/thai/tone_w_21_shared_865cf798fb740190.mp3"
+    },
+    {
+      "phraseId": "tone_w_22",
+      "form": "shared",
+      "thai": "คาย",
+      "asset": "audio/thai/tone_w_22_shared_d5331c4d5a8e3047.mp3"
+    },
+    {
+      "phraseId": "tone_w_23",
+      "form": "shared",
+      "thai": "ค่าย",
+      "asset": "audio/thai/tone_w_23_shared_0bc44dc95637d101.mp3"
+    }
+  ]
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thai_for_myanmar/data/alphabet_tones_audio.dart';
 import 'package:thai_for_myanmar/data/thai_alphabet.dart';
@@ -201,6 +202,72 @@ void main() {
         catalog.match(uiPhrase, 'female')?.assetPath,
         'audio/thai/${cid}_shared.mp3',
       );
+    });
+
+    test('bundled manifests resolve all 86 letters and 23 tone words', () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final catalog = await ThaiAudioCatalog.load(rootBundle);
+
+      for (final letter in allThaiLetters) {
+        final cid = alphabetAudioId(letter);
+        expect(cid, isNotNull, reason: 'Missing audio ID for ${letter.glyph}');
+        final uiPhrase = Phrase(
+          id: 'alpha_quiz_${letter.glyph}',
+          categoryId: 'alphabet',
+          thai: letter.spokenThai ?? letter.nameThai,
+          myanmar: letter.nameMy,
+          pronunciation: letter.roman,
+          english: '',
+          keywords: const [],
+          tags: const [],
+          audioSources: sharedAudioSources(cid!),
+        );
+        final maleMatch = catalog.match(uiPhrase, 'male');
+        final femaleMatch = catalog.match(uiPhrase, 'female');
+        expect(
+          maleMatch?.assetPath,
+          allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+          reason: 'Missing male match for ${letter.glyph} ($cid)',
+        );
+        expect(
+          femaleMatch?.assetPath,
+          allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+          reason: 'Missing female match for ${letter.glyph} ($cid)',
+        );
+      }
+
+      final uniqueTones = <String>{
+        for (final pair in thaiMinimalPairs)
+          for (final w in pair.words) w.thai,
+      };
+      expect(uniqueTones.length, 23);
+      for (final word in uniqueTones) {
+        final cid = toneAudioId(word);
+        expect(cid, isNotNull, reason: 'Missing tone audio ID for $word');
+        final uiPhrase = Phrase(
+          id: 'tone_$word',
+          categoryId: 'tones',
+          thai: word,
+          myanmar: '',
+          pronunciation: '',
+          english: '',
+          keywords: const [],
+          tags: const [],
+          audioSources: sharedAudioSources(cid!),
+        );
+        final maleMatch = catalog.match(uiPhrase, 'male');
+        final femaleMatch = catalog.match(uiPhrase, 'female');
+        expect(
+          maleMatch?.assetPath,
+          allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+          reason: 'Missing male match for tone $word ($cid)',
+        );
+        expect(
+          femaleMatch?.assetPath,
+          allOf(startsWith('audio/thai/'), endsWith('.mp3')),
+          reason: 'Missing female match for tone $word ($cid)',
+        );
+      }
     });
   });
 }

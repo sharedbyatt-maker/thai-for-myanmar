@@ -5,2893 +5,2893 @@
       "phraseId": "c2_u01_03",
       "form": "female",
       "thai": "ฉันชื่อมาลีค่ะ",
-      "asset": "audio/thai/c2_u01_03_female_0d0abf66a49a5b3a.mp3"
+      "asset": "audio/thai/c2_u01_03_female_af0c33469e0515d4.mp3"
     },
     {
       "phraseId": "c2_u01_03",
       "form": "male",
       "thai": "ผมชื่อเอกครับ",
-      "asset": "audio/thai/c2_u01_03_male_e5af0dae98955328.mp3"
+      "asset": "audio/thai/c2_u01_03_male_5972ab08231d7c38.mp3"
     },
     {
       "phraseId": "c2_u01_05",
       "form": "female",
       "thai": "ฉันชื่อนิดาค่ะ",
-      "asset": "audio/thai/c2_u01_05_female_33ec6278af2c2b03.mp3"
+      "asset": "audio/thai/c2_u01_05_female_12c5c095ac583fe1.mp3"
     },
     {
       "phraseId": "c2_u01_05",
       "form": "male",
       "thai": "ผมชื่อต้นครับ",
-      "asset": "audio/thai/c2_u01_05_male_e299ba768c9e530e.mp3"
+      "asset": "audio/thai/c2_u01_05_male_ae712a16ff708693.mp3"
     },
     {
       "phraseId": "c2_u02_03",
       "form": "female",
       "thai": "คุณอยู่ที่ไหนคะ",
-      "asset": "audio/thai/c2_u02_03_female_22df24df23df61d4.mp3"
+      "asset": "audio/thai/c2_u02_03_female_89c2dc75b25f7fee.mp3"
     },
     {
       "phraseId": "c2_u02_03",
       "form": "male",
       "thai": "คุณอยู่ที่ไหนครับ",
-      "asset": "audio/thai/c2_u02_03_male_3731822a0c32256a.mp3"
+      "asset": "audio/thai/c2_u02_03_male_c3d9f4132b642a8c.mp3"
     },
     {
       "phraseId": "c2_u02_04",
       "form": "female",
       "thai": "ฉันอยู่ที่ประเทศไทยค่ะ",
-      "asset": "audio/thai/c2_u02_04_female_d819f3620ab0b589.mp3"
+      "asset": "audio/thai/c2_u02_04_female_af7325b0d35b52a3.mp3"
     },
     {
       "phraseId": "c2_u02_04",
       "form": "male",
       "thai": "ผมอยู่ที่ประเทศไทยครับ",
-      "asset": "audio/thai/c2_u02_04_male_4f5b8a788dcbe34f.mp3"
+      "asset": "audio/thai/c2_u02_04_male_b2b657d288c02ce4.mp3"
     },
     {
       "phraseId": "c2_u02_05",
       "form": "female",
       "thai": "ฉันมาจากประเทศไทยค่ะ",
-      "asset": "audio/thai/c2_u02_05_female_e15cf31327092693.mp3"
+      "asset": "audio/thai/c2_u02_05_female_5e3ee56aaf558723.mp3"
     },
     {
       "phraseId": "c2_u02_05",
       "form": "male",
       "thai": "ผมมาจากประเทศไทยครับ",
-      "asset": "audio/thai/c2_u02_05_male_af98afe219f42ae8.mp3"
+      "asset": "audio/thai/c2_u02_05_male_cadde88b32516686.mp3"
     },
     {
       "phraseId": "c2_u03_01",
       "form": "female",
       "thai": "เข้าใจไหมคะ",
-      "asset": "audio/thai/c2_u03_01_female_4a2741c546fb75b0.mp3"
+      "asset": "audio/thai/c2_u03_01_female_da1a56bd97bc414b.mp3"
+    },
+    {
+      "phraseId": "c2_u22_03",
+      "form": "female",
+      "thai": "เข้าใจไหมคะ",
+      "asset": "audio/thai/c2_u03_01_female_da1a56bd97bc414b.mp3"
     },
     {
       "phraseId": "c2_u03_01",
       "form": "male",
       "thai": "เข้าใจไหมครับ",
-      "asset": "audio/thai/c2_u03_01_male_d216bc77d1fac984.mp3"
+      "asset": "audio/thai/c2_u03_01_male_9372dc322189eeae.mp3"
+    },
+    {
+      "phraseId": "c2_u22_03",
+      "form": "male",
+      "thai": "เข้าใจไหมครับ",
+      "asset": "audio/thai/c2_u03_01_male_9372dc322189eeae.mp3"
     },
     {
       "phraseId": "c2_u03_03",
       "form": "female",
       "thai": "ช่วยพูดช้าๆได้ไหมคะ",
-      "asset": "audio/thai/c2_u03_03_female_31fab0a250cb39f6.mp3"
+      "asset": "audio/thai/c2_u03_03_female_71eee32ded56071c.mp3"
     },
     {
       "phraseId": "c2_u03_03",
       "form": "male",
       "thai": "ช่วยพูดช้าๆได้ไหมครับ",
-      "asset": "audio/thai/c2_u03_03_male_a22d36dee8b48eba.mp3"
+      "asset": "audio/thai/c2_u03_03_male_ab213bd885a1d1f9.mp3"
     },
     {
       "phraseId": "c2_u03_04",
       "form": "female",
       "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u09_02",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u12_04",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u15_04",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u18_02",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u20_04",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
+    },
+    {
+      "phraseId": "c2_u22_02",
+      "form": "female",
+      "thai": "ได้ค่ะ",
+      "asset": "audio/thai/c2_u03_04_female_8910c2f954e4199e.mp3"
     },
     {
       "phraseId": "c2_u03_04",
       "form": "male",
       "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u09_02",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u12_04",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u15_04",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u18_02",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u20_04",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
+    },
+    {
+      "phraseId": "c2_u22_02",
+      "form": "male",
+      "thai": "ได้ครับ",
+      "asset": "audio/thai/c2_u03_04_male_76f1c8b5d5c097cb.mp3"
     },
     {
       "phraseId": "c2_u04_01",
       "form": "female",
       "thai": "เอาอะไรคะ",
-      "asset": "audio/thai/c2_u04_01_female_8760b98bbf21f196.mp3"
+      "asset": "audio/thai/c2_u04_01_female_439b2f521b6d4c95.mp3"
     },
     {
       "phraseId": "c2_u04_01",
       "form": "male",
       "thai": "เอาอะไรครับ",
-      "asset": "audio/thai/c2_u04_01_male_b4ef1beb96fcdd79.mp3"
+      "asset": "audio/thai/c2_u04_01_male_1fe21d5f31fc39f6.mp3"
     },
     {
       "phraseId": "c2_u04_02",
       "form": "female",
       "thai": "ขอน้ำค่ะ",
-      "asset": "audio/thai/c2_u04_02_female_7a4cd1ae7a74e683.mp3"
+      "asset": "audio/thai/c2_u04_02_female_3d8940bf6bd882f2.mp3"
     },
     {
       "phraseId": "c2_u04_02",
       "form": "male",
       "thai": "ขอน้ำครับ",
-      "asset": "audio/thai/c2_u04_02_male_a76fe0807942ed5d.mp3"
+      "asset": "audio/thai/c2_u04_02_male_6061b57a0dfdabd9.mp3"
     },
     {
       "phraseId": "c2_u04_03",
       "form": "female",
       "thai": "เอาชาไหมคะ",
-      "asset": "audio/thai/c2_u04_03_female_7455411b2044e34f.mp3"
+      "asset": "audio/thai/c2_u04_03_female_573879a6436a48ed.mp3"
     },
     {
       "phraseId": "c2_u04_03",
       "form": "male",
       "thai": "เอาชาไหมครับ",
-      "asset": "audio/thai/c2_u04_03_male_26da01279726dad2.mp3"
+      "asset": "audio/thai/c2_u04_03_male_295f468b4db6132e.mp3"
     },
     {
       "phraseId": "c2_u04_04",
       "form": "female",
       "thai": "ไม่เอาชาค่ะ",
-      "asset": "audio/thai/c2_u04_04_female_be7d2fdd243ef370.mp3"
+      "asset": "audio/thai/c2_u04_04_female_9107d3e42582d006.mp3"
     },
     {
       "phraseId": "c2_u04_04",
       "form": "male",
       "thai": "ไม่เอาชาครับ",
-      "asset": "audio/thai/c2_u04_04_male_042cb47b6d12a374.mp3"
+      "asset": "audio/thai/c2_u04_04_male_6942f3b105a44a67.mp3"
     },
     {
       "phraseId": "c2_u04_05",
       "form": "female",
       "thai": "ขอข้าวค่ะ",
-      "asset": "audio/thai/c2_u04_05_female_11cdcf9118bb995b.mp3"
+      "asset": "audio/thai/c2_u04_05_female_22c79be599a38ab0.mp3"
     },
     {
       "phraseId": "c2_u04_05",
       "form": "male",
       "thai": "ขอข้าวครับ",
-      "asset": "audio/thai/c2_u04_05_male_d8fc4fd42a61b152.mp3"
+      "asset": "audio/thai/c2_u04_05_male_a17a0f3ec7104ca5.mp3"
     },
     {
       "phraseId": "c2_u05_01",
       "form": "female",
       "thai": "เอากาแฟร้อนหรือเย็นคะ",
-      "asset": "audio/thai/c2_u05_01_female_685ef7c8b6f4b012.mp3"
+      "asset": "audio/thai/c2_u05_01_female_51436f8e5e1426cb.mp3"
     },
     {
       "phraseId": "c2_u05_01",
       "form": "male",
       "thai": "เอากาแฟร้อนหรือเย็นครับ",
-      "asset": "audio/thai/c2_u05_01_male_8f6075b04c5dd817.mp3"
+      "asset": "audio/thai/c2_u05_01_male_b344fdf3cea47aff.mp3"
     },
     {
       "phraseId": "c2_u05_02",
       "form": "female",
       "thai": "ขอกาแฟเย็นค่ะ",
-      "asset": "audio/thai/c2_u05_02_female_b1953d36a7a96f18.mp3"
+      "asset": "audio/thai/c2_u05_02_female_cdd5a9b6762a919d.mp3"
     },
     {
       "phraseId": "c2_u05_02",
       "form": "male",
       "thai": "ขอกาแฟเย็นครับ",
-      "asset": "audio/thai/c2_u05_02_male_9f40a540a401f7ac.mp3"
+      "asset": "audio/thai/c2_u05_02_male_1630e662bb0efc82.mp3"
     },
     {
       "phraseId": "c2_u05_03",
       "form": "female",
       "thai": "ใส่น้ำตาลไหมคะ",
-      "asset": "audio/thai/c2_u05_03_female_945a73c364b623e0.mp3"
+      "asset": "audio/thai/c2_u05_03_female_4cd8b361986115f2.mp3"
     },
     {
       "phraseId": "c2_u05_03",
       "form": "male",
       "thai": "ใส่น้ำตาลไหมครับ",
-      "asset": "audio/thai/c2_u05_03_male_d11af2e9aedefe0d.mp3"
+      "asset": "audio/thai/c2_u05_03_male_4964936040643957.mp3"
     },
     {
       "phraseId": "c2_u05_05",
       "form": "female",
       "thai": "ขอชาร้อนค่ะ",
-      "asset": "audio/thai/c2_u05_05_female_3fe0fd3222e0372e.mp3"
+      "asset": "audio/thai/c2_u05_05_female_fc03873683b8f24a.mp3"
     },
     {
       "phraseId": "c2_u05_05",
       "form": "male",
       "thai": "ขอชาร้อนครับ",
-      "asset": "audio/thai/c2_u05_05_male_c9160f9e8a082619.mp3"
-    },
-    {
-      "phraseId": "c2_w_19eee6e4ebe1",
-      "form": "shared",
-      "thai": "น้ำตาล",
-      "asset": "audio/thai/c2_w_19eee6e4ebe1_shared_b3ba8d7d0149778b.mp3"
-    },
-    {
-      "phraseId": "c2_w_2341ccdc2185",
-      "form": "shared",
-      "thai": "ช้าๆ",
-      "asset": "audio/thai/c2_w_2341ccdc2185_shared_ee8c2cf7d711b143.mp3"
-    },
-    {
-      "phraseId": "c2_w_2ac4ef7537ab",
-      "form": "shared",
-      "thai": "เผ็ด",
-      "asset": "audio/thai/c2_w_2ac4ef7537ab_shared_41f4ab5836e3f3a8.mp3"
-    },
-    {
-      "phraseId": "c2_w_2bf79f2dc7be",
-      "form": "shared",
-      "thai": "ช่วย",
-      "asset": "audio/thai/c2_w_2bf79f2dc7be_shared_aa849db6ad7b63fb.mp3"
-    },
-    {
-      "phraseId": "c2_w_2e538aca4832",
-      "form": "shared",
-      "thai": "ช่วย",
-      "asset": "audio/thai/c2_w_2bf79f2dc7be_shared_aa849db6ad7b63fb.mp3"
-    },
-    {
-      "phraseId": "c2_w_34080cd54fa5",
-      "form": "shared",
-      "thai": "ฉัน",
-      "asset": "audio/thai/c2_w_34080cd54fa5_shared_7bd9b803d0932a8b.mp3"
-    },
-    {
-      "phraseId": "c2_w_3f888e65dc9f",
-      "form": "shared",
-      "thai": "ขอบคุณ",
-      "asset": "audio/thai/c2_w_3f888e65dc9f_shared_76792d54a10e1315.mp3"
-    },
-    {
-      "phraseId": "c2_w_440ad7637541",
-      "form": "shared",
-      "thai": "ชื่อ",
-      "asset": "audio/thai/c2_w_440ad7637541_shared_5ae2674f1e3fd0e7.mp3"
-    },
-    {
-      "phraseId": "c2_w_b593b8bda7a9",
-      "form": "shared",
-      "thai": "ชื่อ",
-      "asset": "audio/thai/c2_w_440ad7637541_shared_5ae2674f1e3fd0e7.mp3"
-    },
-    {
-      "phraseId": "c2_w_476f51749842",
-      "form": "shared",
-      "thai": "ที่ไหน",
-      "asset": "audio/thai/c2_w_476f51749842_shared_f3960cd62d10a001.mp3"
-    },
-    {
-      "phraseId": "c2_w_83c127abd091",
-      "form": "shared",
-      "thai": "ที่ไหน",
-      "asset": "audio/thai/c2_w_476f51749842_shared_f3960cd62d10a001.mp3"
-    },
-    {
-      "phraseId": "c2_w_4d80a50902ab",
-      "form": "shared",
-      "thai": "ไม่ใส่",
-      "asset": "audio/thai/c2_w_4d80a50902ab_shared_8652d04bbe13f7e7.mp3"
-    },
-    {
-      "phraseId": "c2_w_4dd9e038335d",
-      "form": "shared",
-      "thai": "ผม",
-      "asset": "audio/thai/c2_w_4dd9e038335d_shared_cc4aa598bf38b9ed.mp3"
-    },
-    {
-      "phraseId": "c2_w_4f6908c93cb3",
-      "form": "shared",
-      "thai": "สวัสดี",
-      "asset": "audio/thai/c2_w_4f6908c93cb3_shared_3f662d2582f6eaf6.mp3"
-    },
-    {
-      "phraseId": "c2_w_51b2cd4ece91",
-      "form": "shared",
-      "thai": "คะ",
-      "asset": "audio/thai/c2_w_51b2cd4ece91_shared_7d12442e39bcba0f.mp3"
-    },
-    {
-      "phraseId": "c2_w_5634585f91a7",
-      "form": "shared",
-      "thai": "ชา",
-      "asset": "audio/thai/c2_w_5634585f91a7_shared_619e9b11706a873e.mp3"
-    },
-    {
-      "phraseId": "c2_w_65215d7ecd0c",
-      "form": "shared",
-      "thai": "ไม่เอา",
-      "asset": "audio/thai/c2_w_65215d7ecd0c_shared_aae6aa5c01294622.mp3"
-    },
-    {
-      "phraseId": "c2_w_6a1935835881",
-      "form": "shared",
-      "thai": "ที่",
-      "asset": "audio/thai/c2_w_6a1935835881_shared_5c21276b363c0b6c.mp3"
-    },
-    {
-      "phraseId": "c2_w_70450f6834da",
-      "form": "shared",
-      "thai": "อยู่",
-      "asset": "audio/thai/c2_w_70450f6834da_shared_1d06bef9bfb3fd29.mp3"
-    },
-    {
-      "phraseId": "c2_w_86cf5c9a49d7",
-      "form": "shared",
-      "thai": "ร้อน",
-      "asset": "audio/thai/c2_w_86cf5c9a49d7_shared_3a1f543f96299786.mp3"
-    },
-    {
-      "phraseId": "c2_w_8e50b1e34e51",
-      "form": "shared",
-      "thai": "ต้น",
-      "asset": "audio/thai/c2_w_8e50b1e34e51_shared_8aee8e0473cf5d1c.mp3"
-    },
-    {
-      "phraseId": "c2_w_96d1fa73f6f3",
-      "form": "shared",
-      "thai": "เมียนมา",
-      "asset": "audio/thai/c2_w_96d1fa73f6f3_shared_c3f7d28dc136d104.mp3"
-    },
-    {
-      "phraseId": "c2_w_986dbf052d9e",
-      "form": "shared",
-      "thai": "กาแฟ",
-      "asset": "audio/thai/c2_w_986dbf052d9e_shared_5ce2d231b056f4cf.mp3"
-    },
-    {
-      "phraseId": "c2_w_98c87233d884",
-      "form": "shared",
-      "thai": "ได้ไหม",
-      "asset": "audio/thai/c2_w_98c87233d884_shared_d4ac9e9f7e46d963.mp3"
-    },
-    {
-      "phraseId": "c2_w_a175e10c1ecd",
-      "form": "shared",
-      "thai": "อีกครั้ง",
-      "asset": "audio/thai/c2_w_a175e10c1ecd_shared_fefd1522bfa715c7.mp3"
-    },
-    {
-      "phraseId": "c2_w_a36ac9a27aa0",
-      "form": "shared",
-      "thai": "เย็น",
-      "asset": "audio/thai/c2_w_a36ac9a27aa0_shared_ba7fee96e4e82fd7.mp3"
-    },
-    {
-      "phraseId": "c2_w_a579f058c936",
-      "form": "shared",
-      "thai": "คุณ",
-      "asset": "audio/thai/c2_w_a579f058c936_shared_5f7a5f74709c4d80.mp3"
-    },
-    {
-      "phraseId": "c2_w_a5f0489be117",
-      "form": "shared",
-      "thai": "อยู่ที่",
-      "asset": "audio/thai/c2_w_a5f0489be117_shared_132192059025fffe.mp3"
-    },
-    {
-      "phraseId": "c2_w_a953bdf3d91d",
-      "form": "shared",
-      "thai": "พูด",
-      "asset": "audio/thai/c2_w_a953bdf3d91d_shared_223aa210fa53d050.mp3"
-    },
-    {
-      "phraseId": "c2_w_c709954e509c",
-      "form": "shared",
-      "thai": "พูด",
-      "asset": "audio/thai/c2_w_a953bdf3d91d_shared_223aa210fa53d050.mp3"
-    },
-    {
-      "phraseId": "c2_w_b02c16019b32",
-      "form": "shared",
-      "thai": "เอา",
-      "asset": "audio/thai/c2_w_b02c16019b32_shared_b811b172bb881753.mp3"
-    },
-    {
-      "phraseId": "c2_w_b0b410de7096",
-      "form": "shared",
-      "thai": "ใส่",
-      "asset": "audio/thai/c2_w_b0b410de7096_shared_239892f48b12c82f.mp3"
-    },
-    {
-      "phraseId": "c2_w_bc5335a946ea",
-      "form": "shared",
-      "thai": "ประเทศไทย",
-      "asset": "audio/thai/c2_w_bc5335a946ea_shared_39dc5631eba1c7a8.mp3"
-    },
-    {
-      "phraseId": "c2_w_c0db4c88743d",
-      "form": "shared",
-      "thai": "ขอ",
-      "asset": "audio/thai/c2_w_c0db4c88743d_shared_c65ef816bba0c910.mp3"
-    },
-    {
-      "phraseId": "c2_w_c0ffcad7fc79",
-      "form": "shared",
-      "thai": "นิดา",
-      "asset": "audio/thai/c2_w_c0ffcad7fc79_shared_d3eca2df466833e0.mp3"
-    },
-    {
-      "phraseId": "c2_w_c13bf5e3db75",
-      "form": "shared",
-      "thai": "ค่ะ",
-      "asset": "audio/thai/c2_w_c13bf5e3db75_shared_1f840d0dfcc96f2c.mp3"
-    },
-    {
-      "phraseId": "c2_w_c59f91fee2c2",
-      "form": "shared",
-      "thai": "พูดช้าๆ",
-      "asset": "audio/thai/c2_w_c59f91fee2c2_shared_38b10676440d43f2.mp3"
-    },
-    {
-      "phraseId": "c2_w_c6301ed7cf50",
-      "form": "shared",
-      "thai": "อะไร",
-      "asset": "audio/thai/c2_w_c6301ed7cf50_shared_8043dd7eca822c93.mp3"
-    },
-    {
-      "phraseId": "c2_w_c6b37d8ef5fc",
-      "form": "shared",
-      "thai": "เอก",
-      "asset": "audio/thai/c2_w_c6b37d8ef5fc_shared_1ffaa144544e8e62.mp3"
-    },
-    {
-      "phraseId": "c2_w_c7f7ed66b94f",
-      "form": "shared",
-      "thai": "ข้าว",
-      "asset": "audio/thai/c2_w_c7f7ed66b94f_shared_f9abec583bb202b1.mp3"
-    },
-    {
-      "phraseId": "c2_w_cbc68b72752a",
-      "form": "shared",
-      "thai": "ไม่",
-      "asset": "audio/thai/c2_w_cbc68b72752a_shared_1ac061670240c324.mp3"
-    },
-    {
-      "phraseId": "c2_w_ccbbd01dc9a6",
-      "form": "shared",
-      "thai": "ไหม",
-      "asset": "audio/thai/c2_w_ccbbd01dc9a6_shared_a246248e1ef575ba.mp3"
-    },
-    {
-      "phraseId": "c2_w_d06eb7887210",
-      "form": "shared",
-      "thai": "เข้าใจ",
-      "asset": "audio/thai/c2_w_d06eb7887210_shared_30832374267199e4.mp3"
-    },
-    {
-      "phraseId": "c2_w_d1b98c83cd4e",
-      "form": "shared",
-      "thai": "มาลี",
-      "asset": "audio/thai/c2_w_d1b98c83cd4e_shared_b08bedb4183b25b8.mp3"
-    },
-    {
-      "phraseId": "c2_w_d69e67f3ed4f",
-      "form": "shared",
-      "thai": "มาจาก",
-      "asset": "audio/thai/c2_w_d69e67f3ed4f_shared_b611ef8b5a6c5c43.mp3"
-    },
-    {
-      "phraseId": "c2_w_64c70184d63f",
-      "form": "shared",
-      "thai": "มาจาก",
-      "asset": "audio/thai/c2_w_d69e67f3ed4f_shared_b611ef8b5a6c5c43.mp3"
-    },
-    {
-      "phraseId": "c2_w_f39e8e823d21",
-      "form": "shared",
-      "thai": "หรือ",
-      "asset": "audio/thai/c2_w_f39e8e823d21_shared_4f0c9c28a311e4e3.mp3"
-    },
-    {
-      "phraseId": "c2_w_f40da9b0d15a",
-      "form": "shared",
-      "thai": "น้ำ",
-      "asset": "audio/thai/c2_w_f40da9b0d15a_shared_e9f7b2af5eedaadb.mp3"
-    },
-    {
-      "phraseId": "c2_w_f7f0b19f80ef",
-      "form": "shared",
-      "thai": "ครับ",
-      "asset": "audio/thai/c2_w_f7f0b19f80ef_shared_83fb926355037b01.mp3"
-    },
-    {
-      "phraseId": "c2_w_fa43b89ded79",
-      "form": "shared",
-      "thai": "ได้",
-      "asset": "audio/thai/c2_w_fa43b89ded79_shared_82623b90f45695b6.mp3"
-    },
-    {
-      "phraseId": "c2_w_19227c0b68f1",
-      "form": "shared",
-      "thai": "ได้",
-      "asset": "audio/thai/c2_w_fa43b89ded79_shared_82623b90f45695b6.mp3"
-    },
-    {
-      "phraseId": "c2_u09_02",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u12_04",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u15_04",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u18_02",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u20_04",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u22_02",
-      "form": "female",
-      "thai": "ได้ค่ะ",
-      "asset": "audio/thai/c2_u03_04_female_a1a2c5d62e7108ec.mp3"
-    },
-    {
-      "phraseId": "c2_u09_02",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u12_04",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u15_04",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u18_02",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u20_04",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u22_02",
-      "form": "male",
-      "thai": "ได้ครับ",
-      "asset": "audio/thai/c2_u03_04_male_ca57e04046390886.mp3"
-    },
-    {
-      "phraseId": "c2_u22_03",
-      "form": "female",
-      "thai": "เข้าใจไหมคะ",
-      "asset": "audio/thai/c2_u03_01_female_4a2741c546fb75b0.mp3"
-    },
-    {
-      "phraseId": "c2_u22_03",
-      "form": "male",
-      "thai": "เข้าใจไหมครับ",
-      "asset": "audio/thai/c2_u03_01_male_d216bc77d1fac984.mp3"
-    },
-    {
-      "phraseId": "c2_w_17591fc78184",
-      "form": "shared",
-      "thai": "อยู่",
-      "asset": "audio/thai/c2_w_70450f6834da_shared_1d06bef9bfb3fd29.mp3"
-    },
-    {
-      "phraseId": "c2_w_4bfd5e4bda58",
-      "form": "shared",
-      "thai": "ขอ",
-      "asset": "audio/thai/c2_w_c0db4c88743d_shared_c65ef816bba0c910.mp3"
-    },
-    {
-      "phraseId": "c2_w_0155290e7651",
-      "form": "shared",
-      "thai": "ขอ",
-      "asset": "audio/thai/c2_w_c0db4c88743d_shared_c65ef816bba0c910.mp3"
+      "asset": "audio/thai/c2_u05_05_male_37b2639303651b21.mp3"
     },
     {
       "phraseId": "c2_u06_01",
       "form": "female",
       "thai": "เอาน้ำกี่ขวดคะ",
-      "asset": "audio/thai/course_pack_02_001.mp3"
+      "asset": "audio/thai/c2_u06_01_female_4388e2dcd61bd3b6.mp3"
     },
     {
       "phraseId": "c2_u06_01",
       "form": "male",
       "thai": "เอาน้ำกี่ขวดครับ",
-      "asset": "audio/thai/course_pack_02_002.mp3"
+      "asset": "audio/thai/c2_u06_01_male_bd7b473503a61a17.mp3"
     },
     {
       "phraseId": "c2_u06_02",
       "form": "female",
       "thai": "ขอน้ำหนึ่งขวดค่ะ",
-      "asset": "audio/thai/course_pack_02_003.mp3"
+      "asset": "audio/thai/c2_u06_02_female_55e0fe8de96640fd.mp3"
     },
     {
       "phraseId": "c2_u06_02",
       "form": "male",
       "thai": "ขอน้ำหนึ่งขวดครับ",
-      "asset": "audio/thai/course_pack_02_004.mp3"
+      "asset": "audio/thai/c2_u06_02_male_5a4b8c4d4f93c0dd.mp3"
     },
     {
       "phraseId": "c2_u06_03",
       "form": "female",
       "thai": "ขอชาสองแก้วค่ะ",
-      "asset": "audio/thai/course_pack_02_005.mp3"
+      "asset": "audio/thai/c2_u06_03_female_6c2d30701c92ffba.mp3"
     },
     {
       "phraseId": "c2_u06_03",
       "form": "male",
       "thai": "ขอชาสองแก้วครับ",
-      "asset": "audio/thai/course_pack_02_006.mp3"
+      "asset": "audio/thai/c2_u06_03_male_997f97a9cf188f70.mp3"
     },
     {
       "phraseId": "c2_u06_04",
       "form": "female",
       "thai": "ขอข้าวสามจานค่ะ",
-      "asset": "audio/thai/course_pack_02_007.mp3"
+      "asset": "audio/thai/c2_u06_04_female_6ae28916b8830e92.mp3"
     },
     {
       "phraseId": "c2_u06_04",
       "form": "male",
       "thai": "ขอข้าวสามจานครับ",
-      "asset": "audio/thai/course_pack_02_008.mp3"
+      "asset": "audio/thai/c2_u06_04_male_68559d88cbf92009.mp3"
     },
     {
       "phraseId": "c2_u06_05",
       "form": "female",
       "thai": "ขอน้ำสองขวดค่ะ",
-      "asset": "audio/thai/course_pack_02_009.mp3"
+      "asset": "audio/thai/c2_u06_05_female_c1fd16640cb2cdfe.mp3"
     },
     {
       "phraseId": "c2_u06_05",
       "form": "male",
       "thai": "ขอน้ำสองขวดครับ",
-      "asset": "audio/thai/course_pack_02_010.mp3"
+      "asset": "audio/thai/c2_u06_05_male_e2e56d69c8e4812c.mp3"
     },
     {
       "phraseId": "c2_u07_01",
       "form": "female",
       "thai": "ราคาเท่าไรคะ",
-      "asset": "audio/thai/course_pack_02_011.mp3"
+      "asset": "audio/thai/c2_u07_01_female_69c692836bc46cec.mp3"
     },
     {
       "phraseId": "c2_u07_01",
       "form": "male",
       "thai": "ราคาเท่าไรครับ",
-      "asset": "audio/thai/course_pack_02_012.mp3"
+      "asset": "audio/thai/c2_u07_01_male_d10394a083bd91ce.mp3"
     },
     {
       "phraseId": "c2_u07_02",
       "form": "female",
       "thai": "ยี่สิบบาทค่ะ",
-      "asset": "audio/thai/course_pack_02_013.mp3"
+      "asset": "audio/thai/c2_u07_02_female_4896337aa93379db.mp3"
     },
     {
       "phraseId": "c2_u07_02",
       "form": "male",
       "thai": "ยี่สิบบาทครับ",
-      "asset": "audio/thai/course_pack_02_014.mp3"
+      "asset": "audio/thai/c2_u07_02_male_717db9df75b80d31.mp3"
     },
     {
       "phraseId": "c2_u07_03",
       "form": "female",
       "thai": "แพงไหมคะ",
-      "asset": "audio/thai/course_pack_02_015.mp3"
+      "asset": "audio/thai/c2_u07_03_female_ab45eeca7d1002c4.mp3"
     },
     {
       "phraseId": "c2_u07_03",
       "form": "male",
       "thai": "แพงไหมครับ",
-      "asset": "audio/thai/course_pack_02_016.mp3"
+      "asset": "audio/thai/c2_u07_03_male_a93df68b6c7a3437.mp3"
     },
     {
       "phraseId": "c2_u07_04",
       "form": "female",
       "thai": "ไม่แพงค่ะ",
-      "asset": "audio/thai/course_pack_02_017.mp3"
+      "asset": "audio/thai/c2_u07_04_female_ffb62684cca1b5d2.mp3"
     },
     {
       "phraseId": "c2_u07_04",
       "form": "male",
       "thai": "ไม่แพงครับ",
-      "asset": "audio/thai/course_pack_02_018.mp3"
+      "asset": "audio/thai/c2_u07_04_male_11abff1a513488e8.mp3"
     },
     {
       "phraseId": "c2_u07_05",
       "form": "female",
       "thai": "สามสิบบาทค่ะ",
-      "asset": "audio/thai/course_pack_02_019.mp3"
+      "asset": "audio/thai/c2_u07_05_female_ec5c1c8701f4c6a6.mp3"
     },
     {
       "phraseId": "c2_u07_05",
       "form": "male",
       "thai": "สามสิบบาทครับ",
-      "asset": "audio/thai/course_pack_02_020.mp3"
+      "asset": "audio/thai/c2_u07_05_male_155be9cbb5e882d8.mp3"
     },
     {
       "phraseId": "c2_u08_01",
       "form": "female",
       "thai": "มีสีแดงไหมคะ",
-      "asset": "audio/thai/course_pack_02_021.mp3"
+      "asset": "audio/thai/c2_u08_01_female_b7e3e35f56fab621.mp3"
     },
     {
       "phraseId": "c2_u08_01",
       "form": "male",
       "thai": "มีสีแดงไหมครับ",
-      "asset": "audio/thai/course_pack_02_022.mp3"
+      "asset": "audio/thai/c2_u08_01_male_9b8a7983a300fddd.mp3"
     },
     {
       "phraseId": "c2_u08_02",
       "form": "female",
       "thai": "มีค่ะ",
-      "asset": "audio/thai/course_pack_02_023.mp3"
+      "asset": "audio/thai/c2_u08_02_female_688995400dc2b06f.mp3"
     },
     {
       "phraseId": "c2_u08_02",
       "form": "male",
       "thai": "มีครับ",
-      "asset": "audio/thai/course_pack_02_024.mp3"
+      "asset": "audio/thai/c2_u08_02_male_2bbbff011a12c6df.mp3"
     },
     {
       "phraseId": "c2_u08_03",
       "form": "female",
       "thai": "ขออันนี้ค่ะ",
-      "asset": "audio/thai/course_pack_02_025.mp3"
+      "asset": "audio/thai/c2_u08_03_female_138cad942f6fdba5.mp3"
     },
     {
       "phraseId": "c2_u08_03",
       "form": "male",
       "thai": "ขออันนี้ครับ",
-      "asset": "audio/thai/course_pack_02_026.mp3"
+      "asset": "audio/thai/c2_u08_03_male_87ec560ae8ac041f.mp3"
     },
     {
       "phraseId": "c2_u08_04",
       "form": "female",
       "thai": "เอาอันเล็กหรืออันใหญ่คะ",
-      "asset": "audio/thai/course_pack_02_027.mp3"
+      "asset": "audio/thai/c2_u08_04_female_a80475880e2feef9.mp3"
     },
     {
       "phraseId": "c2_u08_04",
       "form": "male",
       "thai": "เอาอันเล็กหรืออันใหญ่ครับ",
-      "asset": "audio/thai/course_pack_02_028.mp3"
+      "asset": "audio/thai/c2_u08_04_male_d903569a1d730f06.mp3"
     },
     {
       "phraseId": "c2_u08_05",
       "form": "female",
       "thai": "ขออันใหญ่ค่ะ",
-      "asset": "audio/thai/course_pack_02_029.mp3"
+      "asset": "audio/thai/c2_u08_05_female_673c75e6a47b4088.mp3"
     },
     {
       "phraseId": "c2_u08_05",
       "form": "male",
       "thai": "ขออันใหญ่ครับ",
-      "asset": "audio/thai/course_pack_02_030.mp3"
+      "asset": "audio/thai/c2_u08_05_male_8fa598235e71ac37.mp3"
     },
     {
       "phraseId": "c2_u09_01",
       "form": "female",
       "thai": "จ่ายเงินสดได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_031.mp3"
+      "asset": "audio/thai/c2_u09_01_female_05db58e18d464c26.mp3"
     },
     {
       "phraseId": "c2_u09_01",
       "form": "male",
       "thai": "จ่ายเงินสดได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_032.mp3"
+      "asset": "audio/thai/c2_u09_01_male_5c693b645bf948d9.mp3"
     },
     {
       "phraseId": "c2_u09_04",
       "form": "female",
       "thai": "มีเงินทอนค่ะ",
-      "asset": "audio/thai/course_pack_02_033.mp3"
+      "asset": "audio/thai/c2_u09_04_female_3fc41e9c3c0d2bd0.mp3"
     },
     {
       "phraseId": "c2_u09_04",
       "form": "male",
       "thai": "มีเงินทอนครับ",
-      "asset": "audio/thai/course_pack_02_034.mp3"
+      "asset": "audio/thai/c2_u09_04_male_01ddb450d1df4684.mp3"
     },
     {
       "phraseId": "c2_u09_05",
       "form": "female",
       "thai": "โอนได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_035.mp3"
+      "asset": "audio/thai/c2_u09_05_female_40f1d2339f358a2b.mp3"
     },
     {
       "phraseId": "c2_u09_05",
       "form": "male",
       "thai": "โอนได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_036.mp3"
+      "asset": "audio/thai/c2_u09_05_male_361a8bda686dff0a.mp3"
     },
     {
       "phraseId": "c2_u10_02",
       "form": "female",
       "thai": "อยู่ที่นี่ค่ะ",
-      "asset": "audio/thai/course_pack_02_037.mp3"
+      "asset": "audio/thai/c2_u10_02_female_055b8cfb535b3579.mp3"
     },
     {
       "phraseId": "c2_u10_02",
       "form": "male",
       "thai": "อยู่ที่นี่ครับ",
-      "asset": "audio/thai/course_pack_02_038.mp3"
+      "asset": "audio/thai/c2_u10_02_male_3a10b863e130c31a.mp3"
     },
     {
       "phraseId": "c2_u10_03",
       "form": "female",
       "thai": "โรงพยาบาลอยู่ไกลไหมคะ",
-      "asset": "audio/thai/course_pack_02_039.mp3"
+      "asset": "audio/thai/c2_u10_03_female_00ca5da3589dd0a0.mp3"
     },
     {
       "phraseId": "c2_u10_03",
       "form": "male",
       "thai": "โรงพยาบาลอยู่ไกลไหมครับ",
-      "asset": "audio/thai/course_pack_02_040.mp3"
+      "asset": "audio/thai/c2_u10_03_male_aa0dfd49fb5745dd.mp3"
     },
     {
       "phraseId": "c2_u10_04",
       "form": "female",
       "thai": "อยู่ใกล้ค่ะ",
-      "asset": "audio/thai/course_pack_02_041.mp3"
+      "asset": "audio/thai/c2_u10_04_female_c29381736e881a54.mp3"
     },
     {
       "phraseId": "c2_u10_04",
       "form": "male",
       "thai": "อยู่ใกล้ครับ",
-      "asset": "audio/thai/course_pack_02_042.mp3"
+      "asset": "audio/thai/c2_u10_04_male_0155da7934a91d53.mp3"
     },
     {
       "phraseId": "c2_u10_05",
       "form": "female",
       "thai": "ร้านอยู่ที่ไหนคะ",
-      "asset": "audio/thai/course_pack_02_043.mp3"
+      "asset": "audio/thai/c2_u10_05_female_f18685b5eda56d78.mp3"
     },
     {
       "phraseId": "c2_u10_05",
       "form": "male",
       "thai": "ร้านอยู่ที่ไหนครับ",
-      "asset": "audio/thai/course_pack_02_044.mp3"
+      "asset": "audio/thai/c2_u10_05_male_16b9d449c6dd9c2e.mp3"
     },
     {
       "phraseId": "c2_u11_01",
       "form": "female",
       "thai": "ไปทางไหนคะ",
-      "asset": "audio/thai/course_pack_02_045.mp3"
+      "asset": "audio/thai/c2_u11_01_female_fcd1beef43e3b8d7.mp3"
     },
     {
       "phraseId": "c2_u11_01",
       "form": "male",
       "thai": "ไปทางไหนครับ",
-      "asset": "audio/thai/course_pack_02_046.mp3"
+      "asset": "audio/thai/c2_u11_01_male_b29accfb9475c514.mp3"
     },
     {
       "phraseId": "c2_u11_04",
       "form": "female",
       "thai": "อยู่ข้างหน้าค่ะ",
-      "asset": "audio/thai/course_pack_02_047.mp3"
+      "asset": "audio/thai/c2_u11_04_female_d17f79e687121bb2.mp3"
     },
     {
       "phraseId": "c2_u11_04",
       "form": "male",
       "thai": "อยู่ข้างหน้าครับ",
-      "asset": "audio/thai/course_pack_02_048.mp3"
+      "asset": "audio/thai/c2_u11_04_male_7ce06713b7469525.mp3"
     },
     {
       "phraseId": "c2_u12_01",
       "form": "female",
       "thai": "ไปสถานีไหนคะ",
-      "asset": "audio/thai/course_pack_02_049.mp3"
+      "asset": "audio/thai/c2_u12_01_female_87a2eec1fb25208e.mp3"
     },
     {
       "phraseId": "c2_u12_01",
       "form": "male",
       "thai": "ไปสถานีไหนครับ",
-      "asset": "audio/thai/course_pack_02_050.mp3"
+      "asset": "audio/thai/c2_u12_01_male_2141557d4466a36b.mp3"
     },
     {
       "phraseId": "c2_u12_02",
       "form": "female",
       "thai": "ไปสถานีนี้ค่ะ",
-      "asset": "audio/thai/course_pack_02_051.mp3"
+      "asset": "audio/thai/c2_u12_02_female_a49a31c7cf8cc667.mp3"
     },
     {
       "phraseId": "c2_u12_02",
       "form": "male",
       "thai": "ไปสถานีนี้ครับ",
-      "asset": "audio/thai/course_pack_02_052.mp3"
+      "asset": "audio/thai/c2_u12_02_male_ac949ba37f1a38ae.mp3"
     },
     {
       "phraseId": "c2_u12_03",
       "form": "female",
       "thai": "ลงที่นี่ได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_053.mp3"
+      "asset": "audio/thai/c2_u12_03_female_6b5dd4bb2156ef92.mp3"
     },
     {
       "phraseId": "c2_u12_03",
       "form": "male",
       "thai": "ลงที่นี่ได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_054.mp3"
+      "asset": "audio/thai/c2_u12_03_male_ac6887945c65fc8c.mp3"
     },
     {
       "phraseId": "c2_u12_05",
       "form": "female",
       "thai": "ไปโรงพยาบาลค่ะ",
-      "asset": "audio/thai/course_pack_02_055.mp3"
+      "asset": "audio/thai/c2_u12_05_female_60558b0a0496742d.mp3"
     },
     {
       "phraseId": "c2_u12_05",
       "form": "male",
       "thai": "ไปโรงพยาบาลครับ",
-      "asset": "audio/thai/course_pack_02_056.mp3"
+      "asset": "audio/thai/c2_u12_05_male_af748a63bf158bfc.mp3"
     },
     {
       "phraseId": "c2_u13_02",
       "form": "female",
       "thai": "นัดวันจันทร์ค่ะ",
-      "asset": "audio/thai/course_pack_02_057.mp3"
+      "asset": "audio/thai/c2_u13_02_female_46c7c87cb3be9e3b.mp3"
     },
     {
       "phraseId": "c2_u13_02",
       "form": "male",
       "thai": "นัดวันจันทร์ครับ",
-      "asset": "audio/thai/course_pack_02_058.mp3"
+      "asset": "audio/thai/c2_u13_02_male_6040d4da78097c1a.mp3"
     },
     {
       "phraseId": "c2_u13_03",
       "form": "female",
       "thai": "กี่โมงคะ",
-      "asset": "audio/thai/course_pack_02_059.mp3"
+      "asset": "audio/thai/c2_u13_03_female_c6cd5bd654864da4.mp3"
     },
     {
       "phraseId": "c2_u13_03",
       "form": "male",
       "thai": "กี่โมงครับ",
-      "asset": "audio/thai/course_pack_02_060.mp3"
+      "asset": "audio/thai/c2_u13_03_male_7d3fe8fd29dd573a.mp3"
     },
     {
       "phraseId": "c2_u13_04",
       "form": "female",
       "thai": "เก้าโมงเช้าค่ะ",
-      "asset": "audio/thai/course_pack_02_061.mp3"
+      "asset": "audio/thai/c2_u13_04_female_afc81afe19671efc.mp3"
     },
     {
       "phraseId": "c2_u13_04",
       "form": "male",
       "thai": "เก้าโมงเช้าครับ",
-      "asset": "audio/thai/course_pack_02_062.mp3"
+      "asset": "audio/thai/c2_u13_04_male_24a14c5a129fa286.mp3"
     },
     {
       "phraseId": "c2_u13_05",
       "form": "female",
       "thai": "นัดพรุ่งนี้ค่ะ",
-      "asset": "audio/thai/course_pack_02_063.mp3"
+      "asset": "audio/thai/c2_u13_05_female_fc889ca75f987a11.mp3"
     },
     {
       "phraseId": "c2_u13_05",
       "form": "male",
       "thai": "นัดพรุ่งนี้ครับ",
-      "asset": "audio/thai/course_pack_02_064.mp3"
+      "asset": "audio/thai/c2_u13_05_male_c020492b3bbc8670.mp3"
     },
     {
       "phraseId": "c2_u13_06",
       "form": "female",
       "thai": "บ่ายสองโมงค่ะ",
-      "asset": "audio/thai/course_pack_02_065.mp3"
+      "asset": "audio/thai/c2_u13_06_female_c3cd52be7cc46fc0.mp3"
     },
     {
       "phraseId": "c2_u13_06",
       "form": "male",
       "thai": "บ่ายสองโมงครับ",
-      "asset": "audio/thai/course_pack_02_066.mp3"
+      "asset": "audio/thai/c2_u13_06_male_7030f23c0b7e46fe.mp3"
     },
     {
       "phraseId": "c2_u14_01",
       "form": "female",
       "thai": "ต้องทำอะไรคะ",
-      "asset": "audio/thai/course_pack_02_067.mp3"
+      "asset": "audio/thai/c2_u14_01_female_e3e250da686ddea1.mp3"
     },
     {
       "phraseId": "c2_u14_01",
       "form": "male",
       "thai": "ต้องทำอะไรครับ",
-      "asset": "audio/thai/course_pack_02_068.mp3"
+      "asset": "audio/thai/c2_u14_01_male_12d7002c6e19435c.mp3"
     },
     {
       "phraseId": "c2_u14_02",
       "form": "female",
       "thai": "เปิดประตูค่ะ",
-      "asset": "audio/thai/course_pack_02_069.mp3"
+      "asset": "audio/thai/c2_u14_02_female_0692f8b8f485184d.mp3"
     },
     {
       "phraseId": "c2_u14_02",
       "form": "male",
       "thai": "เปิดประตูครับ",
-      "asset": "audio/thai/course_pack_02_070.mp3"
+      "asset": "audio/thai/c2_u14_02_male_6ab7e463dc4fcf67.mp3"
     },
     {
       "phraseId": "c2_u14_03",
       "form": "female",
       "thai": "ปิดประตูค่ะ",
-      "asset": "audio/thai/course_pack_02_071.mp3"
+      "asset": "audio/thai/c2_u14_03_female_dce34861280b113c.mp3"
     },
     {
       "phraseId": "c2_u14_03",
       "form": "male",
       "thai": "ปิดประตูครับ",
-      "asset": "audio/thai/course_pack_02_072.mp3"
+      "asset": "audio/thai/c2_u14_03_male_1377b8c1c45319bd.mp3"
     },
     {
       "phraseId": "c2_u14_04",
       "form": "female",
       "thai": "วางอุปกรณ์ที่นี่ค่ะ",
-      "asset": "audio/thai/course_pack_02_073.mp3"
+      "asset": "audio/thai/c2_u14_04_female_ef574f83f1506d30.mp3"
     },
     {
       "phraseId": "c2_u14_04",
       "form": "male",
       "thai": "วางอุปกรณ์ที่นี่ครับ",
-      "asset": "audio/thai/course_pack_02_074.mp3"
+      "asset": "audio/thai/c2_u14_04_male_d4e7f6f4e940115c.mp3"
     },
     {
       "phraseId": "c2_u14_05",
       "form": "female",
       "thai": "หยิบอุปกรณ์ค่ะ",
-      "asset": "audio/thai/course_pack_02_075.mp3"
+      "asset": "audio/thai/c2_u14_05_female_435500c52b0a6060.mp3"
     },
     {
       "phraseId": "c2_u14_05",
       "form": "male",
       "thai": "หยิบอุปกรณ์ครับ",
-      "asset": "audio/thai/course_pack_02_076.mp3"
+      "asset": "audio/thai/c2_u14_05_male_82c4f4206a407741.mp3"
     },
     {
       "phraseId": "c2_u15_01",
       "form": "female",
       "thai": "ทำแบบนี้ถูกไหมคะ",
-      "asset": "audio/thai/course_pack_02_077.mp3"
+      "asset": "audio/thai/c2_u15_01_female_d6433b5793174686.mp3"
     },
     {
       "phraseId": "c2_u15_01",
       "form": "male",
       "thai": "ทำแบบนี้ถูกไหมครับ",
-      "asset": "audio/thai/course_pack_02_078.mp3"
+      "asset": "audio/thai/c2_u15_01_male_90cfbc9045b6d5b4.mp3"
     },
     {
       "phraseId": "c2_u15_02",
       "form": "female",
       "thai": "ถูกค่ะ",
-      "asset": "audio/thai/course_pack_02_079.mp3"
+      "asset": "audio/thai/c2_u15_02_female_b8a67cc3dd29d30c.mp3"
     },
     {
       "phraseId": "c2_u15_02",
       "form": "male",
       "thai": "ถูกครับ",
-      "asset": "audio/thai/course_pack_02_080.mp3"
+      "asset": "audio/thai/c2_u15_02_male_8aaa7ec1dddb375b.mp3"
     },
     {
       "phraseId": "c2_u15_05",
       "form": "female",
       "thai": "ต้องปิดประตูไหมคะ",
-      "asset": "audio/thai/course_pack_02_081.mp3"
+      "asset": "audio/thai/c2_u15_05_female_16b8c016ccda9ec6.mp3"
     },
     {
       "phraseId": "c2_u15_05",
       "form": "male",
       "thai": "ต้องปิดประตูไหมครับ",
-      "asset": "audio/thai/course_pack_02_082.mp3"
+      "asset": "audio/thai/c2_u15_05_male_309b938e1cea8e21.mp3"
     },
     {
       "phraseId": "c2_u16_01",
       "form": "female",
       "thai": "งานเสร็จหรือยังคะ",
-      "asset": "audio/thai/course_pack_02_083.mp3"
+      "asset": "audio/thai/c2_u16_01_female_97d9a6cafeb000fb.mp3"
     },
     {
       "phraseId": "c2_u16_01",
       "form": "male",
       "thai": "งานเสร็จหรือยังครับ",
-      "asset": "audio/thai/course_pack_02_084.mp3"
+      "asset": "audio/thai/c2_u16_01_male_2434f2df0a554c97.mp3"
     },
     {
       "phraseId": "c2_u16_03",
       "form": "female",
       "thai": "กำลังทำงานค่ะ",
-      "asset": "audio/thai/course_pack_02_085.mp3"
+      "asset": "audio/thai/c2_u16_03_female_f742c4f51383ff5f.mp3"
     },
     {
       "phraseId": "c2_u16_03",
       "form": "male",
       "thai": "กำลังทำงานครับ",
-      "asset": "audio/thai/course_pack_02_086.mp3"
+      "asset": "audio/thai/c2_u16_03_male_75037e7ad2037ab6.mp3"
     },
     {
       "phraseId": "c2_u16_05",
       "form": "female",
       "thai": "กำลังรอค่ะ",
-      "asset": "audio/thai/course_pack_02_087.mp3"
+      "asset": "audio/thai/c2_u16_05_female_cda3e3f04daea102.mp3"
     },
     {
       "phraseId": "c2_u16_05",
       "form": "male",
       "thai": "กำลังรอครับ",
-      "asset": "audio/thai/course_pack_02_088.mp3"
+      "asset": "audio/thai/c2_u16_05_male_7b22be2a0c7859d8.mp3"
     },
     {
       "phraseId": "c2_u17_01",
       "form": "female",
       "thai": "เริ่มงานกี่โมงคะ",
-      "asset": "audio/thai/course_pack_02_089.mp3"
+      "asset": "audio/thai/c2_u17_01_female_099287cd7bf1afb8.mp3"
     },
     {
       "phraseId": "c2_u17_01",
       "form": "male",
       "thai": "เริ่มงานกี่โมงครับ",
-      "asset": "audio/thai/course_pack_02_090.mp3"
+      "asset": "audio/thai/c2_u17_01_male_ab5cda83a0542449.mp3"
     },
     {
       "phraseId": "c2_u17_02",
       "form": "female",
       "thai": "เริ่มงานเก้าโมงเช้าค่ะ",
-      "asset": "audio/thai/course_pack_02_091.mp3"
+      "asset": "audio/thai/c2_u17_02_female_58b6c7ccfe6b07a1.mp3"
     },
     {
       "phraseId": "c2_u17_02",
       "form": "male",
       "thai": "เริ่มงานเก้าโมงเช้าครับ",
-      "asset": "audio/thai/course_pack_02_092.mp3"
+      "asset": "audio/thai/c2_u17_02_male_d096b0db35ba4841.mp3"
     },
     {
       "phraseId": "c2_u17_03",
       "form": "female",
       "thai": "ค่าล่วงเวลาเท่าไรคะ",
-      "asset": "audio/thai/course_pack_02_093.mp3"
+      "asset": "audio/thai/c2_u17_03_female_e468c489deb4a6c7.mp3"
     },
     {
       "phraseId": "c2_u17_03",
       "form": "male",
       "thai": "ค่าล่วงเวลาเท่าไรครับ",
-      "asset": "audio/thai/course_pack_02_094.mp3"
+      "asset": "audio/thai/c2_u17_03_male_29b530afc7288f0c.mp3"
     },
     {
       "phraseId": "c2_u17_04",
       "form": "female",
       "thai": "ชั่วโมงละหนึ่งร้อยบาทค่ะ",
-      "asset": "audio/thai/course_pack_02_095.mp3"
+      "asset": "audio/thai/c2_u17_04_female_1bee7083004cd9a5.mp3"
     },
     {
       "phraseId": "c2_u17_04",
       "form": "male",
       "thai": "ชั่วโมงละหนึ่งร้อยบาทครับ",
-      "asset": "audio/thai/course_pack_02_096.mp3"
+      "asset": "audio/thai/c2_u17_04_male_963fd73771476e45.mp3"
     },
     {
       "phraseId": "c2_u17_05",
       "form": "female",
       "thai": "เลิกงานกี่โมงคะ",
-      "asset": "audio/thai/course_pack_02_097.mp3"
+      "asset": "audio/thai/c2_u17_05_female_73ca68c3a02a91b7.mp3"
     },
     {
       "phraseId": "c2_u17_05",
       "form": "male",
       "thai": "เลิกงานกี่โมงครับ",
-      "asset": "audio/thai/course_pack_02_098.mp3"
+      "asset": "audio/thai/c2_u17_05_male_14037eaf5c2e96c7.mp3"
     },
     {
       "phraseId": "c2_u18_01",
       "form": "female",
       "thai": "ขอลาวันนี้ได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_099.mp3"
+      "asset": "audio/thai/c2_u18_01_female_aabd501677ad4743.mp3"
     },
     {
       "phraseId": "c2_u18_01",
       "form": "male",
       "thai": "ขอลาวันนี้ได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_100.mp3"
+      "asset": "audio/thai/c2_u18_01_male_5c961f5e1f9adbdc.mp3"
     },
     {
       "phraseId": "c2_u18_03",
       "form": "female",
       "thai": "ลาเพราะอะไรคะ",
-      "asset": "audio/thai/course_pack_02_101.mp3"
+      "asset": "audio/thai/c2_u18_03_female_eab67e7e7258b88d.mp3"
     },
     {
       "phraseId": "c2_u18_03",
       "form": "male",
       "thai": "ลาเพราะอะไรครับ",
-      "asset": "audio/thai/course_pack_02_102.mp3"
+      "asset": "audio/thai/c2_u18_03_male_0ac54e1c9709a7ab.mp3"
     },
     {
       "phraseId": "c2_u18_04",
       "form": "female",
       "thai": "ลาเพราะป่วยค่ะ",
-      "asset": "audio/thai/course_pack_02_103.mp3"
+      "asset": "audio/thai/c2_u18_04_female_877c646b06c24008.mp3"
     },
     {
       "phraseId": "c2_u18_04",
       "form": "male",
       "thai": "ลาเพราะป่วยครับ",
-      "asset": "audio/thai/course_pack_02_104.mp3"
+      "asset": "audio/thai/c2_u18_04_male_d8606285f99a6f5d.mp3"
     },
     {
       "phraseId": "c2_u18_05",
       "form": "female",
       "thai": "ขอลาพรุ่งนี้ได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_105.mp3"
+      "asset": "audio/thai/c2_u18_05_female_233ff919a1e5eb6c.mp3"
     },
     {
       "phraseId": "c2_u18_05",
       "form": "male",
       "thai": "ขอลาพรุ่งนี้ได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_106.mp3"
+      "asset": "audio/thai/c2_u18_05_male_e32290bff046ce56.mp3"
     },
     {
       "phraseId": "c2_u19_01",
       "form": "female",
       "thai": "ค่าเช่าเท่าไรคะ",
-      "asset": "audio/thai/course_pack_02_107.mp3"
+      "asset": "audio/thai/c2_u19_01_female_8eb394bd12e30465.mp3"
     },
     {
       "phraseId": "c2_u19_01",
       "form": "male",
       "thai": "ค่าเช่าเท่าไรครับ",
-      "asset": "audio/thai/course_pack_02_108.mp3"
+      "asset": "audio/thai/c2_u19_01_male_a5661a44668426f8.mp3"
     },
     {
       "phraseId": "c2_u19_02",
       "form": "female",
       "thai": "สามพันบาทค่ะ",
-      "asset": "audio/thai/course_pack_02_109.mp3"
+      "asset": "audio/thai/c2_u19_02_female_9729636e036a6dda.mp3"
     },
     {
       "phraseId": "c2_u19_02",
       "form": "male",
       "thai": "สามพันบาทครับ",
-      "asset": "audio/thai/course_pack_02_110.mp3"
+      "asset": "audio/thai/c2_u19_02_male_5e08e16f5d7a4cde.mp3"
     },
     {
       "phraseId": "c2_u19_03",
       "form": "female",
       "thai": "จ่ายค่าเช่าเมื่อไรคะ",
-      "asset": "audio/thai/course_pack_02_111.mp3"
+      "asset": "audio/thai/c2_u19_03_female_cf49e7d62a349f05.mp3"
     },
     {
       "phraseId": "c2_u19_03",
       "form": "male",
       "thai": "จ่ายค่าเช่าเมื่อไรครับ",
-      "asset": "audio/thai/course_pack_02_112.mp3"
+      "asset": "audio/thai/c2_u19_03_male_35d4ce296a329a05.mp3"
     },
     {
       "phraseId": "c2_u19_04",
       "form": "female",
       "thai": "จ่ายพรุ่งนี้ค่ะ",
-      "asset": "audio/thai/course_pack_02_113.mp3"
+      "asset": "audio/thai/c2_u19_04_female_38b552f542c13285.mp3"
     },
     {
       "phraseId": "c2_u19_04",
       "form": "male",
       "thai": "จ่ายพรุ่งนี้ครับ",
-      "asset": "audio/thai/course_pack_02_114.mp3"
+      "asset": "audio/thai/c2_u19_04_male_01729ed98980e839.mp3"
     },
     {
       "phraseId": "c2_u19_05",
       "form": "female",
       "thai": "ค่าน้ำเท่าไรคะ",
-      "asset": "audio/thai/course_pack_02_115.mp3"
+      "asset": "audio/thai/c2_u19_05_female_a9a0df999b4e5194.mp3"
     },
     {
       "phraseId": "c2_u19_05",
       "form": "male",
       "thai": "ค่าน้ำเท่าไรครับ",
-      "asset": "audio/thai/course_pack_02_116.mp3"
+      "asset": "audio/thai/c2_u19_05_male_6d9e536e6c0c03ef.mp3"
     },
     {
       "phraseId": "c2_u20_01",
       "form": "female",
       "thai": "อะไรเสียคะ",
-      "asset": "audio/thai/course_pack_02_117.mp3"
+      "asset": "audio/thai/c2_u20_01_female_3da83ec18203ba2c.mp3"
     },
     {
       "phraseId": "c2_u20_01",
       "form": "male",
       "thai": "อะไรเสียครับ",
-      "asset": "audio/thai/course_pack_02_118.mp3"
+      "asset": "audio/thai/c2_u20_01_male_260ebfdeaddea732.mp3"
     },
     {
       "phraseId": "c2_u20_02",
       "form": "female",
       "thai": "ก๊อกน้ำเสียค่ะ",
-      "asset": "audio/thai/course_pack_02_119.mp3"
+      "asset": "audio/thai/c2_u20_02_female_7e2203d125aca242.mp3"
     },
     {
       "phraseId": "c2_u20_02",
       "form": "male",
       "thai": "ก๊อกน้ำเสียครับ",
-      "asset": "audio/thai/course_pack_02_120.mp3"
+      "asset": "audio/thai/c2_u20_02_male_160fc9ab6c681927.mp3"
     },
     {
       "phraseId": "c2_u20_03",
       "form": "female",
       "thai": "ช่วยซ่อมได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_121.mp3"
+      "asset": "audio/thai/c2_u20_03_female_639eae90c9d924c4.mp3"
     },
     {
       "phraseId": "c2_u20_03",
       "form": "male",
       "thai": "ช่วยซ่อมได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_122.mp3"
+      "asset": "audio/thai/c2_u20_03_male_5eef303ea8f390f4.mp3"
     },
     {
       "phraseId": "c2_u20_05",
       "form": "female",
       "thai": "ก๊อกน้ำใช้ไม่ได้ค่ะ",
-      "asset": "audio/thai/course_pack_02_123.mp3"
+      "asset": "audio/thai/c2_u20_05_female_9eba175c94157581.mp3"
     },
     {
       "phraseId": "c2_u20_05",
       "form": "male",
       "thai": "ก๊อกน้ำใช้ไม่ได้ครับ",
-      "asset": "audio/thai/course_pack_02_124.mp3"
+      "asset": "audio/thai/c2_u20_05_male_4341feb815184180.mp3"
     },
     {
       "phraseId": "c2_u21_01",
       "form": "female",
       "thai": "เป็นอะไรคะ",
-      "asset": "audio/thai/course_pack_02_125.mp3"
+      "asset": "audio/thai/c2_u21_01_female_d93edea985d2452a.mp3"
     },
     {
       "phraseId": "c2_u21_01",
       "form": "male",
       "thai": "เป็นอะไรครับ",
-      "asset": "audio/thai/course_pack_02_126.mp3"
+      "asset": "audio/thai/c2_u21_01_male_1bf6341ab8a99aa4.mp3"
     },
     {
       "phraseId": "c2_u21_03",
       "form": "female",
       "thai": "มีไข้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_127.mp3"
+      "asset": "audio/thai/c2_u21_03_female_26d9f768447dc55e.mp3"
     },
     {
       "phraseId": "c2_u21_03",
       "form": "male",
       "thai": "มีไข้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_128.mp3"
+      "asset": "audio/thai/c2_u21_03_male_4d11bda92e63f5e4.mp3"
     },
     {
       "phraseId": "c2_u21_04",
       "form": "female",
       "thai": "มีไข้ค่ะ",
-      "asset": "audio/thai/course_pack_02_129.mp3"
+      "asset": "audio/thai/c2_u21_04_female_fc4cfb7ebe41643b.mp3"
     },
     {
       "phraseId": "c2_u21_04",
       "form": "male",
       "thai": "มีไข้ครับ",
-      "asset": "audio/thai/course_pack_02_130.mp3"
+      "asset": "audio/thai/c2_u21_04_male_690a24bd83b58143.mp3"
     },
     {
       "phraseId": "c2_u21_05",
       "form": "female",
       "thai": "เจ็บคอค่ะ",
-      "asset": "audio/thai/course_pack_02_131.mp3"
+      "asset": "audio/thai/c2_u21_05_female_8a75b5ae87969358.mp3"
     },
     {
       "phraseId": "c2_u21_05",
       "form": "male",
       "thai": "เจ็บคอครับ",
-      "asset": "audio/thai/course_pack_02_132.mp3"
+      "asset": "audio/thai/c2_u21_05_male_8884ca09c5d5a054.mp3"
     },
     {
       "phraseId": "c2_u21_07",
       "form": "female",
       "thai": "แพ้กุ้งค่ะ",
-      "asset": "audio/thai/course_pack_02_133.mp3"
+      "asset": "audio/thai/c2_u21_07_female_4c0f502cbba28a48.mp3"
     },
     {
       "phraseId": "c2_u21_07",
       "form": "male",
       "thai": "แพ้กุ้งครับ",
-      "asset": "audio/thai/course_pack_02_134.mp3"
+      "asset": "audio/thai/c2_u21_07_male_ee51238a67ad5462.mp3"
     },
     {
       "phraseId": "c2_u22_04",
       "form": "female",
       "thai": "ยังไม่เข้าใจค่ะ",
-      "asset": "audio/thai/course_pack_02_135.mp3"
+      "asset": "audio/thai/c2_u22_04_female_2ba9430c88668c38.mp3"
     },
     {
       "phraseId": "c2_u22_04",
       "form": "male",
       "thai": "ยังไม่เข้าใจครับ",
-      "asset": "audio/thai/course_pack_02_136.mp3"
+      "asset": "audio/thai/c2_u22_04_male_28c88a88ef635c59.mp3"
     },
     {
       "phraseId": "c2_u23_01",
       "form": "female",
       "thai": "คุณอยู่กับใครคะ",
-      "asset": "audio/thai/course_pack_02_137.mp3"
+      "asset": "audio/thai/c2_u23_01_female_b241f5bf8a53d70e.mp3"
     },
     {
       "phraseId": "c2_u23_01",
       "form": "male",
       "thai": "คุณอยู่กับใครครับ",
-      "asset": "audio/thai/course_pack_02_138.mp3"
+      "asset": "audio/thai/c2_u23_01_male_20cc678433b644e0.mp3"
     },
     {
       "phraseId": "c2_u23_02",
       "form": "female",
       "thai": "อยู่กับครอบครัวค่ะ",
-      "asset": "audio/thai/course_pack_02_139.mp3"
+      "asset": "audio/thai/c2_u23_02_female_587bc60316eb564a.mp3"
     },
     {
       "phraseId": "c2_u23_02",
       "form": "male",
       "thai": "อยู่กับครอบครัวครับ",
-      "asset": "audio/thai/course_pack_02_140.mp3"
+      "asset": "audio/thai/c2_u23_02_male_8b45b7ea40e69705.mp3"
     },
     {
       "phraseId": "c2_u23_03",
       "form": "female",
       "thai": "ตื่นกี่โมงคะ",
-      "asset": "audio/thai/course_pack_02_141.mp3"
+      "asset": "audio/thai/c2_u23_03_female_4a512a84a82fe613.mp3"
     },
     {
       "phraseId": "c2_u23_03",
       "form": "male",
       "thai": "ตื่นกี่โมงครับ",
-      "asset": "audio/thai/course_pack_02_142.mp3"
+      "asset": "audio/thai/c2_u23_03_male_cd7501518a63621c.mp3"
     },
     {
       "phraseId": "c2_u23_04",
       "form": "female",
       "thai": "ตื่นหกโมงเช้าค่ะ",
-      "asset": "audio/thai/course_pack_02_143.mp3"
+      "asset": "audio/thai/c2_u23_04_female_cd034c37b26cad05.mp3"
     },
     {
       "phraseId": "c2_u23_04",
       "form": "male",
       "thai": "ตื่นหกโมงเช้าครับ",
-      "asset": "audio/thai/course_pack_02_144.mp3"
+      "asset": "audio/thai/c2_u23_04_male_899131a23c5b8e69.mp3"
     },
     {
       "phraseId": "c2_u23_05",
       "form": "female",
       "thai": "นอนกี่โมงคะ",
-      "asset": "audio/thai/course_pack_02_145.mp3"
+      "asset": "audio/thai/c2_u23_05_female_f0c08a7b4458d65a.mp3"
     },
     {
       "phraseId": "c2_u23_05",
       "form": "male",
       "thai": "นอนกี่โมงครับ",
-      "asset": "audio/thai/course_pack_02_146.mp3"
+      "asset": "audio/thai/c2_u23_05_male_07d0751ff58cd39f.mp3"
     },
     {
       "phraseId": "c2_u24_01",
       "form": "female",
       "thai": "ชอบชาไหมคะ",
-      "asset": "audio/thai/course_pack_02_147.mp3"
+      "asset": "audio/thai/c2_u24_01_female_9089f68b5348d0eb.mp3"
     },
     {
       "phraseId": "c2_u24_01",
       "form": "male",
       "thai": "ชอบชาไหมครับ",
-      "asset": "audio/thai/course_pack_02_148.mp3"
+      "asset": "audio/thai/c2_u24_01_male_8307c0ca6e30e065.mp3"
     },
     {
       "phraseId": "c2_u24_02",
       "form": "female",
       "thai": "ชอบชาค่ะ",
-      "asset": "audio/thai/course_pack_02_149.mp3"
+      "asset": "audio/thai/c2_u24_02_female_62f007c67779eae9.mp3"
     },
     {
       "phraseId": "c2_u24_02",
       "form": "male",
       "thai": "ชอบชาครับ",
-      "asset": "audio/thai/course_pack_02_150.mp3"
+      "asset": "audio/thai/c2_u24_02_male_9c5cb19ffbfffec9.mp3"
     },
     {
       "phraseId": "c2_u24_03",
       "form": "female",
       "thai": "ทำไมคะ",
-      "asset": "audio/thai/course_pack_02_151.mp3"
+      "asset": "audio/thai/c2_u24_03_female_f7b72858a7712e3b.mp3"
     },
     {
       "phraseId": "c2_u24_03",
       "form": "male",
       "thai": "ทำไมครับ",
-      "asset": "audio/thai/course_pack_02_152.mp3"
+      "asset": "audio/thai/c2_u24_03_male_17b85cde8a46f7db.mp3"
     },
     {
       "phraseId": "c2_u24_04",
       "form": "female",
       "thai": "ชอบชาเพราะไม่หวานค่ะ",
-      "asset": "audio/thai/course_pack_02_153.mp3"
+      "asset": "audio/thai/c2_u24_04_female_9041524d5095a144.mp3"
     },
     {
       "phraseId": "c2_u24_04",
       "form": "male",
       "thai": "ชอบชาเพราะไม่หวานครับ",
-      "asset": "audio/thai/course_pack_02_154.mp3"
+      "asset": "audio/thai/c2_u24_04_male_e18b89a62200d127.mp3"
     },
     {
       "phraseId": "c2_u24_05",
       "form": "female",
       "thai": "อยากดื่มกาแฟแต่ไม่ใส่น้ำตาลค่ะ",
-      "asset": "audio/thai/course_pack_02_155.mp3"
+      "asset": "audio/thai/c2_u24_05_female_09a5c4e7b37fa676.mp3"
     },
     {
       "phraseId": "c2_u24_05",
       "form": "male",
       "thai": "อยากดื่มกาแฟแต่ไม่ใส่น้ำตาลครับ",
-      "asset": "audio/thai/course_pack_02_156.mp3"
+      "asset": "audio/thai/c2_u24_05_male_af0c633930b13113.mp3"
     },
     {
       "phraseId": "c2_u25_01",
       "form": "female",
       "thai": "พรุ่งนี้จะไปไหนคะ",
-      "asset": "audio/thai/course_pack_02_157.mp3"
+      "asset": "audio/thai/c2_u25_01_female_edc31a2ceb8793ca.mp3"
     },
     {
       "phraseId": "c2_u25_01",
       "form": "male",
       "thai": "พรุ่งนี้จะไปไหนครับ",
-      "asset": "audio/thai/course_pack_02_158.mp3"
+      "asset": "audio/thai/c2_u25_01_male_a132bc3b355be85d.mp3"
     },
     {
       "phraseId": "c2_u25_02",
       "form": "female",
       "thai": "จะไปร้านค่ะ",
-      "asset": "audio/thai/course_pack_02_159.mp3"
+      "asset": "audio/thai/c2_u25_02_female_79d10bfb2d9fed09.mp3"
     },
     {
       "phraseId": "c2_u25_02",
       "form": "male",
       "thai": "จะไปร้านครับ",
-      "asset": "audio/thai/course_pack_02_160.mp3"
+      "asset": "audio/thai/c2_u25_02_male_c6c74182173639b7.mp3"
     },
     {
       "phraseId": "c2_u25_03",
       "form": "female",
       "thai": "เคยไปประเทศไทยไหมคะ",
-      "asset": "audio/thai/course_pack_02_161.mp3"
+      "asset": "audio/thai/c2_u25_03_female_91d9c03d9c70210a.mp3"
     },
     {
       "phraseId": "c2_u25_03",
       "form": "male",
       "thai": "เคยไปประเทศไทยไหมครับ",
-      "asset": "audio/thai/course_pack_02_162.mp3"
+      "asset": "audio/thai/c2_u25_03_male_621752da1fddbc8b.mp3"
     },
     {
       "phraseId": "c2_u25_04",
       "form": "female",
       "thai": "เคยไปค่ะ",
-      "asset": "audio/thai/course_pack_02_163.mp3"
+      "asset": "audio/thai/c2_u25_04_female_2a2c80b0da13c8aa.mp3"
     },
     {
       "phraseId": "c2_u25_04",
       "form": "male",
       "thai": "เคยไปครับ",
-      "asset": "audio/thai/course_pack_02_164.mp3"
+      "asset": "audio/thai/c2_u25_04_male_9ea34c96d050a520.mp3"
     },
     {
       "phraseId": "c2_u25_05",
       "form": "female",
       "thai": "เมื่อวานไปทำงานค่ะ",
-      "asset": "audio/thai/course_pack_02_165.mp3"
+      "asset": "audio/thai/c2_u25_05_female_4b84c555eb37ef62.mp3"
     },
     {
       "phraseId": "c2_u25_05",
       "form": "male",
       "thai": "เมื่อวานไปทำงานครับ",
-      "asset": "audio/thai/course_pack_02_166.mp3"
+      "asset": "audio/thai/c2_u25_05_male_6069fe2581553abe.mp3"
     },
     {
       "phraseId": "c2_u26_01",
       "form": "female",
       "thai": "ต้องกรอกอะไรคะ",
-      "asset": "audio/thai/course_pack_02_167.mp3"
+      "asset": "audio/thai/c2_u26_01_female_78fdd438ec45fc67.mp3"
     },
     {
       "phraseId": "c2_u26_01",
       "form": "male",
       "thai": "ต้องกรอกอะไรครับ",
-      "asset": "audio/thai/course_pack_02_168.mp3"
+      "asset": "audio/thai/c2_u26_01_male_33e541a07b57c061.mp3"
     },
     {
       "phraseId": "c2_u26_02",
       "form": "female",
       "thai": "กรอกชื่อค่ะ",
-      "asset": "audio/thai/course_pack_02_169.mp3"
+      "asset": "audio/thai/c2_u26_02_female_f4bf838303f5daa0.mp3"
     },
     {
       "phraseId": "c2_u26_02",
       "form": "male",
       "thai": "กรอกชื่อครับ",
-      "asset": "audio/thai/course_pack_02_170.mp3"
+      "asset": "audio/thai/c2_u26_02_male_66b73211d2f15978.mp3"
     },
     {
       "phraseId": "c2_u26_04",
       "form": "female",
       "thai": "ไปเคาน์เตอร์หนึ่งค่ะ",
-      "asset": "audio/thai/course_pack_02_171.mp3"
+      "asset": "audio/thai/c2_u26_04_female_f6b9c411d6579a08.mp3"
     },
     {
       "phraseId": "c2_u26_04",
       "form": "male",
       "thai": "ไปเคาน์เตอร์หนึ่งครับ",
-      "asset": "audio/thai/course_pack_02_172.mp3"
+      "asset": "audio/thai/c2_u26_04_male_597a2bcc7d87bd6f.mp3"
     },
     {
       "phraseId": "c2_u26_05",
       "form": "female",
       "thai": "ขอล่ามได้ไหมคะ",
-      "asset": "audio/thai/course_pack_02_173.mp3"
+      "asset": "audio/thai/c2_u26_05_female_0f184617ec1600b6.mp3"
     },
     {
       "phraseId": "c2_u26_05",
       "form": "male",
       "thai": "ขอล่ามได้ไหมครับ",
-      "asset": "audio/thai/course_pack_02_174.mp3"
+      "asset": "audio/thai/c2_u26_05_male_046bdfce359c86d1.mp3"
     },
     {
       "phraseId": "c2_w_060b9e72da4a",
       "form": "shared",
       "thai": "ไหน",
-      "asset": "audio/thai/course_pack_02_175.mp3"
+      "asset": "audio/thai/c2_w_060b9e72da4a_shared_0e739af8f72eda84.mp3"
     },
     {
       "phraseId": "c2_w_6d3fb50fd76b",
       "form": "shared",
       "thai": "ไหน",
-      "asset": "audio/thai/course_pack_02_175.mp3"
+      "asset": "audio/thai/c2_w_060b9e72da4a_shared_0e739af8f72eda84.mp3"
     },
     {
       "phraseId": "c2_w_084f6f269092",
       "form": "shared",
       "thai": "สามสิบ",
-      "asset": "audio/thai/course_pack_02_176.mp3"
+      "asset": "audio/thai/c2_w_084f6f269092_shared_f690367331543c49.mp3"
     },
     {
       "phraseId": "c2_w_08e8ab7ac890",
       "form": "shared",
       "thai": "แท็กซี่",
-      "asset": "audio/thai/course_pack_02_177.mp3"
+      "asset": "audio/thai/c2_w_08e8ab7ac890_shared_12d6990df3194219.mp3"
     },
     {
       "phraseId": "c2_w_09c01ef79f7d",
       "form": "shared",
       "thai": "นิดหน่อย",
-      "asset": "audio/thai/course_pack_02_178.mp3"
+      "asset": "audio/thai/c2_w_09c01ef79f7d_shared_ffbcbf5f3f9860b1.mp3"
     },
     {
       "phraseId": "c2_w_0aca7b58e451",
       "form": "shared",
       "thai": "เลี้ยว",
-      "asset": "audio/thai/course_pack_02_179.mp3"
+      "asset": "audio/thai/c2_w_0aca7b58e451_shared_dc60a96f6fff6c26.mp3"
     },
     {
       "phraseId": "c2_w_ffc7b9f802c0",
       "form": "shared",
       "thai": "เลี้ยว",
-      "asset": "audio/thai/course_pack_02_179.mp3"
+      "asset": "audio/thai/c2_w_0aca7b58e451_shared_dc60a96f6fff6c26.mp3"
     },
     {
       "phraseId": "c2_w_0b8f13690d75",
       "form": "shared",
       "thai": "กี่โมง",
-      "asset": "audio/thai/course_pack_02_180.mp3"
+      "asset": "audio/thai/c2_w_0b8f13690d75_shared_64d5477b51c82204.mp3"
     },
     {
       "phraseId": "c2_w_0e4a7bb7161a",
       "form": "shared",
       "thai": "เล็ก",
-      "asset": "audio/thai/course_pack_02_181.mp3"
+      "asset": "audio/thai/c2_w_0e4a7bb7161a_shared_5f7dcbd642f37ecb.mp3"
     },
     {
       "phraseId": "c2_w_0fb1a823cd05",
       "form": "shared",
       "thai": "ชอบชา",
-      "asset": "audio/thai/course_pack_02_182.mp3"
+      "asset": "audio/thai/c2_w_0fb1a823cd05_shared_31b41bea97b91fb3.mp3"
     },
     {
       "phraseId": "c2_w_124b7d4e6264",
       "form": "shared",
       "thai": "ค่าล่วงเวลา",
-      "asset": "audio/thai/course_pack_02_183.mp3"
+      "asset": "audio/thai/c2_w_124b7d4e6264_shared_adf5c761b0b9d527.mp3"
     },
     {
       "phraseId": "c2_w_129af3362f6f",
       "form": "shared",
       "thai": "ขออนุญาต",
-      "asset": "audio/thai/course_pack_02_184.mp3"
+      "asset": "audio/thai/c2_w_129af3362f6f_shared_dea5813ec5b9a2ad.mp3"
     },
     {
       "phraseId": "c2_w_12e3dc60eb76",
       "form": "shared",
       "thai": "เสร็จ",
-      "asset": "audio/thai/course_pack_02_185.mp3"
+      "asset": "audio/thai/c2_w_12e3dc60eb76_shared_f2a8979a41e840fc.mp3"
     },
     {
       "phraseId": "c2_w_8f9c191c3d23",
       "form": "shared",
       "thai": "เสร็จ",
-      "asset": "audio/thai/course_pack_02_185.mp3"
+      "asset": "audio/thai/c2_w_12e3dc60eb76_shared_f2a8979a41e840fc.mp3"
     },
     {
       "phraseId": "c2_w_13358f94bda9",
       "form": "shared",
       "thai": "สี",
-      "asset": "audio/thai/course_pack_02_186.mp3"
+      "asset": "audio/thai/c2_w_13358f94bda9_shared_a659e0499e046af5.mp3"
     },
     {
       "phraseId": "c2_w_13a9378457ce",
       "form": "shared",
       "thai": "ก๊อกน้ำ",
-      "asset": "audio/thai/course_pack_02_187.mp3"
+      "asset": "audio/thai/c2_w_13a9378457ce_shared_c2829465b5448654.mp3"
     },
     {
       "phraseId": "c2_w_13ed49d84b29",
       "form": "shared",
       "thai": "ชอบ",
-      "asset": "audio/thai/course_pack_02_188.mp3"
+      "asset": "audio/thai/c2_w_13ed49d84b29_shared_7afb137e809e3d2c.mp3"
     },
     {
       "phraseId": "c2_w_689f9e97dd7d",
       "form": "shared",
       "thai": "ชอบ",
-      "asset": "audio/thai/course_pack_02_188.mp3"
+      "asset": "audio/thai/c2_w_13ed49d84b29_shared_7afb137e809e3d2c.mp3"
     },
     {
       "phraseId": "c2_w_1473977c06d3",
       "form": "shared",
       "thai": "เพราะ",
-      "asset": "audio/thai/course_pack_02_189.mp3"
+      "asset": "audio/thai/c2_w_1473977c06d3_shared_607da6d9e51f5a4a.mp3"
     },
     {
       "phraseId": "c2_w_158071493225",
       "form": "shared",
       "thai": "สถานี",
-      "asset": "audio/thai/course_pack_02_190.mp3"
+      "asset": "audio/thai/c2_w_158071493225_shared_c364bb83fe3fe68c.mp3"
     },
     {
       "phraseId": "c2_w_16fb17c334ea",
       "form": "shared",
       "thai": "หกโมงเช้า",
-      "asset": "audio/thai/course_pack_02_191.mp3"
+      "asset": "audio/thai/c2_w_16fb17c334ea_shared_27f0149a8c45611d.mp3"
     },
     {
       "phraseId": "c2_w_17527a3fa82d",
       "form": "shared",
       "thai": "ต้องไป",
-      "asset": "audio/thai/course_pack_02_192.mp3"
+      "asset": "audio/thai/c2_w_17527a3fa82d_shared_f72a666b76f4dd1e.mp3"
     },
     {
       "phraseId": "c2_w_1791b8d2d813",
       "form": "shared",
       "thai": "ไม่ใส่น้ำตาล",
-      "asset": "audio/thai/course_pack_02_193.mp3"
+      "asset": "audio/thai/c2_w_1791b8d2d813_shared_790a30148b6ba194.mp3"
     },
     {
       "phraseId": "c2_w_19ac0f00d310",
       "form": "shared",
       "thai": "ตรงไหน",
-      "asset": "audio/thai/course_pack_02_194.mp3"
+      "asset": "audio/thai/c2_w_19ac0f00d310_shared_c5bb6bdd0b0cae41.mp3"
+    },
+    {
+      "phraseId": "c2_w_19eee6e4ebe1",
+      "form": "shared",
+      "thai": "น้ำตาล",
+      "asset": "audio/thai/c2_w_19eee6e4ebe1_shared_92ee8be8c5b07c9a.mp3"
     },
     {
       "phraseId": "c2_w_1feb960e2732",
       "form": "shared",
       "thai": "หรือยัง",
-      "asset": "audio/thai/course_pack_02_195.mp3"
+      "asset": "audio/thai/c2_w_1feb960e2732_shared_1b1584fc5b54d7a4.mp3"
     },
     {
       "phraseId": "c2_w_e28ba965c914",
       "form": "shared",
       "thai": "หรือยัง",
-      "asset": "audio/thai/course_pack_02_195.mp3"
+      "asset": "audio/thai/c2_w_1feb960e2732_shared_1b1584fc5b54d7a4.mp3"
     },
     {
       "phraseId": "c2_w_210710b5cd46",
       "form": "shared",
       "thai": "ค่าเช่า",
-      "asset": "audio/thai/course_pack_02_196.mp3"
+      "asset": "audio/thai/c2_w_210710b5cd46_shared_957a614ea0474d9e.mp3"
+    },
+    {
+      "phraseId": "c2_w_2341ccdc2185",
+      "form": "shared",
+      "thai": "ช้าๆ",
+      "asset": "audio/thai/c2_w_2341ccdc2185_shared_6f230be24a1d0a3c.mp3"
     },
     {
       "phraseId": "c2_w_23534a7335b8",
       "form": "shared",
       "thai": "ครอบครัว",
-      "asset": "audio/thai/course_pack_02_197.mp3"
+      "asset": "audio/thai/c2_w_23534a7335b8_shared_b91a59763f1dfa07.mp3"
     },
     {
       "phraseId": "c2_w_257f1e42c94b",
       "form": "shared",
       "thai": "แบบนี้",
-      "asset": "audio/thai/course_pack_02_198.mp3"
+      "asset": "audio/thai/c2_w_257f1e42c94b_shared_fd1de9d52e7c70e2.mp3"
     },
     {
       "phraseId": "c2_w_25b3a461f2ae",
       "form": "shared",
       "thai": "เงินเดือน",
-      "asset": "audio/thai/course_pack_02_199.mp3"
+      "asset": "audio/thai/c2_w_25b3a461f2ae_shared_1bff8257f2ea9fe1.mp3"
     },
     {
       "phraseId": "c2_w_270ae1c5285a",
       "form": "shared",
       "thai": "เขียน",
-      "asset": "audio/thai/course_pack_02_200.mp3"
+      "asset": "audio/thai/c2_w_270ae1c5285a_shared_b164679ad3dfc470.mp3"
     },
     {
       "phraseId": "c2_w_27c996c88d5e",
       "form": "shared",
       "thai": "โมงเช้า",
-      "asset": "audio/thai/course_pack_02_201.mp3"
+      "asset": "audio/thai/c2_w_27c996c88d5e_shared_3bec43059f9bf043.mp3"
+    },
+    {
+      "phraseId": "c2_w_2ac4ef7537ab",
+      "form": "shared",
+      "thai": "เผ็ด",
+      "asset": "audio/thai/c2_w_2ac4ef7537ab_shared_575b9edbcd89ccb7.mp3"
     },
     {
       "phraseId": "c2_w_2b5ab8c5161a",
       "form": "shared",
       "thai": "อันนั้น",
-      "asset": "audio/thai/course_pack_02_202.mp3"
+      "asset": "audio/thai/c2_w_2b5ab8c5161a_shared_5374a9003eed27ae.mp3"
+    },
+    {
+      "phraseId": "c2_w_2bf79f2dc7be",
+      "form": "shared",
+      "thai": "ช่วย",
+      "asset": "audio/thai/c2_w_2bf79f2dc7be_shared_99f69505b57770df.mp3"
+    },
+    {
+      "phraseId": "c2_w_2e538aca4832",
+      "form": "shared",
+      "thai": "ช่วย",
+      "asset": "audio/thai/c2_w_2bf79f2dc7be_shared_99f69505b57770df.mp3"
     },
     {
       "phraseId": "c2_w_2c49962d29e5",
       "form": "shared",
       "thai": "รวม",
-      "asset": "audio/thai/course_pack_02_203.mp3"
+      "asset": "audio/thai/c2_w_2c49962d29e5_shared_50274ac4aa44213f.mp3"
     },
     {
       "phraseId": "c2_w_2d414af02d41",
       "form": "shared",
       "thai": "ร้าน",
-      "asset": "audio/thai/course_pack_02_204.mp3"
+      "asset": "audio/thai/c2_w_2d414af02d41_shared_1ec1b44e18a8dad4.mp3"
     },
     {
       "phraseId": "c2_w_2de9b9c5b8ab",
       "form": "shared",
       "thai": "จ่าย",
-      "asset": "audio/thai/course_pack_02_205.mp3"
+      "asset": "audio/thai/c2_w_2de9b9c5b8ab_shared_adbfe7db6ac7b22f.mp3"
     },
     {
       "phraseId": "c2_w_95ce1148041f",
       "form": "shared",
       "thai": "จ่าย",
-      "asset": "audio/thai/course_pack_02_205.mp3"
+      "asset": "audio/thai/c2_w_2de9b9c5b8ab_shared_adbfe7db6ac7b22f.mp3"
     },
     {
       "phraseId": "c2_w_33892053f604",
       "form": "shared",
       "thai": "คุยกับ",
-      "asset": "audio/thai/course_pack_02_206.mp3"
+      "asset": "audio/thai/c2_w_33892053f604_shared_93e226d47b473821.mp3"
+    },
+    {
+      "phraseId": "c2_w_34080cd54fa5",
+      "form": "shared",
+      "thai": "ฉัน",
+      "asset": "audio/thai/c2_w_34080cd54fa5_shared_09bfbfcd2b541c89.mp3"
     },
     {
       "phraseId": "c2_w_3649126ac3b1",
       "form": "shared",
       "thai": "ตื่น",
-      "asset": "audio/thai/course_pack_02_207.mp3"
+      "asset": "audio/thai/c2_w_3649126ac3b1_shared_cbd0181d055ad66a.mp3"
     },
     {
       "phraseId": "c2_w_83df476c29de",
       "form": "shared",
       "thai": "ตื่น",
-      "asset": "audio/thai/course_pack_02_207.mp3"
+      "asset": "audio/thai/c2_w_3649126ac3b1_shared_cbd0181d055ad66a.mp3"
     },
     {
       "phraseId": "c2_w_3825a09970c2",
       "form": "shared",
       "thai": "แม่",
-      "asset": "audio/thai/course_pack_02_208.mp3"
+      "asset": "audio/thai/c2_w_3825a09970c2_shared_5ecab358626983f9.mp3"
     },
     {
       "phraseId": "c2_w_39018677b049",
       "form": "shared",
       "thai": "ทำ",
-      "asset": "audio/thai/course_pack_02_209.mp3"
+      "asset": "audio/thai/c2_w_39018677b049_shared_53d6fc2af9a9a38c.mp3"
     },
     {
       "phraseId": "c2_w_d9bd432d23c2",
       "form": "shared",
       "thai": "ทำ",
-      "asset": "audio/thai/course_pack_02_209.mp3"
+      "asset": "audio/thai/c2_w_39018677b049_shared_53d6fc2af9a9a38c.mp3"
     },
     {
       "phraseId": "c2_w_3c777c8db729",
       "form": "shared",
       "thai": "ขอลา",
-      "asset": "audio/thai/course_pack_02_210.mp3"
+      "asset": "audio/thai/c2_w_3c777c8db729_shared_84ef863308a40741.mp3"
     },
     {
       "phraseId": "c2_w_3dc536cecdbf",
       "form": "shared",
       "thai": "เก้าโมงเช้า",
-      "asset": "audio/thai/course_pack_02_211.mp3"
+      "asset": "audio/thai/c2_w_3dc536cecdbf_shared_93b2a7db61145e23.mp3"
     },
     {
       "phraseId": "c2_w_3f70be99efb4",
       "form": "shared",
       "thai": "ดำ",
-      "asset": "audio/thai/course_pack_02_212.mp3"
+      "asset": "audio/thai/c2_w_3f70be99efb4_shared_7b33949a9fbeacf3.mp3"
+    },
+    {
+      "phraseId": "c2_w_3f888e65dc9f",
+      "form": "shared",
+      "thai": "ขอบคุณ",
+      "asset": "audio/thai/c2_w_3f888e65dc9f_shared_3668ed6590960895.mp3"
     },
     {
       "phraseId": "c2_w_40bd4b85cc43",
       "form": "shared",
       "thai": "ซ้าย",
-      "asset": "audio/thai/course_pack_02_213.mp3"
+      "asset": "audio/thai/c2_w_40bd4b85cc43_shared_26d264e402d34231.mp3"
     },
     {
       "phraseId": "c2_w_417f1c73bd6a",
       "form": "shared",
       "thai": "ห้อง",
-      "asset": "audio/thai/course_pack_02_214.mp3"
+      "asset": "audio/thai/c2_w_417f1c73bd6a_shared_40a319b0caf2d359.mp3"
     },
     {
       "phraseId": "c2_w_4322b7157843",
       "form": "shared",
       "thai": "ห้องน้ำ",
-      "asset": "audio/thai/course_pack_02_215.mp3"
+      "asset": "audio/thai/c2_w_4322b7157843_shared_9ddc5d4d849240e3.mp3"
     },
     {
       "phraseId": "c2_w_43731285aec9",
       "form": "shared",
       "thai": "นี้",
-      "asset": "audio/thai/course_pack_02_216.mp3"
+      "asset": "audio/thai/c2_w_43731285aec9_shared_91a9018b117afb33.mp3"
+    },
+    {
+      "phraseId": "c2_w_440ad7637541",
+      "form": "shared",
+      "thai": "ชื่อ",
+      "asset": "audio/thai/c2_w_440ad7637541_shared_f53af8e5d55bcadf.mp3"
+    },
+    {
+      "phraseId": "c2_w_b593b8bda7a9",
+      "form": "shared",
+      "thai": "ชื่อ",
+      "asset": "audio/thai/c2_w_440ad7637541_shared_f53af8e5d55bcadf.mp3"
     },
     {
       "phraseId": "c2_w_452811ca42cc",
       "form": "shared",
       "thai": "ใคร",
-      "asset": "audio/thai/course_pack_02_217.mp3"
+      "asset": "audio/thai/c2_w_452811ca42cc_shared_a683699088e62ecf.mp3"
     },
     {
       "phraseId": "c2_w_46bad44ff4d8",
       "form": "shared",
       "thai": "ครั้งก่อน",
-      "asset": "audio/thai/course_pack_02_218.mp3"
+      "asset": "audio/thai/c2_w_46bad44ff4d8_shared_f9c69f447f41861b.mp3"
+    },
+    {
+      "phraseId": "c2_w_476f51749842",
+      "form": "shared",
+      "thai": "ที่ไหน",
+      "asset": "audio/thai/c2_w_476f51749842_shared_af481337e8b0ffb9.mp3"
+    },
+    {
+      "phraseId": "c2_w_83c127abd091",
+      "form": "shared",
+      "thai": "ที่ไหน",
+      "asset": "audio/thai/c2_w_476f51749842_shared_af481337e8b0ffb9.mp3"
     },
     {
       "phraseId": "c2_w_48c3d16bc651",
       "form": "shared",
       "thai": "หยิบ",
-      "asset": "audio/thai/course_pack_02_219.mp3"
+      "asset": "audio/thai/c2_w_48c3d16bc651_shared_bc5c57ebf66ab496.mp3"
     },
     {
       "phraseId": "c2_w_6564d007b964",
       "form": "shared",
       "thai": "หยิบ",
-      "asset": "audio/thai/course_pack_02_219.mp3"
+      "asset": "audio/thai/c2_w_48c3d16bc651_shared_bc5c57ebf66ab496.mp3"
     },
     {
       "phraseId": "c2_w_4b237f19d3f8",
       "form": "shared",
       "thai": "วันจันทร์",
-      "asset": "audio/thai/course_pack_02_220.mp3"
+      "asset": "audio/thai/c2_w_4b237f19d3f8_shared_22a567da15515b01.mp3"
     },
     {
       "phraseId": "c2_w_cd4e8ba7e46c",
       "form": "shared",
       "thai": "วันจันทร์",
-      "asset": "audio/thai/course_pack_02_220.mp3"
+      "asset": "audio/thai/c2_w_4b237f19d3f8_shared_22a567da15515b01.mp3"
     },
     {
       "phraseId": "c2_w_4c6a9c9c33e4",
       "form": "shared",
       "thai": "อุปกรณ์",
-      "asset": "audio/thai/course_pack_02_221.mp3"
+      "asset": "audio/thai/c2_w_4c6a9c9c33e4_shared_1b96bfea4dc29545.mp3"
     },
     {
       "phraseId": "c2_w_4d0ef9f58407",
       "form": "shared",
       "thai": "ที่นี่",
-      "asset": "audio/thai/course_pack_02_222.mp3"
+      "asset": "audio/thai/c2_w_4d0ef9f58407_shared_ca50c302c3b6e016.mp3"
+    },
+    {
+      "phraseId": "c2_w_4d80a50902ab",
+      "form": "shared",
+      "thai": "ไม่ใส่",
+      "asset": "audio/thai/c2_w_4d80a50902ab_shared_29b2d66449cb56ad.mp3"
+    },
+    {
+      "phraseId": "c2_w_4dd9e038335d",
+      "form": "shared",
+      "thai": "ผม",
+      "asset": "audio/thai/c2_w_4dd9e038335d_shared_e99befa49f74e7e8.mp3"
     },
     {
       "phraseId": "c2_w_4e84ec988199",
       "form": "shared",
       "thai": "อาการ",
-      "asset": "audio/thai/course_pack_02_223.mp3"
+      "asset": "audio/thai/c2_w_4e84ec988199_shared_62853a0718b16347.mp3"
     },
     {
       "phraseId": "c2_w_4f609b96b3a4",
       "form": "shared",
       "thai": "โรงพยาบาล",
-      "asset": "audio/thai/course_pack_02_224.mp3"
+      "asset": "audio/thai/c2_w_4f609b96b3a4_shared_be200d582fa4b202.mp3"
+    },
+    {
+      "phraseId": "c2_w_4f6908c93cb3",
+      "form": "shared",
+      "thai": "สวัสดี",
+      "asset": "audio/thai/c2_w_4f6908c93cb3_shared_2405f46075e23ec7.mp3"
     },
     {
       "phraseId": "c2_w_4f988f7bafd2",
       "form": "shared",
       "thai": "ใช้ไม่ได้",
-      "asset": "audio/thai/course_pack_02_225.mp3"
+      "asset": "audio/thai/c2_w_4f988f7bafd2_shared_4969ca35081cd4ff.mp3"
     },
     {
       "phraseId": "c2_w_4117c498ac82",
       "form": "shared",
       "thai": "ใช้ไม่ได้",
-      "asset": "audio/thai/course_pack_02_225.mp3"
+      "asset": "audio/thai/c2_w_4f988f7bafd2_shared_4969ca35081cd4ff.mp3"
     },
     {
       "phraseId": "c2_w_507ef2321c8c",
       "form": "shared",
       "thai": "จะ",
-      "asset": "audio/thai/course_pack_02_226.mp3"
+      "asset": "audio/thai/c2_w_507ef2321c8c_shared_a4228f3ff56ba1ff.mp3"
     },
     {
       "phraseId": "c2_w_509083173ba5",
       "form": "shared",
       "thai": "หลัง",
-      "asset": "audio/thai/course_pack_02_227.mp3"
+      "asset": "audio/thai/c2_w_509083173ba5_shared_9380a0117475b26a.mp3"
     },
     {
       "phraseId": "c2_w_51486f4916fd",
       "form": "shared",
       "thai": "แดง",
-      "asset": "audio/thai/course_pack_02_228.mp3"
+      "asset": "audio/thai/c2_w_51486f4916fd_shared_24785481ce8c394b.mp3"
+    },
+    {
+      "phraseId": "c2_w_51b2cd4ece91",
+      "form": "shared",
+      "thai": "คะ",
+      "asset": "audio/thai/c2_w_51b2cd4ece91_shared_8471cb8058b970fc.mp3"
     },
     {
       "phraseId": "c2_w_520db3803760",
       "form": "shared",
       "thai": "ทำไม",
-      "asset": "audio/thai/course_pack_02_229.mp3"
+      "asset": "audio/thai/c2_w_520db3803760_shared_209b302a64bd6ebb.mp3"
     },
     {
       "phraseId": "c2_w_521d5a0981a8",
       "form": "shared",
       "thai": "คอ",
-      "asset": "audio/thai/course_pack_02_230.mp3"
+      "asset": "audio/thai/c2_w_521d5a0981a8_shared_344c98a0f71f6f88.mp3"
+    },
+    {
+      "phraseId": "c2_w_5634585f91a7",
+      "form": "shared",
+      "thai": "ชา",
+      "asset": "audio/thai/c2_w_5634585f91a7_shared_80b18cef14102174.mp3"
     },
     {
       "phraseId": "c2_w_5759ac765479",
       "form": "shared",
       "thai": "ท้อง",
-      "asset": "audio/thai/course_pack_02_231.mp3"
+      "asset": "audio/thai/c2_w_5759ac765479_shared_5dc2cd38b97b0c40.mp3"
     },
     {
       "phraseId": "c2_w_58f4abe29c75",
       "form": "shared",
       "thai": "และ",
-      "asset": "audio/thai/course_pack_02_232.mp3"
+      "asset": "audio/thai/c2_w_58f4abe29c75_shared_7b9c8d4b17a8aeb0.mp3"
     },
     {
       "phraseId": "c2_w_5a59e226b05d",
       "form": "shared",
       "thai": "จะไป",
-      "asset": "audio/thai/course_pack_02_233.mp3"
+      "asset": "audio/thai/c2_w_5a59e226b05d_shared_deb2114f8fed1f09.mp3"
     },
     {
       "phraseId": "c2_w_5d60e1d8e671",
       "form": "shared",
       "thai": "แพ้",
-      "asset": "audio/thai/course_pack_02_234.mp3"
+      "asset": "audio/thai/c2_w_5d60e1d8e671_shared_2543f083c0c8df21.mp3"
     },
     {
       "phraseId": "c2_w_5f9b94f3c9d8",
       "form": "shared",
       "thai": "กุ้ง",
-      "asset": "audio/thai/course_pack_02_235.mp3"
+      "asset": "audio/thai/c2_w_5f9b94f3c9d8_shared_f1f6d9e4bc7bccaf.mp3"
     },
     {
       "phraseId": "c2_w_5faa452c516f",
       "form": "shared",
       "thai": "ไป",
-      "asset": "audio/thai/course_pack_02_236.mp3"
+      "asset": "audio/thai/c2_w_5faa452c516f_shared_8bdda49e698ffd0e.mp3"
     },
     {
       "phraseId": "c2_w_5b1e5f4b58ef",
       "form": "shared",
       "thai": "ไป",
-      "asset": "audio/thai/course_pack_02_236.mp3"
+      "asset": "audio/thai/c2_w_5faa452c516f_shared_8bdda49e698ffd0e.mp3"
     },
     {
       "phraseId": "c2_w_606409c3d92d",
       "form": "shared",
       "thai": "ขวา",
-      "asset": "audio/thai/course_pack_02_237.mp3"
+      "asset": "audio/thai/c2_w_606409c3d92d_shared_8d9425ee2f2ca0bd.mp3"
     },
     {
       "phraseId": "c2_w_60968eb9e975",
       "form": "shared",
       "thai": "รถ",
-      "asset": "audio/thai/course_pack_02_238.mp3"
+      "asset": "audio/thai/c2_w_60968eb9e975_shared_5f3cc20104f674bc.mp3"
     },
     {
       "phraseId": "c2_w_613c93d0d4a1",
       "form": "shared",
       "thai": "ชั่วโมงละ",
-      "asset": "audio/thai/course_pack_02_239.mp3"
+      "asset": "audio/thai/c2_w_613c93d0d4a1_shared_d915ad943955ce3e.mp3"
     },
     {
       "phraseId": "c2_w_613f2e271bb9",
       "form": "shared",
       "thai": "เคย",
-      "asset": "audio/thai/course_pack_02_240.mp3"
+      "asset": "audio/thai/c2_w_613f2e271bb9_shared_b38d35b1cba612b0.mp3"
     },
     {
       "phraseId": "c2_w_636b32ef01a4",
       "form": "shared",
       "thai": "เอกสาร",
-      "asset": "audio/thai/course_pack_02_241.mp3"
+      "asset": "audio/thai/c2_w_636b32ef01a4_shared_cc407bf8a8368161.mp3"
+    },
+    {
+      "phraseId": "c2_w_65215d7ecd0c",
+      "form": "shared",
+      "thai": "ไม่เอา",
+      "asset": "audio/thai/c2_w_65215d7ecd0c_shared_ad61f069859fd973.mp3"
     },
     {
       "phraseId": "c2_w_66eebaf3f1e8",
       "form": "shared",
       "thai": "ค่าไฟ",
-      "asset": "audio/thai/course_pack_02_242.mp3"
+      "asset": "audio/thai/c2_w_66eebaf3f1e8_shared_4bc8aa54437ebcc3.mp3"
     },
     {
       "phraseId": "c2_w_685b0b1ec595",
       "form": "shared",
       "thai": "น้ำรั่ว",
-      "asset": "audio/thai/course_pack_02_243.mp3"
+      "asset": "audio/thai/c2_w_685b0b1ec595_shared_125a20a9c2cb3955.mp3"
     },
     {
       "phraseId": "c2_w_68679be380b6",
       "form": "shared",
       "thai": "เป็นอะไร",
-      "asset": "audio/thai/course_pack_02_244.mp3"
+      "asset": "audio/thai/c2_w_68679be380b6_shared_d2dadce0037360cb.mp3"
     },
     {
       "phraseId": "c2_w_43443384a503",
       "form": "shared",
       "thai": "เป็นอะไร",
-      "asset": "audio/thai/course_pack_02_244.mp3"
+      "asset": "audio/thai/c2_w_68679be380b6_shared_d2dadce0037360cb.mp3"
     },
     {
       "phraseId": "c2_w_69631e418fb5",
       "form": "shared",
       "thai": "ล่าม",
-      "asset": "audio/thai/course_pack_02_245.mp3"
+      "asset": "audio/thai/c2_w_69631e418fb5_shared_e7a83f382ceb06fc.mp3"
     },
     {
       "phraseId": "c2_w_69a0bc9512d1",
       "form": "shared",
       "thai": "ข้างหน้า",
-      "asset": "audio/thai/course_pack_02_246.mp3"
+      "asset": "audio/thai/c2_w_69a0bc9512d1_shared_d41860f042f62941.mp3"
     },
     {
       "phraseId": "c2_w_730f29d30566",
       "form": "shared",
       "thai": "ข้างหน้า",
-      "asset": "audio/thai/course_pack_02_246.mp3"
+      "asset": "audio/thai/c2_w_69a0bc9512d1_shared_d41860f042f62941.mp3"
+    },
+    {
+      "phraseId": "c2_w_6a1935835881",
+      "form": "shared",
+      "thai": "ที่",
+      "asset": "audio/thai/c2_w_6a1935835881_shared_b4c423244ebfdeec.mp3"
     },
     {
       "phraseId": "c2_w_6ba07ece9157",
       "form": "shared",
       "thai": "อยาก",
-      "asset": "audio/thai/course_pack_02_247.mp3"
+      "asset": "audio/thai/c2_w_6ba07ece9157_shared_fa59d252cd9c9018.mp3"
     },
     {
       "phraseId": "c2_w_6fb8146a21eb",
       "form": "shared",
       "thai": "วันอังคาร",
-      "asset": "audio/thai/course_pack_02_248.mp3"
+      "asset": "audio/thai/c2_w_6fb8146a21eb_shared_0fb26f5cc2ea1594.mp3"
+    },
+    {
+      "phraseId": "c2_w_70450f6834da",
+      "form": "shared",
+      "thai": "อยู่",
+      "asset": "audio/thai/c2_w_70450f6834da_shared_d4c7537779d38686.mp3"
+    },
+    {
+      "phraseId": "c2_w_17591fc78184",
+      "form": "shared",
+      "thai": "อยู่",
+      "asset": "audio/thai/c2_w_70450f6834da_shared_d4c7537779d38686.mp3"
     },
     {
       "phraseId": "c2_w_704e55da5989",
       "form": "shared",
       "thai": "เริ่มงาน",
-      "asset": "audio/thai/course_pack_02_249.mp3"
+      "asset": "audio/thai/c2_w_704e55da5989_shared_2c6d9c2e5c15a308.mp3"
     },
     {
       "phraseId": "c2_w_4e8756b8ca4e",
       "form": "shared",
       "thai": "เริ่มงาน",
-      "asset": "audio/thai/course_pack_02_249.mp3"
+      "asset": "audio/thai/c2_w_704e55da5989_shared_2c6d9c2e5c15a308.mp3"
     },
     {
       "phraseId": "c2_w_71ba744102ad",
       "form": "shared",
       "thai": "ไกล",
-      "asset": "audio/thai/course_pack_02_250.mp3"
+      "asset": "audio/thai/c2_w_71ba744102ad_shared_855b0b02db59626f.mp3"
     },
     {
       "phraseId": "c2_w_71d780599b55",
       "form": "shared",
       "thai": "ทางไหน",
-      "asset": "audio/thai/course_pack_02_251.mp3"
+      "asset": "audio/thai/c2_w_71d780599b55_shared_44215e1de20d13cb.mp3"
     },
     {
       "phraseId": "c2_w_732e29901ec5",
       "form": "shared",
       "thai": "เลิก",
-      "asset": "audio/thai/course_pack_02_252.mp3"
+      "asset": "audio/thai/c2_w_732e29901ec5_shared_83fb400e74bfa1bb.mp3"
     },
     {
       "phraseId": "c2_w_74531d178d6b",
       "form": "shared",
       "thai": "สีแดง",
-      "asset": "audio/thai/course_pack_02_253.mp3"
+      "asset": "audio/thai/c2_w_74531d178d6b_shared_3e69a98b4ac85c7b.mp3"
     },
     {
       "phraseId": "c2_w_750c8e9518ac",
       "form": "shared",
       "thai": "เท่าไร",
-      "asset": "audio/thai/course_pack_02_254.mp3"
+      "asset": "audio/thai/c2_w_750c8e9518ac_shared_3c5856f76d029fa9.mp3"
     },
     {
       "phraseId": "c2_w_78612cd61fef",
       "form": "shared",
       "thai": "ค่าน้ำ",
-      "asset": "audio/thai/course_pack_02_255.mp3"
+      "asset": "audio/thai/c2_w_78612cd61fef_shared_8503f2e7903a21e6.mp3"
     },
     {
       "phraseId": "c2_w_79153a47042d",
       "form": "shared",
       "thai": "ปวด",
-      "asset": "audio/thai/course_pack_02_256.mp3"
+      "asset": "audio/thai/c2_w_79153a47042d_shared_96fd824dac6e7126.mp3"
     },
     {
       "phraseId": "c2_w_79c3f3700718",
       "form": "shared",
       "thai": "มี",
-      "asset": "audio/thai/course_pack_02_257.mp3"
+      "asset": "audio/thai/c2_w_79c3f3700718_shared_c8364094119129c6.mp3"
     },
     {
       "phraseId": "c2_w_453b22700b7b",
       "form": "shared",
       "thai": "มี",
-      "asset": "audio/thai/course_pack_02_257.mp3"
+      "asset": "audio/thai/c2_w_79c3f3700718_shared_c8364094119129c6.mp3"
     },
     {
       "phraseId": "c2_w_7a56ad885fb5",
       "form": "shared",
       "thai": "ยี่สิบ",
-      "asset": "audio/thai/course_pack_02_258.mp3"
+      "asset": "audio/thai/c2_w_7a56ad885fb5_shared_cbc59f29d85404a6.mp3"
     },
     {
       "phraseId": "c2_w_7c1e417d85e9",
       "form": "shared",
       "thai": "อยากดื่ม",
-      "asset": "audio/thai/course_pack_02_259.mp3"
+      "asset": "audio/thai/c2_w_7c1e417d85e9_shared_9fe9392874c3fb30.mp3"
     },
     {
       "phraseId": "c2_w_7daa6d89d6ed",
       "form": "shared",
       "thai": "ใกล้",
-      "asset": "audio/thai/course_pack_02_260.mp3"
+      "asset": "audio/thai/c2_w_7daa6d89d6ed_shared_8fb683d7b003d338.mp3"
     },
     {
       "phraseId": "c2_w_7dee4815a039",
       "form": "shared",
       "thai": "พัน",
-      "asset": "audio/thai/course_pack_02_261.mp3"
+      "asset": "audio/thai/c2_w_7dee4815a039_shared_83bd2af25a9663fd.mp3"
     },
     {
       "phraseId": "c2_w_7f7af6f9aed8",
       "form": "shared",
       "thai": "ประตู",
-      "asset": "audio/thai/course_pack_02_262.mp3"
+      "asset": "audio/thai/c2_w_7f7af6f9aed8_shared_5dd81c5ab28074f8.mp3"
     },
     {
       "phraseId": "c2_w_7ff50929cf60",
       "form": "shared",
       "thai": "บิล",
-      "asset": "audio/thai/course_pack_02_263.mp3"
+      "asset": "audio/thai/c2_w_7ff50929cf60_shared_96f585383637d890.mp3"
     },
     {
       "phraseId": "c2_w_82a4784cbd83",
       "form": "shared",
       "thai": "เงินสด",
-      "asset": "audio/thai/course_pack_02_264.mp3"
+      "asset": "audio/thai/c2_w_82a4784cbd83_shared_70a3cd1fb6ed7486.mp3"
     },
     {
       "phraseId": "c2_w_85df6d7613d2",
       "form": "shared",
       "thai": "ทำงาน",
-      "asset": "audio/thai/course_pack_02_265.mp3"
+      "asset": "audio/thai/c2_w_85df6d7613d2_shared_b6f0225f5489bb75.mp3"
     },
     {
       "phraseId": "c2_w_8645936277b2",
       "form": "shared",
       "thai": "เสีย",
-      "asset": "audio/thai/course_pack_02_266.mp3"
+      "asset": "audio/thai/c2_w_8645936277b2_shared_82ea2691064894db.mp3"
     },
     {
       "phraseId": "c2_w_926554ab44a2",
       "form": "shared",
       "thai": "เสีย",
-      "asset": "audio/thai/course_pack_02_266.mp3"
+      "asset": "audio/thai/c2_w_8645936277b2_shared_82ea2691064894db.mp3"
+    },
+    {
+      "phraseId": "c2_w_86cf5c9a49d7",
+      "form": "shared",
+      "thai": "ร้อน",
+      "asset": "audio/thai/c2_w_86cf5c9a49d7_shared_20310c3b06883c1c.mp3"
     },
     {
       "phraseId": "c2_w_8715899c04c8",
       "form": "shared",
       "thai": "แล้ว",
-      "asset": "audio/thai/course_pack_02_267.mp3"
+      "asset": "audio/thai/c2_w_8715899c04c8_shared_d61ec0770dfa6976.mp3"
     },
     {
       "phraseId": "c2_w_22f3e6c54da9",
       "form": "shared",
       "thai": "แล้ว",
-      "asset": "audio/thai/course_pack_02_267.mp3"
+      "asset": "audio/thai/c2_w_8715899c04c8_shared_d61ec0770dfa6976.mp3"
     },
     {
       "phraseId": "c2_w_87b92009abbc",
       "form": "shared",
       "thai": "ไปทำงาน",
-      "asset": "audio/thai/course_pack_02_268.mp3"
+      "asset": "audio/thai/c2_w_87b92009abbc_shared_3ea0385e33d33a32.mp3"
     },
     {
       "phraseId": "c2_w_8800c9cd7001",
       "form": "shared",
       "thai": "ขวด",
-      "asset": "audio/thai/course_pack_02_269.mp3"
+      "asset": "audio/thai/c2_w_8800c9cd7001_shared_fd6bd33d02c62c96.mp3"
     },
     {
       "phraseId": "c2_w_8cf9cc068b7c",
       "form": "shared",
       "thai": "อันเล็ก",
-      "asset": "audio/thai/course_pack_02_270.mp3"
+      "asset": "audio/thai/c2_w_8cf9cc068b7c_shared_c3412715b2c5ca82.mp3"
+    },
+    {
+      "phraseId": "c2_w_8e50b1e34e51",
+      "form": "shared",
+      "thai": "ต้น",
+      "asset": "audio/thai/c2_w_8e50b1e34e51_shared_9fa7b34461445819.mp3"
     },
     {
       "phraseId": "c2_w_92fa6d845b6d",
       "form": "shared",
       "thai": "พ่อ",
-      "asset": "audio/thai/course_pack_02_271.mp3"
+      "asset": "audio/thai/c2_w_92fa6d845b6d_shared_4f6028acba5258f2.mp3"
     },
     {
       "phraseId": "c2_w_9403092ebabe",
       "form": "shared",
       "thai": "กรอก",
-      "asset": "audio/thai/course_pack_02_272.mp3"
+      "asset": "audio/thai/c2_w_9403092ebabe_shared_412bb4da4c33f602.mp3"
     },
     {
       "phraseId": "c2_w_30187660c5ca",
       "form": "shared",
       "thai": "กรอก",
-      "asset": "audio/thai/course_pack_02_272.mp3"
+      "asset": "audio/thai/c2_w_9403092ebabe_shared_412bb4da4c33f602.mp3"
     },
     {
       "phraseId": "c2_w_9633f6efc90c",
       "form": "shared",
       "thai": "ป่วย",
-      "asset": "audio/thai/course_pack_02_273.mp3"
+      "asset": "audio/thai/c2_w_9633f6efc90c_shared_5d954120d68d13de.mp3"
+    },
+    {
+      "phraseId": "c2_w_96d1fa73f6f3",
+      "form": "shared",
+      "thai": "เมียนมา",
+      "asset": "audio/thai/c2_w_96d1fa73f6f3_shared_b5ddcd1fa9b5d2f3.mp3"
     },
     {
       "phraseId": "c2_w_97647287de46",
       "form": "shared",
       "thai": "นอน",
-      "asset": "audio/thai/course_pack_02_274.mp3"
+      "asset": "audio/thai/c2_w_97647287de46_shared_627d4531c45aa14d.mp3"
     },
     {
       "phraseId": "c2_w_f955b95875bd",
       "form": "shared",
       "thai": "นอน",
-      "asset": "audio/thai/course_pack_02_274.mp3"
+      "asset": "audio/thai/c2_w_97647287de46_shared_627d4531c45aa14d.mp3"
     },
     {
       "phraseId": "c2_w_977ca1c897b1",
       "form": "shared",
       "thai": "พัก",
-      "asset": "audio/thai/course_pack_02_275.mp3"
+      "asset": "audio/thai/c2_w_977ca1c897b1_shared_57a6576276e99b49.mp3"
     },
     {
       "phraseId": "c2_w_986a7139b812",
       "form": "shared",
       "thai": "เมื่อวาน",
-      "asset": "audio/thai/course_pack_02_276.mp3"
+      "asset": "audio/thai/c2_w_986a7139b812_shared_4d3bb80a0b88b5d8.mp3"
+    },
+    {
+      "phraseId": "c2_w_986dbf052d9e",
+      "form": "shared",
+      "thai": "กาแฟ",
+      "asset": "audio/thai/c2_w_986dbf052d9e_shared_5ec9af92b93b4381.mp3"
     },
     {
       "phraseId": "c2_w_98a2c8fbb0dd",
       "form": "shared",
       "thai": "เคยไป",
-      "asset": "audio/thai/course_pack_02_277.mp3"
+      "asset": "audio/thai/c2_w_98a2c8fbb0dd_shared_af8834245c8b18cc.mp3"
     },
     {
       "phraseId": "c2_w_3693aa021421",
       "form": "shared",
       "thai": "เคยไป",
-      "asset": "audio/thai/course_pack_02_277.mp3"
+      "asset": "audio/thai/c2_w_98a2c8fbb0dd_shared_af8834245c8b18cc.mp3"
+    },
+    {
+      "phraseId": "c2_w_98c87233d884",
+      "form": "shared",
+      "thai": "ได้ไหม",
+      "asset": "audio/thai/c2_w_98c87233d884_shared_656361c31e0708de.mp3"
     },
     {
       "phraseId": "c2_w_9a7423ab0f3f",
       "form": "shared",
       "thai": "โอน",
-      "asset": "audio/thai/course_pack_02_278.mp3"
+      "asset": "audio/thai/c2_w_9a7423ab0f3f_shared_aae3f46d7641ab2b.mp3"
     },
     {
       "phraseId": "c2_w_9a7d42282b52",
       "form": "shared",
       "thai": "สำเนา",
-      "asset": "audio/thai/course_pack_02_279.mp3"
+      "asset": "audio/thai/c2_w_9a7d42282b52_shared_227c559345f9798f.mp3"
     },
     {
       "phraseId": "c2_w_9cbc902a6927",
       "form": "shared",
       "thai": "เซ็น",
-      "asset": "audio/thai/course_pack_02_280.mp3"
+      "asset": "audio/thai/c2_w_9cbc902a6927_shared_c18f191f8b9565be.mp3"
     },
     {
       "phraseId": "c2_w_9dad291afd3c",
       "form": "shared",
       "thai": "ลง",
-      "asset": "audio/thai/course_pack_02_281.mp3"
+      "asset": "audio/thai/c2_w_9dad291afd3c_shared_83995b33b59204d1.mp3"
     },
     {
       "phraseId": "c2_w_9ecd6613ac9a",
       "form": "shared",
       "thai": "หวาน",
-      "asset": "audio/thai/course_pack_02_282.mp3"
+      "asset": "audio/thai/c2_w_9ecd6613ac9a_shared_c735880ef05725ea.mp3"
     },
     {
       "phraseId": "c2_w_9f8c2f66c5ca",
       "form": "shared",
       "thai": "กับ",
-      "asset": "audio/thai/course_pack_02_283.mp3"
+      "asset": "audio/thai/c2_w_9f8c2f66c5ca_shared_bbf764b2b6639020.mp3"
     },
     {
       "phraseId": "c2_w_a0acddf29427",
       "form": "shared",
       "thai": "สิบ",
-      "asset": "audio/thai/course_pack_02_284.mp3"
+      "asset": "audio/thai/c2_w_a0acddf29427_shared_0592980f13e43b43.mp3"
+    },
+    {
+      "phraseId": "c2_w_a175e10c1ecd",
+      "form": "shared",
+      "thai": "อีกครั้ง",
+      "asset": "audio/thai/c2_w_a175e10c1ecd_shared_2c832ceb9fbcb111.mp3"
     },
     {
       "phraseId": "c2_w_a184584fd06e",
       "form": "shared",
       "thai": "สามพัน",
-      "asset": "audio/thai/course_pack_02_285.mp3"
+      "asset": "audio/thai/c2_w_a184584fd06e_shared_bcf508434eae8802.mp3"
+    },
+    {
+      "phraseId": "c2_w_a36ac9a27aa0",
+      "form": "shared",
+      "thai": "เย็น",
+      "asset": "audio/thai/c2_w_a36ac9a27aa0_shared_94db8391a2f2d4f3.mp3"
     },
     {
       "phraseId": "c2_w_a424e9088ecc",
       "form": "shared",
       "thai": "หนึ่งร้อย",
-      "asset": "audio/thai/course_pack_02_286.mp3"
+      "asset": "audio/thai/c2_w_a424e9088ecc_shared_3801b53e1068d1e3.mp3"
     },
     {
       "phraseId": "c2_w_a4447ef0c54f",
       "form": "shared",
       "thai": "บาท",
-      "asset": "audio/thai/course_pack_02_287.mp3"
+      "asset": "audio/thai/c2_w_a4447ef0c54f_shared_9b08553021dfd02c.mp3"
     },
     {
       "phraseId": "c2_w_a4ebc72c263f",
       "form": "shared",
       "thai": "กำลัง",
-      "asset": "audio/thai/course_pack_02_288.mp3"
+      "asset": "audio/thai/c2_w_a4ebc72c263f_shared_64154276b8d134ef.mp3"
     },
     {
       "phraseId": "c2_w_a9b6e8a0c9bd",
       "form": "shared",
       "thai": "กำลัง",
-      "asset": "audio/thai/course_pack_02_288.mp3"
+      "asset": "audio/thai/c2_w_a4ebc72c263f_shared_64154276b8d134ef.mp3"
+    },
+    {
+      "phraseId": "c2_w_a579f058c936",
+      "form": "shared",
+      "thai": "คุณ",
+      "asset": "audio/thai/c2_w_a579f058c936_shared_de448c1ef9833611.mp3"
+    },
+    {
+      "phraseId": "c2_w_a5f0489be117",
+      "form": "shared",
+      "thai": "อยู่ที่",
+      "asset": "audio/thai/c2_w_a5f0489be117_shared_a6c688654029ce08.mp3"
     },
     {
       "phraseId": "c2_w_a87bc6019024",
       "form": "shared",
       "thai": "ให้หน่อย",
-      "asset": "audio/thai/course_pack_02_289.mp3"
+      "asset": "audio/thai/c2_w_a87bc6019024_shared_aed3f5c4f9a5989b.mp3"
     },
     {
       "phraseId": "c2_w_a8ce074944e6",
       "form": "shared",
       "thai": "หมอ",
-      "asset": "audio/thai/course_pack_02_290.mp3"
+      "asset": "audio/thai/c2_w_a8ce074944e6_shared_c4038a7b323efad4.mp3"
+    },
+    {
+      "phraseId": "c2_w_a953bdf3d91d",
+      "form": "shared",
+      "thai": "พูด",
+      "asset": "audio/thai/c2_w_a953bdf3d91d_shared_3e9305cc14b433d2.mp3"
+    },
+    {
+      "phraseId": "c2_w_c709954e509c",
+      "form": "shared",
+      "thai": "พูด",
+      "asset": "audio/thai/c2_w_a953bdf3d91d_shared_3e9305cc14b433d2.mp3"
     },
     {
       "phraseId": "c2_w_aa445c4b3230",
       "form": "shared",
       "thai": "งาน",
-      "asset": "audio/thai/course_pack_02_291.mp3"
+      "asset": "audio/thai/c2_w_aa445c4b3230_shared_739e36f109fb5d33.mp3"
     },
     {
       "phraseId": "c2_w_ade158d3f0fa",
       "form": "shared",
       "thai": "ปิด",
-      "asset": "audio/thai/course_pack_02_292.mp3"
+      "asset": "audio/thai/c2_w_ade158d3f0fa_shared_e2f38b86b374dcea.mp3"
     },
     {
       "phraseId": "c2_w_c3a1cb442ae8",
       "form": "shared",
       "thai": "ปิด",
-      "asset": "audio/thai/course_pack_02_292.mp3"
+      "asset": "audio/thai/c2_w_ade158d3f0fa_shared_e2f38b86b374dcea.mp3"
     },
     {
       "phraseId": "c2_w_adf8b17053fa",
       "form": "shared",
       "thai": "ร้อย",
-      "asset": "audio/thai/course_pack_02_293.mp3"
+      "asset": "audio/thai/c2_w_adf8b17053fa_shared_267d8cd48cdea7bc.mp3"
+    },
+    {
+      "phraseId": "c2_w_b02c16019b32",
+      "form": "shared",
+      "thai": "เอา",
+      "asset": "audio/thai/c2_w_b02c16019b32_shared_b31c9b2fbce3bf30.mp3"
     },
     {
       "phraseId": "c2_w_b053320ced1b",
       "form": "shared",
       "thai": "เมื่อไร",
-      "asset": "audio/thai/course_pack_02_294.mp3"
+      "asset": "audio/thai/c2_w_b053320ced1b_shared_1c2dd64299de29bb.mp3"
     },
     {
       "phraseId": "c2_w_b07a3f45b92d",
       "form": "shared",
       "thai": "ซ่อม",
-      "asset": "audio/thai/course_pack_02_295.mp3"
+      "asset": "audio/thai/c2_w_b07a3f45b92d_shared_20fb94e9e524366a.mp3"
     },
     {
       "phraseId": "c2_w_ec60bcd44903",
       "form": "shared",
       "thai": "ซ่อม",
-      "asset": "audio/thai/course_pack_02_295.mp3"
+      "asset": "audio/thai/c2_w_b07a3f45b92d_shared_20fb94e9e524366a.mp3"
+    },
+    {
+      "phraseId": "c2_w_b0b410de7096",
+      "form": "shared",
+      "thai": "ใส่",
+      "asset": "audio/thai/c2_w_b0b410de7096_shared_9bf7594a1e9bdd03.mp3"
     },
     {
       "phraseId": "c2_w_b363d8845b12",
       "form": "shared",
       "thai": "เจ็บ",
-      "asset": "audio/thai/course_pack_02_296.mp3"
+      "asset": "audio/thai/c2_w_b363d8845b12_shared_091d71bca1d7e59a.mp3"
     },
     {
       "phraseId": "c2_w_b43c165c7b36",
       "form": "shared",
       "thai": "ไม่หวาน",
-      "asset": "audio/thai/course_pack_02_297.mp3"
+      "asset": "audio/thai/c2_w_b43c165c7b36_shared_cb87f44bd67071fc.mp3"
     },
     {
       "phraseId": "c2_w_b4437d62c00f",
       "form": "shared",
       "thai": "อยู่ที่ไหน",
-      "asset": "audio/thai/course_pack_02_298.mp3"
+      "asset": "audio/thai/c2_w_b4437d62c00f_shared_b2e430b034252ea5.mp3"
     },
     {
       "phraseId": "c2_w_b514b807f9c0",
       "form": "shared",
       "thai": "เลิกงาน",
-      "asset": "audio/thai/course_pack_02_299.mp3"
+      "asset": "audio/thai/c2_w_b514b807f9c0_shared_a28b7273b974e8ca.mp3"
     },
     {
       "phraseId": "c2_w_b6efcdec25d3",
       "form": "shared",
       "thai": "แต่",
-      "asset": "audio/thai/course_pack_02_300.mp3"
+      "asset": "audio/thai/c2_w_b6efcdec25d3_shared_46e8f3099b181e4b.mp3"
     },
     {
       "phraseId": "c2_w_b956b0e8eeae",
       "form": "shared",
       "thai": "ราคา",
-      "asset": "audio/thai/course_pack_02_301.mp3"
+      "asset": "audio/thai/c2_w_b956b0e8eeae_shared_cb3394d46be5149e.mp3"
     },
     {
       "phraseId": "c2_w_b9988b04e7a7",
       "form": "shared",
       "thai": "อยู่ใกล้",
-      "asset": "audio/thai/course_pack_02_302.mp3"
+      "asset": "audio/thai/c2_w_b9988b04e7a7_shared_2f2742fad285a1d2.mp3"
     },
     {
       "phraseId": "c2_w_ba16ceaeb66f",
       "form": "shared",
       "thai": "ตรงไป",
-      "asset": "audio/thai/course_pack_02_303.mp3"
+      "asset": "audio/thai/c2_w_ba16ceaeb66f_shared_23691d4db1ae2e47.mp3"
     },
     {
       "phraseId": "c2_w_ef6167d34e16",
       "form": "shared",
       "thai": "ตรงไป",
-      "asset": "audio/thai/course_pack_02_303.mp3"
+      "asset": "audio/thai/c2_w_ba16ceaeb66f_shared_23691d4db1ae2e47.mp3"
     },
     {
       "phraseId": "c2_w_ba2c30b7a514",
       "form": "shared",
       "thai": "โมง",
-      "asset": "audio/thai/course_pack_02_304.mp3"
+      "asset": "audio/thai/c2_w_ba2c30b7a514_shared_e4d31afffc2da0e4.mp3"
+    },
+    {
+      "phraseId": "c2_w_bc5335a946ea",
+      "form": "shared",
+      "thai": "ประเทศไทย",
+      "asset": "audio/thai/c2_w_bc5335a946ea_shared_a76a403da37f448e.mp3"
     },
     {
       "phraseId": "c2_w_bd284b5e34d3",
       "form": "shared",
       "thai": "เคาน์เตอร์",
-      "asset": "audio/thai/course_pack_02_305.mp3"
+      "asset": "audio/thai/c2_w_bd284b5e34d3_shared_3dcf3d7baed3a48c.mp3"
     },
     {
       "phraseId": "c2_w_bda7df4a9f3c",
       "form": "shared",
       "thai": "รถเมล์",
-      "asset": "audio/thai/course_pack_02_306.mp3"
+      "asset": "audio/thai/c2_w_bda7df4a9f3c_shared_b470e8e7db6089bf.mp3"
+    },
+    {
+      "phraseId": "c2_w_c0db4c88743d",
+      "form": "shared",
+      "thai": "ขอ",
+      "asset": "audio/thai/c2_w_c0db4c88743d_shared_207a6969d45e9a78.mp3"
+    },
+    {
+      "phraseId": "c2_w_4bfd5e4bda58",
+      "form": "shared",
+      "thai": "ขอ",
+      "asset": "audio/thai/c2_w_c0db4c88743d_shared_207a6969d45e9a78.mp3"
+    },
+    {
+      "phraseId": "c2_w_0155290e7651",
+      "form": "shared",
+      "thai": "ขอ",
+      "asset": "audio/thai/c2_w_c0db4c88743d_shared_207a6969d45e9a78.mp3"
+    },
+    {
+      "phraseId": "c2_w_c0ffcad7fc79",
+      "form": "shared",
+      "thai": "นิดา",
+      "asset": "audio/thai/c2_w_c0ffcad7fc79_shared_e797ce891aa2ea0b.mp3"
+    },
+    {
+      "phraseId": "c2_w_c13bf5e3db75",
+      "form": "shared",
+      "thai": "ค่ะ",
+      "asset": "audio/thai/c2_w_c13bf5e3db75_shared_c9a2d7ec37f2abd1.mp3"
     },
     {
       "phraseId": "c2_w_c1704ef65a06",
       "form": "shared",
       "thai": "รอ",
-      "asset": "audio/thai/course_pack_02_307.mp3"
+      "asset": "audio/thai/c2_w_c1704ef65a06_shared_e80aac0daa84b31d.mp3"
     },
     {
       "phraseId": "c2_w_c2a734306c0c",
       "form": "shared",
       "thai": "มาก",
-      "asset": "audio/thai/course_pack_02_308.mp3"
+      "asset": "audio/thai/c2_w_c2a734306c0c_shared_55bd4688f06ef016.mp3"
+    },
+    {
+      "phraseId": "c2_w_c59f91fee2c2",
+      "form": "shared",
+      "thai": "พูดช้าๆ",
+      "asset": "audio/thai/c2_w_c59f91fee2c2_shared_9a2562b6d0dfcd07.mp3"
+    },
+    {
+      "phraseId": "c2_w_c6301ed7cf50",
+      "form": "shared",
+      "thai": "อะไร",
+      "asset": "audio/thai/c2_w_c6301ed7cf50_shared_30cbc10454e2b43c.mp3"
+    },
+    {
+      "phraseId": "c2_w_c6b37d8ef5fc",
+      "form": "shared",
+      "thai": "เอก",
+      "asset": "audio/thai/c2_w_c6b37d8ef5fc_shared_e421ab718a5c542a.mp3"
+    },
+    {
+      "phraseId": "c2_w_c7f7ed66b94f",
+      "form": "shared",
+      "thai": "ข้าว",
+      "asset": "audio/thai/c2_w_c7f7ed66b94f_shared_c0bcf500a458d410.mp3"
     },
     {
       "phraseId": "c2_w_c878c8f90f1d",
       "form": "shared",
       "thai": "กี่",
-      "asset": "audio/thai/course_pack_02_309.mp3"
+      "asset": "audio/thai/c2_w_c878c8f90f1d_shared_314f528c6804e030.mp3"
     },
     {
       "phraseId": "c2_w_c9c84d6e214b",
       "form": "shared",
       "thai": "อยู่ไกล",
-      "asset": "audio/thai/course_pack_02_310.mp3"
+      "asset": "audio/thai/c2_w_c9c84d6e214b_shared_17abbae2befdfd4a.mp3"
     },
     {
       "phraseId": "c2_w_cac219b4111e",
       "form": "shared",
       "thai": "ลา",
-      "asset": "audio/thai/course_pack_02_311.mp3"
+      "asset": "audio/thai/c2_w_cac219b4111e_shared_17545da3149dbdf0.mp3"
     },
     {
       "phraseId": "c2_w_68dadc83d6a7",
       "form": "shared",
       "thai": "ลา",
-      "asset": "audio/thai/course_pack_02_311.mp3"
+      "asset": "audio/thai/c2_w_cac219b4111e_shared_17545da3149dbdf0.mp3"
     },
     {
       "phraseId": "c2_w_34b6cca6cdc6",
       "form": "shared",
       "thai": "ลา",
-      "asset": "audio/thai/course_pack_02_311.mp3"
+      "asset": "audio/thai/c2_w_cac219b4111e_shared_17545da3149dbdf0.mp3"
+    },
+    {
+      "phraseId": "c2_w_cbc68b72752a",
+      "form": "shared",
+      "thai": "ไม่",
+      "asset": "audio/thai/c2_w_cbc68b72752a_shared_0f6d09c5e21aab3a.mp3"
+    },
+    {
+      "phraseId": "c2_w_ccbbd01dc9a6",
+      "form": "shared",
+      "thai": "ไหม",
+      "asset": "audio/thai/c2_w_ccbbd01dc9a6_shared_7627d177d1c0860c.mp3"
     },
     {
       "phraseId": "c2_w_cffe7de7d90b",
       "form": "shared",
       "thai": "วันไหน",
-      "asset": "audio/thai/course_pack_02_312.mp3"
+      "asset": "audio/thai/c2_w_cffe7de7d90b_shared_b39b82bee4c807e3.mp3"
     },
     {
       "phraseId": "c2_w_d00fc6c31efe",
       "form": "shared",
       "thai": "ทำให้ดู",
-      "asset": "audio/thai/course_pack_02_313.mp3"
+      "asset": "audio/thai/c2_w_d00fc6c31efe_shared_80e16d36a9bb206e.mp3"
+    },
+    {
+      "phraseId": "c2_w_d06eb7887210",
+      "form": "shared",
+      "thai": "เข้าใจ",
+      "asset": "audio/thai/c2_w_d06eb7887210_shared_40042775db97e53f.mp3"
     },
     {
       "phraseId": "c2_w_d118c84f5e77",
       "form": "shared",
       "thai": "ยังไม่",
-      "asset": "audio/thai/course_pack_02_314.mp3"
+      "asset": "audio/thai/c2_w_d118c84f5e77_shared_a058f9a6dd324089.mp3"
     },
     {
       "phraseId": "c2_w_93bfa4bff462",
       "form": "shared",
       "thai": "ยังไม่",
-      "asset": "audio/thai/course_pack_02_314.mp3"
+      "asset": "audio/thai/c2_w_d118c84f5e77_shared_a058f9a6dd324089.mp3"
     },
     {
       "phraseId": "c2_w_d1420a834d02",
       "form": "shared",
       "thai": "เริ่ม",
-      "asset": "audio/thai/course_pack_02_315.mp3"
+      "asset": "audio/thai/c2_w_d1420a834d02_shared_dbb0eea7604febca.mp3"
+    },
+    {
+      "phraseId": "c2_w_d1b98c83cd4e",
+      "form": "shared",
+      "thai": "มาลี",
+      "asset": "audio/thai/c2_w_d1b98c83cd4e_shared_3acaef12e3cbd1c0.mp3"
     },
     {
       "phraseId": "c2_w_d24cc205ded2",
       "form": "shared",
       "thai": "แก้ว",
-      "asset": "audio/thai/course_pack_02_316.mp3"
+      "asset": "audio/thai/c2_w_d24cc205ded2_shared_844f02e3580a4bf1.mp3"
     },
     {
       "phraseId": "c2_w_d5ab5fb63485",
       "form": "shared",
       "thai": "ดื่ม",
-      "asset": "audio/thai/course_pack_02_317.mp3"
+      "asset": "audio/thai/c2_w_d5ab5fb63485_shared_2c8ee2e223f73896.mp3"
+    },
+    {
+      "phraseId": "c2_w_d69e67f3ed4f",
+      "form": "shared",
+      "thai": "มาจาก",
+      "asset": "audio/thai/c2_w_d69e67f3ed4f_shared_17b430a5a28a32d4.mp3"
+    },
+    {
+      "phraseId": "c2_w_64c70184d63f",
+      "form": "shared",
+      "thai": "มาจาก",
+      "asset": "audio/thai/c2_w_d69e67f3ed4f_shared_17b430a5a28a32d4.mp3"
     },
     {
       "phraseId": "c2_w_d91c64f96e6c",
       "form": "shared",
       "thai": "เดือน",
-      "asset": "audio/thai/course_pack_02_318.mp3"
+      "asset": "audio/thai/c2_w_d91c64f96e6c_shared_4ee94c94bcd82188.mp3"
     },
     {
       "phraseId": "c2_w_dac348be5944",
       "form": "shared",
       "thai": "หัว",
-      "asset": "audio/thai/course_pack_02_319.mp3"
+      "asset": "audio/thai/c2_w_dac348be5944_shared_b0f937aaf07c3e72.mp3"
     },
     {
       "phraseId": "c2_w_db8b5e869fd1",
       "form": "shared",
       "thai": "เภสัชกร",
-      "asset": "audio/thai/course_pack_02_320.mp3"
+      "asset": "audio/thai/c2_w_db8b5e869fd1_shared_3b907ffeb2aaa93e.mp3"
     },
     {
       "phraseId": "c2_w_dc2df6021ab2",
       "form": "shared",
       "thai": "สถานีนี้",
-      "asset": "audio/thai/course_pack_02_321.mp3"
+      "asset": "audio/thai/c2_w_dc2df6021ab2_shared_fb77062e21b2b2a5.mp3"
     },
     {
       "phraseId": "c2_w_dd731f9fe5e6",
       "form": "shared",
       "thai": "แพง",
-      "asset": "audio/thai/course_pack_02_322.mp3"
+      "asset": "audio/thai/c2_w_dd731f9fe5e6_shared_e3a19882b4293ccc.mp3"
     },
     {
       "phraseId": "c2_w_dd742916918c",
       "form": "shared",
       "thai": "ใหญ่",
-      "asset": "audio/thai/course_pack_02_323.mp3"
+      "asset": "audio/thai/c2_w_dd742916918c_shared_c078011bbf3ffdca.mp3"
     },
     {
       "phraseId": "c2_w_ddb4b7e63ce0",
       "form": "shared",
       "thai": "ต้อง",
-      "asset": "audio/thai/course_pack_02_324.mp3"
+      "asset": "audio/thai/c2_w_ddb4b7e63ce0_shared_0707bbc34d5f1bb7.mp3"
     },
     {
       "phraseId": "c2_w_ddf8e21b9282",
       "form": "shared",
       "thai": "ชั่วโมง",
-      "asset": "audio/thai/course_pack_02_325.mp3"
+      "asset": "audio/thai/c2_w_ddf8e21b9282_shared_2ec03a8f5ec11af0.mp3"
     },
     {
       "phraseId": "c2_w_e1157a53b84c",
       "form": "shared",
       "thai": "ยา",
-      "asset": "audio/thai/course_pack_02_326.mp3"
+      "asset": "audio/thai/c2_w_e1157a53b84c_shared_ee2c4a80e5943cce.mp3"
     },
     {
       "phraseId": "c2_w_e309defa4301",
       "form": "shared",
       "thai": "อาทิตย์หน้า",
-      "asset": "audio/thai/course_pack_02_327.mp3"
+      "asset": "audio/thai/c2_w_e309defa4301_shared_9e530f3d0544d2b9.mp3"
     },
     {
       "phraseId": "c2_w_e5ad341aa8b1",
       "form": "shared",
       "thai": "อันนี้",
-      "asset": "audio/thai/course_pack_02_328.mp3"
+      "asset": "audio/thai/c2_w_e5ad341aa8b1_shared_35a2062293d9bdb0.mp3"
     },
     {
       "phraseId": "c2_w_e5b7639cdfc0",
       "form": "shared",
       "thai": "จาน",
-      "asset": "audio/thai/course_pack_02_329.mp3"
+      "asset": "audio/thai/c2_w_e5b7639cdfc0_shared_9230c7c7a8038b2b.mp3"
     },
     {
       "phraseId": "c2_w_e5d5a4c51a50",
       "form": "shared",
       "thai": "ก่อน",
-      "asset": "audio/thai/course_pack_02_330.mp3"
+      "asset": "audio/thai/c2_w_e5d5a4c51a50_shared_3805073b52dcff44.mp3"
     },
     {
       "phraseId": "c2_w_e762821feb8a",
       "form": "shared",
       "thai": "อันใหญ่",
-      "asset": "audio/thai/course_pack_02_331.mp3"
+      "asset": "audio/thai/c2_w_e762821feb8a_shared_2f1638662b6106da.mp3"
     },
     {
       "phraseId": "c2_w_e87e17e946f6",
       "form": "shared",
       "thai": "บ่าย",
-      "asset": "audio/thai/course_pack_02_332.mp3"
+      "asset": "audio/thai/c2_w_e87e17e946f6_shared_ddfb5662a489526a.mp3"
     },
     {
       "phraseId": "c2_w_e93ca95ed7a3",
       "form": "shared",
       "thai": "เช้า",
-      "asset": "audio/thai/course_pack_02_333.mp3"
+      "asset": "audio/thai/c2_w_e93ca95ed7a3_shared_cacea2e62c13b45b.mp3"
     },
     {
       "phraseId": "c2_w_e9e486a57423",
       "form": "shared",
       "thai": "รับ",
-      "asset": "audio/thai/course_pack_02_334.mp3"
+      "asset": "audio/thai/c2_w_e9e486a57423_shared_208a49c418c4bd89.mp3"
     },
     {
       "phraseId": "c2_w_f16811374367",
       "form": "shared",
       "thai": "หน่อย",
-      "asset": "audio/thai/course_pack_02_335.mp3"
+      "asset": "audio/thai/c2_w_f16811374367_shared_7dc787109452d461.mp3"
     },
     {
       "phraseId": "c2_w_f29e653b3ff5",
       "form": "shared",
       "thai": "วันนี้",
-      "asset": "audio/thai/course_pack_02_336.mp3"
+      "asset": "audio/thai/c2_w_f29e653b3ff5_shared_b6a4a52ec01cf517.mp3"
     },
     {
       "phraseId": "c2_w_f36d5dd49339",
       "form": "shared",
       "thai": "ลูก",
-      "asset": "audio/thai/course_pack_02_337.mp3"
+      "asset": "audio/thai/c2_w_f36d5dd49339_shared_eeddf107f14db4e7.mp3"
+    },
+    {
+      "phraseId": "c2_w_f39e8e823d21",
+      "form": "shared",
+      "thai": "หรือ",
+      "asset": "audio/thai/c2_w_f39e8e823d21_shared_aa6392ca2b629cef.mp3"
+    },
+    {
+      "phraseId": "c2_w_f40da9b0d15a",
+      "form": "shared",
+      "thai": "น้ำ",
+      "asset": "audio/thai/c2_w_f40da9b0d15a_shared_2e306df931201c66.mp3"
     },
     {
       "phraseId": "c2_w_f69fc67bc27d",
       "form": "shared",
       "thai": "ข้างหลัง",
-      "asset": "audio/thai/course_pack_02_338.mp3"
+      "asset": "audio/thai/c2_w_f69fc67bc27d_shared_4062cb77bc6ce61b.mp3"
     },
     {
       "phraseId": "c2_w_f6c16ad72424",
       "form": "shared",
       "thai": "ทุกวัน",
-      "asset": "audio/thai/course_pack_02_339.mp3"
+      "asset": "audio/thai/c2_w_f6c16ad72424_shared_7c33f1c7aa55771b.mp3"
     },
     {
       "phraseId": "c2_w_f719f6352886",
       "form": "shared",
       "thai": "ถูก",
-      "asset": "audio/thai/course_pack_02_340.mp3"
+      "asset": "audio/thai/c2_w_f719f6352886_shared_7e01d64d4df7e49c.mp3"
     },
     {
       "phraseId": "c2_w_144522d97a0d",
       "form": "shared",
       "thai": "ถูก",
-      "asset": "audio/thai/course_pack_02_340.mp3"
+      "asset": "audio/thai/c2_w_f719f6352886_shared_7e01d64d4df7e49c.mp3"
+    },
+    {
+      "phraseId": "c2_w_f7f0b19f80ef",
+      "form": "shared",
+      "thai": "ครับ",
+      "asset": "audio/thai/c2_w_f7f0b19f80ef_shared_f3bf35c2f817d03d.mp3"
     },
     {
       "phraseId": "c2_w_f9401794e395",
       "form": "shared",
       "thai": "นัด",
-      "asset": "audio/thai/course_pack_02_341.mp3"
+      "asset": "audio/thai/c2_w_f9401794e395_shared_e24a1b6d9380c7ba.mp3"
     },
     {
       "phraseId": "c2_w_7d0f0bbd1d2c",
       "form": "shared",
       "thai": "นัด",
-      "asset": "audio/thai/course_pack_02_341.mp3"
+      "asset": "audio/thai/c2_w_f9401794e395_shared_e24a1b6d9380c7ba.mp3"
     },
     {
       "phraseId": "c2_w_46f142fa1ac1",
       "form": "shared",
       "thai": "นัด",
-      "asset": "audio/thai/course_pack_02_341.mp3"
+      "asset": "audio/thai/c2_w_f9401794e395_shared_e24a1b6d9380c7ba.mp3"
     },
     {
       "phraseId": "c2_w_f9d73bd72a64",
       "form": "shared",
       "thai": "เงินทอน",
-      "asset": "audio/thai/course_pack_02_342.mp3"
+      "asset": "audio/thai/c2_w_f9d73bd72a64_shared_006dec4e2e46b781.mp3"
     },
     {
       "phraseId": "c2_w_f9ede1d198e5",
       "form": "shared",
       "thai": "พรุ่งนี้",
-      "asset": "audio/thai/course_pack_02_343.mp3"
+      "asset": "audio/thai/c2_w_f9ede1d198e5_shared_d4666746d6df21b3.mp3"
+    },
+    {
+      "phraseId": "c2_w_fa43b89ded79",
+      "form": "shared",
+      "thai": "ได้",
+      "asset": "audio/thai/c2_w_fa43b89ded79_shared_3f63e74a947afff4.mp3"
+    },
+    {
+      "phraseId": "c2_w_19227c0b68f1",
+      "form": "shared",
+      "thai": "ได้",
+      "asset": "audio/thai/c2_w_fa43b89ded79_shared_3f63e74a947afff4.mp3"
     },
     {
       "phraseId": "c2_w_fb3f72f288b9",
       "form": "shared",
       "thai": "เปิด",
-      "asset": "audio/thai/course_pack_02_344.mp3"
+      "asset": "audio/thai/c2_w_fb3f72f288b9_shared_ce76faa698cd4b1b.mp3"
     },
     {
       "phraseId": "c2_w_63c4870f0fc1",
       "form": "shared",
       "thai": "เปิด",
-      "asset": "audio/thai/course_pack_02_344.mp3"
+      "asset": "audio/thai/c2_w_fb3f72f288b9_shared_ce76faa698cd4b1b.mp3"
     },
     {
       "phraseId": "c2_w_fc270d7028a9",
       "form": "shared",
       "thai": "วาง",
-      "asset": "audio/thai/course_pack_02_345.mp3"
+      "asset": "audio/thai/c2_w_fc270d7028a9_shared_6ca38945437cc031.mp3"
     },
     {
       "phraseId": "c2_w_6cea67c7a6a6",
       "form": "shared",
       "thai": "วาง",
-      "asset": "audio/thai/course_pack_02_345.mp3"
+      "asset": "audio/thai/c2_w_fc270d7028a9_shared_6ca38945437cc031.mp3"
     },
     {
       "phraseId": "c2_w_fca6f7f5caa5",
       "form": "shared",
       "thai": "ถูกไหม",
-      "asset": "audio/thai/course_pack_02_346.mp3"
+      "asset": "audio/thai/c2_w_fca6f7f5caa5_shared_6642d3fade19ac66.mp3"
     },
     {
       "phraseId": "c2_w_fe089fa86b91",
       "form": "shared",
       "thai": "ไข้",
-      "asset": "audio/thai/course_pack_02_347.mp3"
+      "asset": "audio/thai/c2_w_fe089fa86b91_shared_84702cab643f1d9e.mp3"
     }
   ]
 }
