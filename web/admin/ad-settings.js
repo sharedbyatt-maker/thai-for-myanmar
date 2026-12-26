@@ -1,10 +1,10 @@
 const formats = [
   ["banner", "Banner", "သင်ယူနဲ့ ကိုယ်ပိုင် tab အပေါ်ပိုင်း", "2759288917"],
-  ["native", "Native", "နေ့စဉ်စကား၊ ပြန်လေ့ကျင့်၊ စိန်ခေါ်မှုနဲ့ League ဇယားထဲက ကြော်ငြာကတ်", "7523375488"],
-  ["interstitial", "Interstitial", "သင်ခန်းစာပြီး ရလဒ်မပြမီ", "8474650024"],
-  ["rewarded", "Rewarded", "အပိုလေ့ကျင့်ခန်းအတွက် ကိုယ်တိုင် ရွေးကြည့်ချိန်", "2567717227"],
+  ["native", "Native", "နေ့စဉ်စကား၊ Reels၊ ပြန်လေ့ကျင့်၊ ဉာဏ်စမ်း၊ စိန်ခေါ်မှုနဲ့ League ဇယားထဲက ကြော်ငြာကတ်", "7523375488"],
+  ["interstitial", "Interstitial", "သင်ခန်းစာနဲ့ ဉာဏ်စမ်းပြီး ရလဒ်ပြချိန်", "8474650024"],
+  ["rewarded", "Rewarded", "အပိုလေ့ကျင့်ခန်း၊ 2× XP နဲ့ ကာကွယ်ဒိုင်းအတွက် ကိုယ်တိုင် ရွေးကြည့်ချိန်", "2567717227"],
   ["rewardedInterstitial", "Rewarded interstitial", "သင်ခန်းစာရလဒ်မပြမီ အပိုလေ့ကျင့်ခန်း ကမ်းလှမ်းမှု", "1801430466"],
-  ["appOpen", "App open", "နောက်ခံကနေ ပြန်ဖွင့်ပြီး သင်ယူ သို့မဟုတ် စိန်ခေါ်မှု tab ပြန်ဝင်ချိန်", "4897212146"],
+  ["appOpen", "App open", "နောက်ခံကနေ ပြန်ဖွင့်ချိန် (သတ်မှတ်နာရီခြားပြီးမှ ပြမယ်)", "4897212146"],
 ];
 
 const categoryNativeKey = "categoryNative";
@@ -18,9 +18,10 @@ const lessonBanners = [
 ];
 
 const numericFields = [
-  ["ads-cooldown", "cooldownMinutes", 8, 8, 120],
-  ["ads-daily-limit", "dailyLimit", 3, 1, 3],
-  ["ads-lesson-interval", "lessonInterval", 2, 2, 30],
+  ["ads-cooldown", "cooldownMinutes", 4, 3, 120],
+  ["ads-daily-limit", "dailyLimit", 6, 1, 12],
+  ["ads-lesson-interval", "lessonInterval", 2, 1, 30],
+  ["ads-app-open-hours", "appOpenCooldownHours", 4, 2, 24],
 ];
 const unitIdPattern = /^ca-app-pub-[0-9]{16}\/[0-9]{10}$/;
 const $ = id => document.getElementById(id);
