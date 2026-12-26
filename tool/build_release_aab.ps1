@@ -92,6 +92,7 @@ signingConfigs {
     $gpText = $gpText -replace 'org\.gradle\.jvmargs=.*', "org.gradle.jvmargs=-Xmx2G -XX:MaxMetaspaceSize=512m -Djava.io.tmpdir=$javaTmp"
     if ($gpText -notmatch 'org\.gradle\.daemon=') { $gpText += "`norg.gradle.daemon=false`n" }
     if ($gpText -notmatch 'org\.gradle\.workers\.max=') { $gpText += "org.gradle.workers.max=2`n" }
+    if ($gpText -notmatch 'kotlin\.incremental=') { $gpText += "kotlin.incremental=false`n" }
     [System.IO.File]::WriteAllText($gp, $gpText, (New-Object System.Text.UTF8Encoding($false)))
 
     flutter pub get
@@ -101,6 +102,7 @@ signingConfigs {
         --split-debug-info=$debugSymbols `
         --dart-define=ENABLE_ADS=true `
         --dart-define=ADMOB_PRODUCTION=true
+    if ($LASTEXITCODE -ne 0) { throw "flutter build appbundle failed with exit code $LASTEXITCODE" }
 
     $aab = "$stage\build\app\outputs\bundle\release\app-release.aab"
     Copy-Item -Force $aab $OutputAab
