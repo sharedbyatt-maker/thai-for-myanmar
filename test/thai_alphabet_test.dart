@@ -172,14 +172,25 @@ void main() {
     expect(find.text('ရေးကျင့်ပြီး 0 / 86'), findsOneWidget);
     expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
 
+    // All 4 consonant filter chips stay on a single horizontal row.
+    final allTop = tester
+        .getTopLeft(find.byKey(const ValueKey('filter-consonant-all')))
+        .dy;
+    for (final name in ['mid', 'high', 'low']) {
+      expect(
+        tester.getTopLeft(find.byKey(ValueKey('filter-consonant-$name'))).dy,
+        allTop,
+      );
+    }
+
     // Filter to Mid consonants (9).
-    await tester.tap(find.text('အလယ် (9)'));
+    await tester.tap(find.byKey(const ValueKey('filter-consonant-mid')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-ก')), findsOneWidget);
     expect(find.byKey(const ValueKey('alphabet-card-ข')), findsNothing);
 
     // Reset filter to All (44).
-    await tester.tap(find.text('အားလုံး (44)'));
+    await tester.tap(find.byKey(const ValueKey('filter-consonant-all')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-ข')), findsOneWidget);
 
@@ -269,9 +280,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ရေးကျင့်ပြီး 1 / 86'), findsOneWidget);
 
-    await tester.tap(find.text('သရ (32)'));
+    await tester.tap(find.byKey(const ValueKey('alphabet-seg-vowels')));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('အထူး (4)'));
+    final specialFilter = find.byKey(const ValueKey('filter-vowel-special'));
+    await tester.ensureVisible(specialFilter);
+    await tester.pumpAndSettle();
+    await tester.tap(specialFilter);
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-ไ-')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('alphabet-card-ไ-')));
@@ -282,7 +296,7 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('ဂဏန်း (10)'));
+    await tester.tap(find.byKey(const ValueKey('alphabet-seg-numerals')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('alphabet-card-๐')), findsOneWidget);
     expect(tester.takeException(), isNull);

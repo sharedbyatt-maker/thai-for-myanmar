@@ -50,7 +50,18 @@ class ThaiAlphabetView extends StatefulWidget {
   State<ThaiAlphabetView> createState() => _ThaiAlphabetViewState();
 }
 
+enum _AlphabetSection {
+  consonants('ဗျည်း'),
+  vowels('သရ'),
+  numerals('ဂဏန်း'),
+  tones('အသံ');
+
+  const _AlphabetSection(this.label);
+  final String label;
+}
+
 class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
+  _AlphabetSection _section = _AlphabetSection.consonants;
   ThaiLetterClass? _consonantFilter;
   ThaiLetterClass? _vowelFilter;
 
@@ -83,7 +94,7 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
     );
   }
 
-  void _openTones() {
+  void _openTones({int initialTab = 0}) {
     unawaited(widget.playbackService.stop());
     Navigator.push(
       context,
@@ -91,266 +102,430 @@ class _ThaiAlphabetViewState extends State<ThaiAlphabetView> {
         builder: (_) => ThaiTonesScreen(
           appState: widget.appState,
           playbackService: widget.playbackService,
+          initialTab: initialTab,
         ),
       ),
     );
+  }
+
+  void _openCurrentQuiz() {
+    switch (_section) {
+      case _AlphabetSection.consonants:
+        _openQuiz(AlphabetQuizScope.consonants);
+      case _AlphabetSection.vowels:
+        _openQuiz(AlphabetQuizScope.vowels);
+      case _AlphabetSection.numerals:
+        _openQuiz(AlphabetQuizScope.numerals);
+      case _AlphabetSection.tones:
+        _openTones(initialTab: 1);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: ContentFrame(
-        child: AnimatedBuilder(
-          animation: widget.appState,
-          builder: (context, _) {
-            final total = allThaiLetters.length;
-            final done = allThaiLetters
-                .where((l) => widget.appState.isLetterPracticed(l.glyph))
-                .length;
-            final filteredConsonants = _consonantFilter == null
-                ? thaiConsonants
-                : thaiConsonants
-                      .where((l) => l.letterClass == _consonantFilter)
-                      .toList(growable: false);
-            final filteredVowels = _vowelFilter == null
-                ? thaiVowels
-                : thaiVowels
-                      .where((l) => l.letterClass == _vowelFilter)
-                      .toList(growable: false);
-            return Column(
-              children: [
-                const TabBar(
-                  tabs: [
-                    Tab(text: 'ဗျည်း (44)'),
-                    Tab(text: 'သရ (32)'),
-                    Tab(text: 'ဂဏန်း (10)'),
+    return ContentFrame(
+      child: AnimatedBuilder(
+        animation: widget.appState,
+        builder: (context, _) {
+          final total = allThaiLetters.length;
+          final done = allThaiLetters
+              .where((l) => widget.appState.isLetterPracticed(l.glyph))
+              .length;
+          final filteredConsonants = _consonantFilter == null
+              ? thaiConsonants
+              : thaiConsonants
+                    .where((l) => l.letterClass == _consonantFilter)
+                    .toList(growable: false);
+          final filteredVowels = _vowelFilter == null
+              ? thaiVowels
+              : thaiVowels
+                    .where((l) => l.letterClass == _vowelFilter)
+                    .toList(growable: false);
+          return Column(
+            children: [
+              _buildSegmentedBar(context),
+              Expanded(
+                child: CustomScrollView(
+                  key: ValueKey('alphabet-scroll-${_section.name}'),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: _buildProgressAndQuizBar(context, done, total),
+                    ),
+                    if (_section == _AlphabetSection.consonants ||
+                        _section == _AlphabetSection.vowels)
+                      SliverToBoxAdapter(child: _buildFilterRow(context)),
+                    if (_section == _AlphabetSection.tones)
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 16),
+                        sliver: SliverList.list(
+                          children: buildThaiTonesGuideItems(
+                            context,
+                            appState: widget.appState,
+                            playbackService: widget.playbackService,
+                          ),
+                        ),
+                      )
+                    else
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        sliver: _letterSliverGrid(switch (_section) {
+                          _AlphabetSection.vowels => filteredVowels,
+                          _AlphabetSection.numerals => thaiNumerals,
+                          _ => filteredConsonants,
+                        }),
+                      ),
                   ],
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 10,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.secondaryContainer.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.draw_outlined, size: 20),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'ရေးကျင့်ပြီး $done / $total',
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
-                        ),
-                        Text(
-                          '${((done / total) * 100).round()}%',
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                  child: Builder(
-                    builder: (tabCtx) => Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            key: const ValueKey('alphabet-open-quiz'),
-                            style: FilledButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            onPressed: () {
-                              final idx = DefaultTabController.of(tabCtx).index;
-                              final scope = switch (idx) {
-                                1 => AlphabetQuizScope.vowels,
-                                2 => AlphabetQuizScope.numerals,
-                                _ => AlphabetQuizScope.consonants,
-                              };
-                              _openQuiz(scope);
-                            },
-                            icon: const Icon(Icons.quiz_outlined, size: 18),
-                            label: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('အက္ခရာ ဉာဏ်စမ်း', maxLines: 1),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: FilledButton.tonalIcon(
-                            key: const ValueKey('alphabet-open-tones'),
-                            style: FilledButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            onPressed: _openTones,
-                            icon: const Icon(
-                              Icons.graphic_eq_rounded,
-                              size: 18,
-                            ),
-                            label: const FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text('အသံ ၅ မျိုး Lab', maxLines: 1),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TabBarView(
-                    children: [
-                      Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              alignment: WrapAlignment.start,
-                              children: [
-                                _filterChip(
-                                  null,
-                                  'အားလုံး (44)',
-                                  selected: _consonantFilter == null,
-                                  onSelected: () =>
-                                      setState(() => _consonantFilter = null),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.mid,
-                                  'အလယ် (9)',
-                                  selected:
-                                      _consonantFilter == ThaiLetterClass.mid,
-                                  onSelected: () => setState(
-                                    () =>
-                                        _consonantFilter = ThaiLetterClass.mid,
-                                  ),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.high,
-                                  'အမြင့် (11)',
-                                  selected:
-                                      _consonantFilter == ThaiLetterClass.high,
-                                  onSelected: () => setState(
-                                    () =>
-                                        _consonantFilter = ThaiLetterClass.high,
-                                  ),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.low,
-                                  'အနိမ့် (24)',
-                                  selected:
-                                      _consonantFilter == ThaiLetterClass.low,
-                                  onSelected: () => setState(
-                                    () =>
-                                        _consonantFilter = ThaiLetterClass.low,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Expanded(child: _letterGrid(filteredConsonants)),
-                        ],
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildSegmentedBar(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: isDark
+              ? scheme.surfaceContainerLow
+              : scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.6),
+          ),
+        ),
+        child: Row(
+          children: [
+            for (final section in _AlphabetSection.values)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  child: Material(
+                    color: _section == section
+                        ? scheme.primaryContainer
+                        : Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(9),
+                      side: BorderSide(
+                        color: _section == section
+                            ? scheme.primary.withValues(alpha: 0.55)
+                            : Colors.transparent,
                       ),
-                      Column(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-                            child: Wrap(
-                              spacing: 8,
-                              runSpacing: 6,
-                              alignment: WrapAlignment.start,
-                              children: [
-                                _filterChip(
-                                  null,
-                                  'အားလုံး (32)',
-                                  selected: _vowelFilter == null,
-                                  onSelected: () =>
-                                      setState(() => _vowelFilter = null),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.vowelShort,
-                                  'အသံတို (14)',
-                                  selected:
-                                      _vowelFilter ==
-                                      ThaiLetterClass.vowelShort,
-                                  onSelected: () => setState(
-                                    () => _vowelFilter =
-                                        ThaiLetterClass.vowelShort,
-                                  ),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.vowelLong,
-                                  'အသံရှည် (14)',
-                                  selected:
-                                      _vowelFilter == ThaiLetterClass.vowelLong,
-                                  onSelected: () => setState(
-                                    () => _vowelFilter =
-                                        ThaiLetterClass.vowelLong,
-                                  ),
-                                ),
-                                _filterChip(
-                                  ThaiLetterClass.vowelSpecial,
-                                  'အထူး (4)',
-                                  selected:
-                                      _vowelFilter ==
-                                      ThaiLetterClass.vowelSpecial,
-                                  onSelected: () => setState(
-                                    () => _vowelFilter =
-                                        ThaiLetterClass.vowelSpecial,
-                                  ),
-                                ),
-                              ],
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      key: ValueKey('alphabet-seg-${section.name}'),
+                      onTap: () {
+                        if (_section == section) return;
+                        unawaited(widget.playbackService.stop());
+                        setState(() => _section = section);
+                      },
+                      child: Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              section.label,
+                              maxLines: 1,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: _section == section
+                                    ? FontWeight.w700
+                                    : FontWeight.w600,
+                                color: _section == section
+                                    ? scheme.onPrimaryContainer
+                                    : scheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
-                          Expanded(child: _letterGrid(filteredVowels)),
-                        ],
+                        ),
                       ),
-                      _letterGrid(thaiNumerals),
-                    ],
+                    ),
                   ),
                 ),
-              ],
-            );
-          },
+              ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _filterChip(
-    ThaiLetterClass? value,
-    String label, {
-    required bool selected,
-    required VoidCallback onSelected,
-  }) {
-    final color = value?.accentColor;
-    return ChoiceChip(
-      avatar: color == null
-          ? null
-          : CircleAvatar(radius: 5, backgroundColor: color),
-      label: Text(label),
-      selected: selected,
-      onSelected: (_) => onSelected(),
+  Widget _buildProgressAndQuizBar(BuildContext context, int done, int total) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final pct = total == 0 ? 0 : ((done / total) * 100).round();
+    final quizFg = isDark ? const Color(0xFF5EEAD4) : const Color(0xFF0F766E);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.6),
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'ရေးကျင့်ပြီး $done / $total',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '$pct%',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: total == 0 ? 0 : done / total,
+                      minHeight: 4,
+                      backgroundColor: scheme.surfaceContainerHighest,
+                      valueColor: const AlwaysStoppedAnimation<Color>(
+                        Color(0xFF14B8A6),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 10),
+            Material(
+              color: const Color(0xFF0D9488).withValues(alpha: 0.18),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(9),
+                side: const BorderSide(color: Color(0xFF14B8A6)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                key: const ValueKey('alphabet-open-quiz'),
+                onTap: _openCurrentQuiz,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.track_changes_rounded,
+                        size: 15,
+                        color: quizFg,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        'ဉာဏ်စမ်း',
+                        maxLines: 1,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: quizFg,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _letterGrid(List<ThaiLetter> letters) {
-    return GridView.builder(
-      padding: const EdgeInsets.all(16),
+  Widget _buildFilterRow(BuildContext context) {
+    final isConsonants = _section == _AlphabetSection.consonants;
+    final chips = isConsonants
+        ? [
+            _filterPill(
+              context,
+              key: const ValueKey('filter-consonant-all'),
+              value: null,
+              label: 'အားလုံး',
+              selected: _consonantFilter == null,
+              onSelected: () => setState(() => _consonantFilter = null),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-consonant-mid'),
+              value: ThaiLetterClass.mid,
+              label: 'အလယ်',
+              selected: _consonantFilter == ThaiLetterClass.mid,
+              onSelected: () =>
+                  setState(() => _consonantFilter = ThaiLetterClass.mid),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-consonant-high'),
+              value: ThaiLetterClass.high,
+              label: 'အမြင့်',
+              selected: _consonantFilter == ThaiLetterClass.high,
+              onSelected: () =>
+                  setState(() => _consonantFilter = ThaiLetterClass.high),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-consonant-low'),
+              value: ThaiLetterClass.low,
+              label: 'အနိမ့်',
+              selected: _consonantFilter == ThaiLetterClass.low,
+              onSelected: () =>
+                  setState(() => _consonantFilter = ThaiLetterClass.low),
+            ),
+          ]
+        : [
+            _filterPill(
+              context,
+              key: const ValueKey('filter-vowel-all'),
+              value: null,
+              label: 'အားလုံး',
+              selected: _vowelFilter == null,
+              onSelected: () => setState(() => _vowelFilter = null),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-vowel-short'),
+              value: ThaiLetterClass.vowelShort,
+              label: 'အသံတို',
+              selected: _vowelFilter == ThaiLetterClass.vowelShort,
+              onSelected: () =>
+                  setState(() => _vowelFilter = ThaiLetterClass.vowelShort),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-vowel-long'),
+              value: ThaiLetterClass.vowelLong,
+              label: 'အသံရှည်',
+              selected: _vowelFilter == ThaiLetterClass.vowelLong,
+              onSelected: () =>
+                  setState(() => _vowelFilter = ThaiLetterClass.vowelLong),
+            ),
+            _filterPill(
+              context,
+              key: const ValueKey('filter-vowel-special'),
+              value: ThaiLetterClass.vowelSpecial,
+              label: 'အထူး',
+              selected: _vowelFilter == ThaiLetterClass.vowelSpecial,
+              onSelected: () =>
+                  setState(() => _vowelFilter = ThaiLetterClass.vowelSpecial),
+            ),
+          ];
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Row(
+        children: [
+          for (var i = 0; i < chips.length; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            chips[i],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _filterPill(
+    BuildContext context, {
+    required Key key,
+    required ThaiLetterClass? value,
+    required String label,
+    required bool selected,
+    required VoidCallback onSelected,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final dotColor = value?.accentColor;
+    final bg = selected
+        ? (dotColor != null
+              ? dotColor.withValues(alpha: 0.18)
+              : scheme.primaryContainer)
+        : scheme.surfaceContainerLow;
+    final border = selected
+        ? (dotColor ?? scheme.primary.withValues(alpha: 0.7))
+        : scheme.outlineVariant.withValues(alpha: 0.65);
+    return Material(
+      color: bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(999),
+        side: BorderSide(color: border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: key,
+        onTap: onSelected,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (dotColor != null) ...[
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    color: dotColor,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+              ] else if (selected) ...[
+                Icon(
+                  Icons.check_rounded,
+                  size: 13,
+                  color: scheme.onPrimaryContainer,
+                ),
+                const SizedBox(width: 3),
+              ],
+              Text(
+                label,
+                maxLines: 1,
+                style: theme.textTheme.labelMedium?.copyWith(
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  color: selected && dotColor == null
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _letterSliverGrid(List<ThaiLetter> letters) {
+    return SliverGrid.builder(
       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
         maxCrossAxisExtent: 112,
         mainAxisSpacing: 10,

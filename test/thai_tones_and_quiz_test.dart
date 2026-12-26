@@ -160,7 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('alphabet-open-tones')));
+    await tester.tap(find.byKey(const ValueKey('alphabet-seg-tones')));
     await tester.pumpAndSettle();
     expect(find.text('အသံ ၅ မျိုး ပုံစံ'), findsOneWidget);
     expect(find.textContaining('สามัญ'), findsOneWidget);
@@ -168,19 +168,21 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('มา · ม้า · หมา'),
       250,
-      scrollable: find
-          .descendant(
-            of: find.byType(ListView),
-            matching: find.byType(Scrollable),
-          )
-          .first,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
     expect(find.text('มา · ม้า · หมา'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
-    // Switch to ear-training quiz and finish all 8 questions.
-    await tester.tap(find.text('အသံခွဲ ဉာဏ်စမ်း'));
+    // Scroll back up to the quiz action button and open the ear-training quiz directly.
+    final quizBtn = find.byKey(const ValueKey('alphabet-open-quiz'));
+    await tester.scrollUntilVisible(
+      quizBtn,
+      -250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(quizBtn);
     await tester.pumpAndSettle();
     expect(find.text('မေးခွန်း 1 / 8'), findsOneWidget);
 

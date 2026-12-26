@@ -16,12 +16,14 @@ class ThaiTonesScreen extends StatefulWidget {
   const ThaiTonesScreen({
     required this.appState,
     required this.playbackService,
+    this.initialTab = 0,
     this.random,
     super.key,
   });
 
   final AppState appState;
   final ThaiPlaybackService playbackService;
+  final int initialTab;
   final Random? random;
 
   @override
@@ -112,6 +114,7 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 2,
+      initialIndex: widget.initialTab.clamp(0, 1),
       child: Scaffold(
         appBar: AppBar(
           title: const Text('ထိုင်းအသံ ၅ မျိုး'),
@@ -132,223 +135,12 @@ class _ThaiTonesScreenState extends State<ThaiTonesScreen> {
   }
 
   Widget _buildGuideTab(BuildContext context) {
-    final theme = Theme.of(context);
     return ListView(
       padding: const EdgeInsets.all(16),
-      children: [
-        Text(
-          'အသံ ၅ မျိုး ပုံစံ',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 8),
-        for (final tone in thaiTones) ...[
-          _buildToneCard(context, tone),
-          const SizedBox(height: 10),
-        ],
-        const SizedBox(height: 8),
-        Text(
-          'အသံဆင်တူ စကားလုံးတွဲများ',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'တစ်လုံးချင်း ဆက်တိုက်နှိပ်ပြီး အသံကွာခြားချက်ကို နားထောင်ပါ။',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 10),
-        for (final pair in thaiMinimalPairs) ...[
-          _buildMinimalPairCard(context, pair),
-          const SizedBox(height: 10),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildToneCard(BuildContext context, ThaiToneInfo tone) {
-    final theme = Theme.of(context);
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 68,
-                  height: 40,
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: tone.color.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: CustomPaint(
-                    painter: _PitchCurvePainter(
-                      points: tone.pitchPoints,
-                      color: tone.color,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        tone.nameThai,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: tone.color,
-                        ),
-                      ),
-                      Text(
-                        tone.nameMy,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      Text(
-                        tone.markMy,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                ThaiPlaybackButton(
-                  phrase: _phraseFor(
-                    'tone_${tone.id.name}',
-                    tone.exampleThai,
-                    tone.exampleMy,
-                    tone.exampleRoman,
-                  ),
-                  appState: widget.appState,
-                  playbackService: widget.playbackService,
-                  label: 'အသံနားထောင်မယ်',
-                  compact: true,
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(tone.tipMy, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Text(
-              'ဥပမာ: ${tone.exampleThai} (${tone.exampleRoman}) · '
-              '${tone.exampleMy}',
-              style: theme.textTheme.bodySmall?.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMinimalPairCard(BuildContext context, ThaiMinimalPairSet pair) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              pair.titleMy,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              pair.noteMy,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: 10),
-            for (var i = 0; i < pair.words.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
-              Builder(
-                builder: (context) {
-                  final word = pair.words[i];
-                  final info = toneInfoFor(word.toneId);
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Wrap(
-                                spacing: 8,
-                                runSpacing: 4,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                children: [
-                                  Text(
-                                    word.thai,
-                                    style: theme.textTheme.titleLarge?.copyWith(
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 7,
-                                      vertical: 2,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: info.color.withValues(alpha: 0.16),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(
-                                      info.shortMy,
-                                      style: theme.textTheme.labelSmall
-                                          ?.copyWith(
-                                            color: info.color,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Text(
-                                '${word.myanmar} · ${word.roman}',
-                                style: theme.textTheme.bodySmall,
-                              ),
-                            ],
-                          ),
-                        ),
-                        ThaiPlaybackButton(
-                          phrase: _phraseFor(
-                            'pair_${pair.id}_$i',
-                            word.thai,
-                            word.myanmar,
-                            word.roman,
-                          ),
-                          appState: widget.appState,
-                          playbackService: widget.playbackService,
-                          label: 'အသံနားထောင်မယ်',
-                          compact: true,
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ],
-          ],
-        ),
+      children: buildThaiTonesGuideItems(
+        context,
+        appState: widget.appState,
+        playbackService: widget.playbackService,
       ),
     );
   }
@@ -655,4 +447,256 @@ class _PitchCurvePainter extends CustomPainter {
   @override
   bool shouldRepaint(_PitchCurvePainter old) =>
       old.color != color || old.points != points;
+}
+
+Phrase _tonePhraseFor(String id, String thai, String myanmar, String roman) =>
+    Phrase(
+      id: id,
+      categoryId: 'tones',
+      thai: thai,
+      myanmar: myanmar,
+      pronunciation: roman,
+      english: '',
+      keywords: const [],
+      tags: const [],
+    );
+
+/// Builds the 5 Thai Tone pitch-curve cards and minimal pair comparisons
+/// shared between [ThaiTonesScreen] and the inline Alphabet `အသံ` section.
+List<Widget> buildThaiTonesGuideItems(
+  BuildContext context, {
+  required AppState appState,
+  required ThaiPlaybackService playbackService,
+}) {
+  final theme = Theme.of(context);
+  return [
+    Text(
+      'အသံ ၅ မျိုး ပုံစံ',
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    ),
+    const SizedBox(height: 8),
+    for (final tone in thaiTones) ...[
+      _buildToneGuideCard(
+        context,
+        tone: tone,
+        appState: appState,
+        playbackService: playbackService,
+      ),
+      const SizedBox(height: 10),
+    ],
+    const SizedBox(height: 8),
+    Text(
+      'အသံဆင်တူ စကားလုံးတွဲများ',
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    ),
+    const SizedBox(height: 4),
+    Text(
+      'တစ်လုံးချင်း ဆက်တိုက်နှိပ်ပြီး အသံကွာခြားချက်ကို နားထောင်ပါ။',
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    ),
+    const SizedBox(height: 10),
+    for (final pair in thaiMinimalPairs) ...[
+      _buildToneMinimalPairCard(
+        context,
+        pair: pair,
+        appState: appState,
+        playbackService: playbackService,
+      ),
+      const SizedBox(height: 10),
+    ],
+  ];
+}
+
+Widget _buildToneGuideCard(
+  BuildContext context, {
+  required ThaiToneInfo tone,
+  required AppState appState,
+  required ThaiPlaybackService playbackService,
+}) {
+  final theme = Theme.of(context);
+  return Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 68,
+                height: 40,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: tone.color.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: CustomPaint(
+                  painter: _PitchCurvePainter(
+                    points: tone.pitchPoints,
+                    color: tone.color,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tone.nameThai,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: tone.color,
+                      ),
+                    ),
+                    Text(
+                      tone.nameMy,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      tone.markMy,
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ThaiPlaybackButton(
+                phrase: _tonePhraseFor(
+                  'tone_${tone.id.name}',
+                  tone.exampleThai,
+                  tone.exampleMy,
+                  tone.exampleRoman,
+                ),
+                appState: appState,
+                playbackService: playbackService,
+                label: 'အသံနားထောင်မယ်',
+                compact: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(tone.tipMy, style: theme.textTheme.bodySmall),
+          const SizedBox(height: 4),
+          Text(
+            'ဥပမာ: ${tone.exampleThai} (${tone.exampleRoman}) · '
+            '${tone.exampleMy}',
+            style: theme.textTheme.bodySmall?.copyWith(
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _buildToneMinimalPairCard(
+  BuildContext context, {
+  required ThaiMinimalPairSet pair,
+  required AppState appState,
+  required ThaiPlaybackService playbackService,
+}) {
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  return Card(
+    margin: EdgeInsets.zero,
+    child: Padding(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            pair.titleMy,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            pair.noteMy,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < pair.words.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: scheme.outlineVariant),
+            Builder(
+              builder: (context) {
+                final word = pair.words[i];
+                final info = toneInfoFor(word.toneId);
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Text(
+                                  word.thai,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: info.color.withValues(alpha: 0.16),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    info.shortMy,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: info.color,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            Text(
+                              '${word.myanmar} · ${word.roman}',
+                              style: theme.textTheme.bodySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      ThaiPlaybackButton(
+                        phrase: _tonePhraseFor(
+                          'pair_${pair.id}_$i',
+                          word.thai,
+                          word.myanmar,
+                          word.roman,
+                        ),
+                        appState: appState,
+                        playbackService: playbackService,
+                        label: 'အသံနားထောင်မယ်',
+                        compact: true,
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
+      ),
+    ),
+  );
 }
